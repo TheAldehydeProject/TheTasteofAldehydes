@@ -60,7 +60,7 @@ test("a fragrance opens in the page, without leaving it", async ({ page }) => {
 test("it carries the picture, the writing and the notes", async ({ page }) => {
   await toTheList(page);
   // 03 is Tobacolor. (It was Haxan, whose notes are the two-part kind,
-  // until Haxan moved to PRIN on Prin Lomros' page, 2026-12-08; its two
+  // until Haxan moved to Parfum Prissana on Prin Lomros' page, 2026-12-08; its two
   // halves are checked there now, in notes.spec.js.)
   await page.locator('.index-what a[href*="part-03"]').click();
   await page.waitForTimeout(1600);
@@ -323,7 +323,7 @@ test("scrolling during the way back moves nothing, and is let go after",
    are what "if there is more than one picture, then they all become
    squares" was written for. Every one of them has to have actually
    loaded. It was Haxan ("For Haxan please also add the other two
-   pictures"), which moved to PRIN on 2026-12-08 — its three are checked
+   pictures"), which moved to Parfum Prissana on 2026-12-08 — its three are checked
    on Prin Lomros' page now — and it is Forbidden Flower, the eleventh. */
 test("a fragrance with three pictures carries all three, here and on its own page",
   async ({ page }) => {
@@ -384,7 +384,7 @@ test("the reader carries the picture's credit under it", async ({ page }) => {
   await page.waitForTimeout(800);
   // Forbidden Flower's are the house's own, and the credit says so — and
   // it is its own, not Matca's left over from the one before. (It was
-  // Haxan's, "Pictures: my own", until Haxan moved to PRIN, 2026-12-08.)
+  // Haxan's, "Pictures: my own", until Haxan moved to Parfum Prissana, 2026-12-08.)
   await expect(page.locator(".frag-plate .frag-plate-credit")).toHaveText("Pictures: Areej Le Doré");
   await expect(page.locator(".frag-plate .frag-plate-credit a")).toHaveCount(1);
 });

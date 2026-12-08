@@ -70,6 +70,42 @@ test("the gate's diagonals lean thirty degrees from the upright", async ({ page 
   expect(lean).toBeLessThan(31);
 });
 
+/* FOUR EQUAL PARTS ON EVERY SCREEN — the owner, 2026-12-08: "make sure
+   that they are divided equally on all screen types". Each band is a
+   quarter of the window, a laptop, a tablet either way up, a near-square
+   window and a phone alike (where the slant would run off the window's
+   edge, the lines are placed so the parts stay quarters); the slant of the
+   owner's drawing wherever the names stand in it as well, stacked where they
+   stand better so (a tall phone); and every name whole inside its own band,
+   all four the one size. */
+test("the gate is four equal parts on every screen, each name inside its own", async ({ page }) => {
+  for (const [w, h, way] of [[1440, 900, "slanted"], [1024, 768, "slanted"], [900, 900, null],
+    [768, 1024, null], [390, 844, "stacked"], [360, 640, null]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(LOM);
+    await page.waitForTimeout(400);
+    const areas = await P(page, "areas");
+    areas.forEach((a, n) => expect(Math.abs(a - 0.25), `${w}x${h}: band ${n + 1} is a quarter (${a.toFixed(4)})`).toBeLessThan(0.002));
+    const r = await page.evaluate(() => {
+      const fits = [...document.querySelectorAll(".lom-band-label")].map((l) => l.style.getPropertyValue("--fit"));
+      const outside = [];
+      document.querySelectorAll(".lom-band").forEach((band) => {
+        band.querySelectorAll(".lom-band-label > *").forEach((part) => {
+          const b = part.getBoundingClientRect();
+          [[b.left + 2, b.top + 2], [b.right - 2, b.top + 2], [b.left + 2, b.bottom - 2], [b.right - 2, b.bottom - 2]].forEach(([x, y]) => {
+            const el = document.elementFromPoint(x, y);
+            if (!el || el.closest(".lom-band") !== band) outside.push(band.dataset.house + " " + part.className);
+          });
+        });
+      });
+      return { tall: document.querySelector(".lom-gate").classList.contains("is-tall"), fits, outside };
+    });
+    expect(r.outside, `${w}x${h}: every name inside its band`).toEqual([]);
+    expect(new Set(r.fits).size, `${w}x${h}: the four names one size`).toBe(1);
+    if (way) expect(r.tall ? "stacked" : "slanted", `${w}x${h}`).toBe(way);
+  }
+});
+
 /* CHOOSING A HOUSE opens it, the gate goes, the page scrolls; the arrows
    push to the next house and round the four; and on every house its own
    paragraph of the description is the one at the surface. */
@@ -108,12 +144,15 @@ test("each house carries its own fragrances, alphabetically, the standouts starr
   const titles = (house) => page.locator(`.lom-house[data-house='${house}'] .human-part .human-title`).allTextContents();
   const strangers = await titles("strangers"), prissana = await titles("prissana"), prin = await titles("prin");
   expect(strangers).toHaveLength(12);
-  expect(prissana).toHaveLength(11);
-  expect(prin).toHaveLength(13);
+  expect(prissana).toHaveLength(12);
+  expect(prin).toHaveLength(12);
   await expect(page.locator(".lom-house[data-house='deuxtrois'] .human-part")).toHaveCount(0);
   const sorted = (list) => [...list].sort((a, b) => a.normalize("NFD").replace(/[̀-ͯ]/g, "").localeCompare(b.normalize("NFD").replace(/[̀-ͯ]/g, ""), "en"));
   for (const list of [strangers, prissana, prin]) expect(list).toEqual(sorted(list));
-  expect(prin).toContain("Haxan");
+  // Haxan in Prissana, where the house files it (the owner's answer,
+  // 2026-12-08; it stood in PRIN for the day before).
+  expect(prissana).toContain("Haxan");
+  expect(prin).not.toContain("Haxan");
 
   const starred = await page.locator(".human-part:has(.human-star) .human-title").allTextContents();
   expect(starred.sort()).toEqual(["Ayutthaya", "Cherry Amaretto", "Chetyre", "Hayra", "Kheerin", "Ma Nishtana"]);
@@ -125,9 +164,11 @@ test("each house carries its own fragrances, alphabetically, the standouts starr
   }
 });
 
-/* HAXAN MOVED to PRIN at the owner's word: it is not among the individual
-   fragrances any more, and nothing on the site points at its old place. */
-test("Haxan is PRIN's now, and nothing points at its old place", () => {
+/* HAXAN MOVED to Prin Lomros' page at the owner's word — to PRIN first,
+   and then, asked, to Parfum Prissana, where the house files it: it is not
+   among the individual fragrances any more, and nothing on the site points
+   at its old place. */
+test("Haxan is Parfum Prissana's now, and nothing points at its old place", () => {
   const ind = read("individual-fragrances/individual-fragrances.html");
   expect(ind).not.toMatch(/human-title">Haxan</);
   const lom = read("houses/prin-lomros.html");
@@ -135,11 +176,11 @@ test("Haxan is PRIN's now, and nothing points at its old place", () => {
   const files = ["favourites/index.html", "scent-descriptions/index.html", "notes-data.js", "network.js",
     ...fs.readdirSync(path.join(REPO, "works")).filter((f) => f.endsWith(".html")).map((f) => "works/" + f)];
   files.forEach((f) => expect(read(f), f).not.toMatch(/Haxan[^\n]{0,200}individual-fragrances\.html#part-03/));
-  // Its notes are filed under PRIN, and no individual fragrance's are Haxan's.
+  // Its notes are filed under Prissana, and no individual fragrance's are Haxan's.
   const notes = {};
   new Function("window", read("notes-data.js"))(notes);
   const haxan = Object.keys(notes.FRAGRANCE_NOTES).filter((k) => /haxan/i.test(JSON.stringify(notes.FRAGRANCE_NOTES[k])));
-  expect(haxan).toEqual(["prin:30"]);
+  expect(haxan).toEqual(["prissana:18"]);
 });
 
 /* EVERY FRAGRANCE'S PICTURE IS THERE: the bottle, squared and centred by
@@ -279,15 +320,16 @@ test("Prin Lomros is spelled Lomros everywhere", () => {
 /* HAXAN'S THREE PICTURES came with it: the owner's own photographs, the
    web copies (never the 5152 x 7728 originals), one over a row of two,
    every one loaded — "For Haxan please also add the other two pictures". */
-test("Haxan carries its three photographs on PRIN, the web copies, credited as the owner's", async ({ page }) => {
-  await page.goto(LOM + "#part-30");
+test("Haxan carries its three photographs on Prissana, the web copies, credited as the owner's", async ({ page }) => {
+  await page.goto(LOM + "#part-18");
   await page.waitForTimeout(1200);
-  const imgs = page.locator("#part-30 .human-plate img");
+  expect(await P(page, "on")).toBe("prissana");
+  const imgs = page.locator("#part-18 .human-plate img");
   await expect(imgs).toHaveCount(3);
   await imgs.evaluateAll((all) => all.forEach((img) => { img.loading = "eager"; }));
   await expect.poll(() => imgs.evaluateAll((all) => all.filter((img) => img.complete && img.naturalWidth > 0).length), { timeout: 8000 }).toBe(3);
   (await imgs.evaluateAll((all) => all.map((img) => img.getAttribute("src")))).forEach((src) => expect(src).toContain("/web/"));
-  await expect(page.locator("#part-30 .human-plate-credit")).toHaveText("Pictures: my own");
+  await expect(page.locator("#part-18 .human-plate-credit")).toHaveText("Pictures: my own");
 });
 
 /* ITS RETURN BUTTON goes back to the Houses view at the fourteenth, from

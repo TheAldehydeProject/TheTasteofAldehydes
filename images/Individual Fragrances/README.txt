@@ -10,8 +10,9 @@ reference updated in the same go.
 This note is only here so the folder itself survives; delete it once
 there are real pictures in here.
 
-HAXAN moved to PRIN on 2026-12-08, at the owner's word, and its three
-photographs with it: they are in images/Prin-Lomros/PRIN/Haxan/ now (with
+HAXAN moved to Parfum Prissana, on Prin Lomros' page, on 2026-12-08, at
+the owner's word, and its three photographs with it: they are in
+images/Prin-Lomros/Prissana/Haxan/ now (with
 their web copies in Haxan/web/). Nothing of it is left here.
 
 THE OTHER SIX (2026-09-25), uploaded by the owner and kept under the

@@ -45,6 +45,22 @@ notes now, every one researched from two sources at least and drawn.
   (`WRITE_FROM`), a letter at a time — the owner's "a button that writes out the name".
 - **Chosen**, the band opens over the window and the others are pushed off either side, dimming
   (`choose`, `OPEN_MS`). On a phone the bands stand one above another, still leaning.
+- **Four equal parts on every screen** — the owner, asked about the phone: "keep it but make sure that
+  they are divided equally on all screen types". On a laptop or a phone the lines stay inside the
+  window and a quarter apart, and every band is a quarter. On a near-square window (a tablet on its
+  side, a desktop window near square) a line a quarter across runs off the window's edge, and the outer
+  two bands came out larger than the middle two; each line is now placed where the window before it is
+  exactly so many quarters of the whole (`cutsFor`: the share left of a line, averaged down the window,
+  worked out exactly and found by halving).
+- **Which way, by the names**: the lines 30° from the upright wherever the four names stand inside
+  their bands that way at least as well as stacked; stacked where they stand better so (`shape`,
+  `fitOf`, every corner of every part of a name tried against its band). So a laptop, a tablet either
+  way up and a near-square window are slanted, as the owner drew it, and a tall phone stacked. (The rule
+  before — stacked wherever a band would be under 40px wide at its narrow end — stacked a tablet on its
+  side, where the names ran over the lines; it is kept for the moment before the names can be measured.)
+  Where a band is too narrow for a name, **all four names are drawn a little smaller**, to the size the
+  narrowest allows and never under three fifths (`--fit`, `FIT_LEAST`) — 0.9 on a 390 × 844 phone.
+  `PrinLomros.areas()` says each band's share of the window, for the tests.
 
 ### The push
 
@@ -97,8 +113,8 @@ notes now, every one researched from two sources at least and drawn.
 
 - **Only the ones the owner wrote about, and Haxan**, in alphabetical order within each house
   (an accent ignored: *À la folie* first), numbered within it; their ids are counted across the whole
-  page (`part-01` to `part-36`) so each has its own address. Strangers 01–12, Prissana 13–23, PRIN
-  24–36.
+  page (`part-01` to `part-36`) so each has its own address. Strangers 01–12, Prissana 13–24, PRIN
+  25–36.
 - **The names as the house writes them** — the owner's *Manodori Manodori* is the house's *Mandodari
   Mandodari*, their *Calin D'ete* its *Câlin d'Été*. **Karuna** is Prissana's, as the house and
   Parfumo both file it. The writing is otherwise the owner's, word for word.
@@ -109,13 +125,19 @@ notes now, every one researched from two sources at least and drawn.
 - **Not yet written about**, at each house's foot, in a fold with the count: from Parfumo, as the
   Perfumers ledger has them, and DeuxTrois' from the house's own site.
 
-### Haxan moves to PRIN
+### Haxan moves to Prin Lomros' page, and stands in Parfum Prissana
 
-- At the owner's word ("move it from individual fragrances to the house of prin"). Its pictures moved
-  with it (`images/Prin-Lomros/PRIN/Haxan/`), its notes are `"prin:30"` (it was `"individual:03"`), and
+- At the owner's word ("move it from individual fragrances to the house of prin"), and then — asked,
+  since the house's own shop and Fragrantica file it as Prissana's — to **Parfum Prissana** (the
+  owner's answer, the same day). It is Prissana's sixth, between Gularb Matana and Hayra (`part-18`),
+  and Hayra to Mandarava and PRIN's first six each moved up a number. Its pictures moved with it
+  (`images/Prin-Lomros/Prissana/Haxan/`), its notes are `"prissana:18"` (it was `"individual:03"`,
+  and `"prin:30"` for the day it stood in PRIN), their source *Parfum Prissana (Prin Lomros)*, and
   the individual fragrances were renumbered 01–12 behind it — Tobacolor 03, Flamenco EDP 04, French
   Riviera 05 … Ore 12 — with every link into them re-pointed in the same turn (the Fragrances table,
-  the favourites, the essays, the Note Library's `HOUSES`).
+  the favourites, the essays, the Note Library's `HOUSES`, the Perfumers ledger).
+- The description's paragraph about PRIN is the owner's and still names Haxan (*From these I
+  personally adore Haxan …*); it is their words, and stands.
 
 ### The notes, and the Note Library
 
@@ -155,8 +177,9 @@ notes now, every one researched from two sources at least and drawn.
 ## How to test it
 
 - `npm test -- tests/prin-lomros.spec.js` — the gate (four bands, DeuxTrois coming soon, nothing
-  scrolling), the diagonals at 30°, a choice and the push round all four with its own paragraph at the
-  surface, the fragrances alphabetical with the six stars and Hürrem's fold, Haxan PRIN's and nothing
+  scrolling), the diagonals at 30°, four equal parts at six sizes of window with every name inside its
+  band and all four one size, a choice and the push round all four with its own paragraph at the
+  surface, the fragrances alphabetical with the six stars and Hürrem's fold, Haxan Prissana's and nothing
   pointing at its old place, every picture on disk and the bottles square, a notes window from each
   house, the jungle on every house, reduced motion, the page without its script, the Houses view's
   jungle, and the old misspelling of *Lomros* nowhere.
@@ -167,8 +190,6 @@ notes now, every one researched from two sources at least and drawn.
 ## Known issues / TODO
 
 - **Hayra's pictures** are the owner's to send ("REMIND ME TO INCLUDE THE PICTURE").
-- **Haxan's house**: the owner put it in PRIN; the house's own shop and Fragrantica file it as
-  Prissana's. It is PRIN's here at the owner's word, its notes' source still the house's Haxan page.
 - **Comme un Carrousel and Lágrima Sagrada** are filed from Parfumo, not Fragrantica, which refused
   this machine; the owner's hierarchy names Fragrantica second.
 - **Jungle Pepper**: the house names no plant; filed as makhwaen (*Zanthoxylum*), the Thai jungle

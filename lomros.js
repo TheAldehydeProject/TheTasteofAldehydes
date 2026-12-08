@@ -81,6 +81,7 @@
   const WRITE_GAP = 360;           // ms between one band's name and the next
   const WRITE_EACH = 62;           // ms a letter
   const LABEL_AT = [0.40, 0.47, 0.53, 0.60];   // where down each band its name stands
+  const FIT_LEAST = 0.6;           // the smallest a name is drawn, where its band is narrow
   const OPEN_MS = 1250;            // the chosen house opening over the window
   const PUSH_MS = 900;             // one push
   const SINK_AFTER = 260;          // ms after landing before the water moves
@@ -551,10 +552,119 @@
   function shape() {
     const W = gate.clientWidth || window.innerWidth;
     const H = gate.clientHeight || window.innerHeight;
+    if (shaped && shaped.W === W && shaped.H === H) return shaped;
     const tan = Math.tan(LEAN * DEG);
-    const tall = W / 4 - tan * H / 2 < 40;
-    const U = tall ? H : W, V = tall ? W : H;
-    return { W: W, H: H, tall: tall, U: U, V: V, L: tan * V / 2 };
+    const way = (tall) => {
+      const U = tall ? H : W, V = tall ? W : H;
+      const g = { W: W, H: H, tall: tall, U: U, V: V, L: tan * V / 2, tan: tan };
+      g.cut = cutsFor(g);
+      return g;
+    };
+    // WHICH WAY: the lines 30° from the upright, as the owner drew them,
+    // wherever the four names stand inside their bands that way at least
+    // as well as stacked; stacked, the lines 30° off the level, where they
+    // stand better so — a phone, a tablet stood up, a near-square window.
+    // (Until the names can be measured, the rule it was: stacked where a
+    // band would be under 40px wide at its narrow end.)
+    const rows = bands.map((b) => rowsOf(b.label));
+    let g;
+    if (rows.every(Boolean)) {
+      const wide = way(false), tall = way(true);
+      wide.rows = tall.rows = rows;
+      // Weighed down past the smallest a name is drawn, so that two ways
+      // both too narrow are still told apart.
+      wide.fit = [0, 1, 2, 3].map((n) => fitOf(wide, n, 0.2));
+      tall.fit = [0, 1, 2, 3].map((n) => fitOf(tall, n, 0.2));
+      g = Math.min(...wide.fit) >= Math.min(...tall.fit) ? wide : tall;
+      // One size for all four, the size the narrowest band allows: names
+      // of different sizes would read as an accident.
+      const one = Math.max(FIT_LEAST, Math.min(...g.fit));
+      g.fit = g.fit.map(() => one);
+    } else {
+      g = way(W / 4 - tan * H / 2 < 40);
+      g.rows = rows;
+      g.fit = [1, 1, 1, 1];
+    }
+    if (rows.every(Boolean)) shaped = g;
+    return g;
+  }
+  let shaped = null;
+  // Fonts arriving change the names' size: measure again.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { shaped = null; if (on < 0 && !gate.hidden && !opening) layGate(0); });
+
+  /** A name's parts — the name, its rule, its year, its ring — as boxes
+      about the name's middle, or null while it cannot be measured. */
+  function rowsOf(label) {
+    const w = label.offsetWidth, h = label.offsetHeight;
+    if (!w || !h) return null;
+    return [...label.children].filter((r) => r.offsetWidth && r.offsetHeight).map((r) => [
+      r.offsetLeft - w / 2, r.offsetTop - h / 2, r.offsetLeft + r.offsetWidth - w / 2, r.offsetTop + r.offsetHeight - h / 2]);
+  }
+  /** Band n's room at a point on the window, `pad` in from its edges: inside
+      its two lines (or the window's edge, and on the stacked gate the head
+      and the foot), and inside the window. */
+  function holds(g, n, x, y, pad) {
+    const u = g.tall ? y : x, v = g.tall ? x : y;
+    if (v < pad || v > g.V - pad) return false;
+    const s = g.L * (1 - 2 * v / g.V);
+    const lo = n === 0 ? (g.tall ? 90 : 0) : Math.max(0, g.cut[n] + s);
+    const hi = n === 3 ? g.U - (g.tall ? 50 : 0) : Math.min(g.U, g.cut[n + 1] + s);
+    return u >= lo + pad && u <= hi - pad;
+  }
+  /** Where band n's name stands, at rest: the middle of its band at its
+      own height (LABEL_AT down the band). */
+  function labelAt(g, n) {
+    const v = LABEL_AT[n] * g.V;
+    // Stacked down a phone, the first and last bands run up under the
+    // gate's head and down to its foot: their names are kept clear of both.
+    // (Kept inside the window, where a line runs off its edge.)
+    const lo = n === 0 ? (g.tall ? 96 : 0) : Math.max(0, g.cut[n] + g.L * (1 - 2 * v / g.V));
+    const hi = n === 3 ? g.U - (g.tall ? 56 : 0) : Math.min(g.U, g.cut[n + 1] + g.L * (1 - 2 * v / g.V));
+    return { u: (lo + hi) / 2, v: v };
+  }
+  /** The largest size, from the whole of it down to `least`, at which
+      band n's name stands inside its band — every corner of every part. */
+  function fitOf(g, n, least) {
+    const rows = g.rows && g.rows[n];
+    if (!rows) return 1;
+    const p = labelAt(g, n);
+    const [cx, cy] = at(g, p.u, p.v);
+    for (let f = 1; f >= least; f -= 0.02) {
+      const inside = rows.every(([l, t, r, b]) =>
+        [[l, t], [r, t], [l, b], [r, b]].every(([px, py]) => holds(g, n, cx + px * f, cy + py * f, 6)));
+      if (inside) return f;
+    }
+    return least;
+  }
+
+  // FOUR EQUAL PARTS ON EVERY WINDOW — the owner, 2026-12-08: "make sure
+  // that they are divided equally on all screen types". Each line crosses
+  // the middle of the window (along v) at `cut[i]` along u. Where the lines
+  // stay inside the window — a laptop, a phone — the quarters are simply
+  // U/4 apart and every band is a quarter. On a squarish window (a tablet
+  // turned on its side, a desktop window near square) a line at U/4 runs off
+  // the window's edge, the band beyond it is cut short there, and the outer
+  // two came out larger than the middle two. So each line is placed where
+  // the part of the window before it is exactly i quarters of the whole:
+  // the window's share left of a line through c, along u, averaged down v,
+  // is (F(c + L) − F(c − L)) / 2L, F the running area under clamp(t, 0, U).
+  function cutsFor(g) {
+    const U = g.U, V = g.V, L = g.L;
+    const F = (t) => (t <= 0 ? 0 : t <= U ? t * t / 2 : U * U / 2 + U * (t - U));
+    const before = (c) => (L < 0.5 ? Math.min(U, Math.max(0, c)) * V : (V / (2 * L)) * (F(c + L) - F(c - L)));
+    const cut = [0];
+    for (let i = 1; i < 4; i++) {
+      if (L <= U / 4) { cut.push(i * U / 4); continue; }
+      const want = i * U * V / 4;
+      let lo = -L, hi = U + L;
+      for (let n = 0; n < 48; n++) {
+        const mid = (lo + hi) / 2;
+        if (before(mid) < want) lo = mid; else hi = mid;
+      }
+      cut.push((lo + hi) / 2);
+    }
+    cut.push(U);
+    return cut;
   }
   // A point (u, v) on the window.
   const at = (g, u, v) => (g.tall ? [v, u] : [u, v]);
@@ -562,8 +672,8 @@
   /** Band k's outline: its two edges, each moved by its own shift along u. */
   function bandShape(g, k, left, right) {
     const far = g.L * 2 + 40;
-    const lo = k === 0 ? -far : k * g.U / 4;
-    const hi = k === 3 ? g.U + far : (k + 1) * g.U / 4;
+    const lo = k === 0 ? -far : g.cut[k];
+    const hi = k === 3 ? g.U + far : g.cut[k + 1];
     const edge = (b, s, v) => (b === -far || b === g.U + far ? b : b + g.L * (1 - 2 * v / g.V)) + s;
     return [
       at(g, edge(lo, left, 0), 0),
@@ -576,8 +686,8 @@
   /** How far each band's edges have gone as band `k` opens, `e` 0 to 1. */
   function shifts(g, k, e) {
     const out = [];
-    const away = e * (k * g.U / 4 + g.L + 6);
-    const awayR = e * (g.U - (k + 1) * g.U / 4 + g.L + 6);
+    const away = e * (g.cut[k] + g.L + 6);
+    const awayR = e * (g.U - g.cut[k + 1] + g.L + 6);
     for (let n = 0; n < 4; n++) {
       if (n < k) out.push([-away, -away]);
       else if (n > k) out.push([awayR, awayR]);
@@ -601,26 +711,24 @@
       // The receding three go a little darker and out of focus as they go.
       const fade = n === k ? 1 : 1 - clamp01(e * 1.4);
       grounds[n].style.opacity = fade.toFixed(3);
-      // Where its name stands: at the middle of its band, at its own height.
-      const v = LABEL_AT[n] * g.V;
-      // Stacked down a phone, the first and last bands run up under the
-      // gate's head and down to its foot: their names are kept clear of both.
-      const lo = n === 0 ? (g.tall ? 96 : 0) : n * g.U / 4 + g.L * (1 - 2 * v / g.V);
-      const hi = n === 3 ? g.U - (g.tall ? 56 : 0) : (n + 1) * g.U / 4 + g.L * (1 - 2 * v / g.V);
-      const u = (lo + hi) / 2 + (moved[n][0] + moved[n][1]) / 2;
-      const [x, y] = at(g, u, v);
+      // Where its name stands, carried with its band as it goes; and a
+      // little smaller where the band is too narrow for the whole of it.
+      const p = labelAt(g, n);
+      const [x, y] = at(g, p.u + (moved[n][0] + moved[n][1]) / 2, p.v);
       const label = bands[n].label;
+      const fit = g.fit[n];
       label.style.left = x.toFixed(1) + "px";
       label.style.top = y.toFixed(1) + "px";
+      label.style.setProperty("--fit", fit.toFixed(3));
       if (k >= 0) {
         label.style.opacity = n === k ? (1 - clamp01((e - 0.35) / 0.4)).toFixed(3) : fade.toFixed(3);
-        if (n === k) label.style.transform = "translate(-50%, -50%) scale(" + (1 + e * 0.12).toFixed(3) + ")";
+        if (n === k) label.style.transform = "translate(-50%, -50%) scale(" + (fit * (1 + e * 0.12)).toFixed(3) + ")";
       }
     }
     // The three seams, each riding the edge it stands on.
     for (let i = 0; i < 3; i++) {
       const s = moved[i + 1][0];
-      const b = (i + 1) * g.U / 4;
+      const b = g.cut[i + 1];
       const [x1, y1] = at(g, b + g.L + s, 0);
       const [x2, y2] = at(g, b - g.L + s, g.V);
       seams[i].setAttribute("x1", x1.toFixed(1));
@@ -1319,5 +1427,29 @@
         flies: s.flies.length, butterflies: s.butterflies.length, motes: s.motes.length, eyes: !!s.eyes } : null;
     }),
     surface: () => top.querySelector(".lom-pool").dataset.surface,
+    // Each band's share of the window, its outline cut to the window.
+    areas: () => {
+      const g = shape();
+      const clip = (poly, inside, cross) => {
+        const out = [];
+        poly.forEach((p, i) => {
+          const q = poly[(i + 1) % poly.length];
+          if (inside(p)) { out.push(p); if (!inside(q)) out.push(cross(p, q)); }
+          else if (inside(q)) out.push(cross(p, q));
+        });
+        return out;
+      };
+      const atX = (x) => (p, q) => [x, p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0])];
+      const atY = (y) => (p, q) => [p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]), y];
+      return [0, 1, 2, 3].map((n) => bandShape(g, n, 0, 0)).map((poly) => {
+        let c = clip(poly, (p) => p[0] >= 0, atX(0));
+        c = clip(c, (p) => p[0] <= g.W, atX(g.W));
+        c = clip(c, (p) => p[1] >= 0, atY(0));
+        c = clip(c, (p) => p[1] <= g.H, atY(g.H));
+        let a2 = 0;
+        c.forEach((p, i) => { const q = c[(i + 1) % c.length]; a2 += p[0] * q[1] - q[0] * p[1]; });
+        return Math.abs(a2) / 2 / (g.W * g.H);
+      });
+    },
   };
 })();

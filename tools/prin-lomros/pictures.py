@@ -58,7 +58,7 @@ PERFUMES = [
     ("cigar-rum-parfum", "Strangers"),
     ("comme-un-carrousel", "Strangers"),
     ("concrete-forest", "Strangers"),
-    # Parfum Prissana
+    # Parfum Prissana (Haxan's pictures are the owner's own, and stay as they are)
     ("akhetaten", "Prissana"),
     ("ayutthaya", "Prissana"),
     ("chetyre", "Prissana"),
@@ -70,7 +70,7 @@ PERFUMES = [
     ("lagrima-sagrada", "Prissana"),
     ("ma-nishtana", "Prissana"),
     ("mandarava", "Prissana"),
-    # PRIN (Haxan's pictures are the owner's own, and stay as they are)
+    # PRIN
     ("anatolia", "PRIN"),
     ("anatolia-anatolia", "PRIN"),
     ("arsalan", "PRIN"),

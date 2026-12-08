@@ -177,7 +177,7 @@ test("the Fragrances view is its own page, not an index of the houses",
   // had removed on 2026-09-22; it went to six, Velvet Fog made it seven
   // again on 2026-09-24, House of Ellixirz eight on 2026-09-25, three more
   // eleven on 2026-10-10, Forbidden Flower and Ore thirteen on 2026-10-13,
-  // and Haxan's move to PRIN twelve on 2026-12-08.
+  // and Haxan's move to Parfum Prissana twelve on 2026-12-08.
   const rows = page.locator('.view[data-view="fragrances"] .index-table tbody tr');
   await expect(rows).toHaveCount(12);
 
@@ -786,22 +786,22 @@ test("a reformulated fragrance says which version, at the top",
 test("Haxan carries the perfumer's account and the fallback's reading",
   async ({ page }) => {
   await serveDependenciesLocally(page);
-  // On PRIN since 2026-12-08 (it was the individual fragrances' 03): its
+  // On Parfum Prissana since 2026-12-08 (it was the individual fragrances' 03): its
   // address opens Prin Lomros' page straight onto it.
-  await page.goto("/houses/prin-lomros.html#part-30");
+  await page.goto("/houses/prin-lomros.html#part-18");
   await page.waitForTimeout(1500);
-  if (!(await page.locator("#part-30").evaluate((d) => d.open))) await page.locator("#part-30 summary").click();
+  if (!(await page.locator("#part-18").evaluate((d) => d.open))) await page.locator("#part-18 summary").click();
   await page.waitForTimeout(1200);
-  await page.locator("#part-30 .note-open").click();
+  await page.locator("#part-18 .note-open").click();
   await page.waitForTimeout(700);
 
-  const win = page.locator("#notes-prin-30");
+  const win = page.locator("#notes-prissana-18");
   // TWO LISTS, TWO HEADINGS, TWO SOURCES.
   await expect(win.locator(".note-half")).toHaveCount(2);
   await expect(win.locator(".note-half").first()).toHaveText("The perfumer’s own account");
   await expect(win.locator(".note-half").nth(1)).toHaveText("Interpreted notes");
   await expect(win.locator(".note-pyramid")).toHaveCount(2);
-  await expect(win.locator(".note-cite").first()).toHaveText("PRIN (Prin Lomros)");
+  await expect(win.locator(".note-cite").first()).toHaveText("Parfum Prissana (Prin Lomros)");
   await expect(win.locator(".note-cite").nth(1)).toHaveText("Fragrantica");
 
   // NO PYRAMID, either half — the owner said so and the fragrance is
@@ -1067,7 +1067,7 @@ test("the fallback carries a warning and a house source does not",
 
 /* HOUSE OF ELLIXIRZ, THE EIGHTH — 2026-09-25: "add the following perfume
    as 008. it is called house of ellixirz from Matca" (the seventh since
-   2026-12-08, when Haxan, before it, moved to PRIN). Its writing is the
+   2026-12-08, when Haxan, before it, moved to Parfum Prissana). Its writing is the
    owner's, word for word, in their own five stages — and none of the
    invisible left-to-right marks the paste carried. Its notes are the
    house's own, which divides them, so they are a pyramid under Matca's
@@ -1096,7 +1096,7 @@ test("House of Ellixirz, in the owner's words, with Matca's own notes", () => {
 /* EVERY PICTURE SAYS WHERE IT CAME FROM — 2026-09-25, when the owner
    gave a source for each individual fragrance's picture. Each is
    credited under itself, with a link. (Haxan's, the owner's own
-   photographs, said so with nothing to link to; Haxan is PRIN's since
+   photographs, said so with nothing to link to; Haxan is Parfum Prissana's since
    2026-12-08, and they say so there.) */
 test("every individual fragrance's picture is credited under itself", () => {
   const page = read("individual-fragrances/individual-fragrances.html");

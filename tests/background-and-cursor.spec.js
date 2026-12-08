@@ -280,11 +280,11 @@ test.describe("the cursor over pictures", () => {
   });
 
   test("goes light over the dark parts of a photograph, and dark over the light", async ({ page }) => {
-    // Haxan's own photograph, on PRIN since 2026-12-08 (it was among the
+    // Haxan's own photograph, on Parfum Prissana since 2026-12-08 (it was among the
     // individual fragrances): its address opens Prin Lomros' page on it.
-    await page.goto("/houses/prin-lomros.html#part-30");
+    await page.goto("/houses/prin-lomros.html#part-18");
     await page.waitForTimeout(1500);
-    const part = page.locator("#part-30");
+    const part = page.locator("#part-18");
     if (!(await part.evaluate((d) => d.open))) await part.locator("summary").click();
     await page.waitForTimeout(1100);
     const img = part.locator(".human-plate > img");

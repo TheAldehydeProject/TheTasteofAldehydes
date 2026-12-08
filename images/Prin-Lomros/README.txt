@@ -29,11 +29,11 @@ downloaded from prinlomros.com — never by hand. Comme un Carrousel and
 Lágrima Sagrada are no longer on the house's site: their one picture each
 is Parfumo's, credited under it on the page.
 
-  PRIN/Haxan/         Haxan's three: the owner's own photographs, moved
+  Prissana/Haxan/     Haxan's three: the owner's own photographs, moved
                       here from images/Individual Fragrances/Haxan/ when
-                      Haxan moved from the individual fragrances to PRIN
-                      (2026-12-08). Haxan/web/ holds the web copies the
-                      page shows.
+                      Haxan moved from the individual fragrances to Parfum
+                      Prissana (2026-12-08). Haxan/web/ holds the web
+                      copies the page shows.
 
 Every picture is credited at the foot of the page (the houses' own, from
 prinlomros.com) and, where it is not the house's, under itself.

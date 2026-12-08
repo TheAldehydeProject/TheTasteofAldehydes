@@ -14960,7 +14960,9 @@ body.lom-gate-up .lom-ground { visibility: visible; }
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  /* --fit: a little smaller where its band is too narrow for the whole of
+     it (lomros.js, fitOf) */
+  transform: translate(-50%, -50%) scale(var(--fit, 1));
   display: flex;
   flex-direction: column;
   align-items: center;

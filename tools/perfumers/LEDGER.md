@@ -162,7 +162,7 @@ Change something here, then run `python3 tools/perfumers/build.py` and `python3 
 | Brother Night | Holladay Penick Saltz | named | 2016 | Apoteker Tepe | houses/apoteker-tepe.html#part-03 | S06, S08, S82, S83 | Its first version: made in 2016 as a boutique-only release, sold only at the Neon Heart shop in New Orleans; Pineward brought it back in 2022, the year Parfumo and this site's own page give. |
 | CV99 |  | none |  | Lussur | individual-fragrances/individual-fragrances.html#part-01 | S108, S61 | Its perfumer is not publicly available. |
 | De Profundis | Christopher Sheldrake | named | 2011 | Serge Lutens | individual-fragrances/individual-fragrances.html#part-02 | S49 |  |
-| Haxan | Prin Lomros | named | 2018 | PRIN | houses/prin-lomros.html#part-30 | S72 | The owner files it under PRIN; Parfumo and Fragrantica file it under Parfum Prissana. |
+| Haxan | Prin Lomros | named | 2018 | Parfum Prissana | houses/prin-lomros.html#part-18 | S72 |  |
 | Tobacolor | François Demachy | named | 2021 | Dior | individual-fragrances/individual-fragrances.html#part-03 | S52 |  |
 | Flamenco EDP | Ramón Monegal | named | 2017 | Ramón Monegal | individual-fragrances/individual-fragrances.html#part-04 | S55 |  |
 | French Riviera | Pierre Montale | named | 2022 | Mancera | individual-fragrances/individual-fragrances.html#part-05 | S58 |  |
@@ -241,7 +241,7 @@ Change something here, then run `python3 tools/perfumers/build.py` and `python3 
 | Lom Hom Khao Hom | Prin Lomros | named | 2023 | Strangers Parfumerie | — | S72 |  |
 | Nobles '17 | Prin Lomros | named | 2021 | Strangers Parfumerie | — | S72 |  |
 | La Porte | Prin Lomros | named | 2023 | Strangers Parfumerie | — | S72 |  |
-| Ma Nishtana | Prin Lomros | named | 2019 | Parfum Prissana | houses/prin-lomros.html#part-22 | S72 |  |
+| Ma Nishtana | Prin Lomros | named | 2019 | Parfum Prissana | houses/prin-lomros.html#part-23 | S72 |  |
 | Nimitr | Prin Lomros | named | 2018 | Parfum Prissana | — | S72 |  |
 | Nesnás Qareen | Prin Lomros | named | 2019 | Parfum Prissana | — | S72 |  |
 | Natsumeku | Prin Lomros | named | 2019 | Parfum Prissana | — | S72 |  |
@@ -250,19 +250,19 @@ Change something here, then run `python3 tools/perfumers/build.py` and `python3 
 | Dunhuang | Prin Lomros | named | 2022 | Parfum Prissana | houses/prin-lomros.html#part-16 | S72 |  |
 | Chetyre | Prin Lomros | named |  | Parfum Prissana | houses/prin-lomros.html#part-15 | S72 |  |
 | Tom Yum | Prin Lomros | named | 2019 | Parfum Prissana | — | S72 |  |
-| Mandarava | Prin Lomros | named | 2019 | Parfum Prissana | houses/prin-lomros.html#part-23 | S72 |  |
+| Mandarava | Prin Lomros | named | 2019 | Parfum Prissana | houses/prin-lomros.html#part-24 | S72 |  |
 | Thichila | Prin Lomros | named | 2019 | Parfum Prissana | — | S72 |  |
 | Akhetaten | Prin Lomros | named | 2024 | Parfum Prissana | houses/prin-lomros.html#part-13 | S72 |  |
-| Lágrima Sagrada | Prin Lomros | named | 2025 | Parfum Prissana | houses/prin-lomros.html#part-21 | S72 |  |
+| Lágrima Sagrada | Prin Lomros | named | 2025 | Parfum Prissana | houses/prin-lomros.html#part-22 | S72 |  |
 | Ayutthaya | Prin Lomros | named | 2022 | Parfum Prissana | houses/prin-lomros.html#part-14 | S72 |  |
 | Maruyama 丸山 | Prin Lomros | named | 2019 | Parfum Prissana | — | S72 |  |
 | Nefer | Prin Lomros | named |  | Parfum Prissana | — | S72 |  |
 | Le Cirque Bleu | Prin Lomros | named | 2017 | Parfum Prissana | — | S72 |  |
 | Savitri สาวิตรี | Prin Lomros | named |  | Parfum Prissana | — | S72 |  |
-| Karuna | Prin Lomros | named | 2022 | Parfum Prissana | houses/prin-lomros.html#part-20 | S72 |  |
+| Karuna | Prin Lomros | named | 2022 | Parfum Prissana | houses/prin-lomros.html#part-21 | S72 |  |
 | Tirtha | Prin Lomros | named | 2024 | Parfum Prissana | — | S72 |  |
-| Hayra | Prin Lomros | named |  | Parfum Prissana | houses/prin-lomros.html#part-18 | S72 |  |
-| Hirun | Prin Lomros | named | 2024 | Parfum Prissana | houses/prin-lomros.html#part-19 | S72 |  |
+| Hayra | Prin Lomros | named |  | Parfum Prissana | houses/prin-lomros.html#part-19 | S72 |  |
+| Hirun | Prin Lomros | named | 2024 | Parfum Prissana | houses/prin-lomros.html#part-20 | S72 |  |
 | Ronda | Prin Lomros | named | 2024 | Parfum Prissana | — | S72 |  |
 | Emerald Curry | Prin Lomros | named | 2025 | Parfum Prissana | — | S72 |  |
 | Vallée des Roses | Prin Lomros | named |  | Parfum Prissana | — | S72 |  |
@@ -281,15 +281,15 @@ Change something here, then run `python3 tools/perfumers/build.py` and `python3 
 | Homa | Prin Lomros | named | 2020 | PRIN | houses/prin-lomros.html#part-31 | S72 |  |
 | Indigo Night | Prin Lomros | named | 2024 | PRIN | houses/prin-lomros.html#part-33 | S72 |  |
 | Aran | Prin Lomros | named | 2019 | PRIN | — | S72 |  |
-| Anatolia Anatolia | Prin Lomros | named | 2021 | PRIN | houses/prin-lomros.html#part-25 | S72 |  |
-| Arsalan | Prin Lomros | named | 2020 | PRIN | houses/prin-lomros.html#part-26 | S72 |  |
-| Ganja Kasturi | Prin Lomros | named | 2021 | PRIN | houses/prin-lomros.html#part-29 | S72 |  |
-| Eshu | Prin Lomros | named | 2020 | PRIN | houses/prin-lomros.html#part-28 | S72 |  |
+| Anatolia Anatolia | Prin Lomros | named | 2021 | PRIN | houses/prin-lomros.html#part-26 | S72 |  |
+| Arsalan | Prin Lomros | named | 2020 | PRIN | houses/prin-lomros.html#part-27 | S72 |  |
+| Ganja Kasturi | Prin Lomros | named | 2021 | PRIN | houses/prin-lomros.html#part-30 | S72 |  |
+| Eshu | Prin Lomros | named | 2020 | PRIN | houses/prin-lomros.html#part-29 | S72 |  |
 | Oqachol | Prin Lomros | named | 2022 | PRIN | — | S72 |  |
 | Onthamara | Prin Lomros | named | 2022 | PRIN | — | S72 |  |
 | Rahassanai | Prin Lomros | named | 2022 | PRIN | — | S72 |  |
-| Burmite Honey | Prin Lomros | named | 2023 | PRIN | houses/prin-lomros.html#part-27 | S72 |  |
-| Anatolia | Prin Lomros | named | 2019 | PRIN | houses/prin-lomros.html#part-24 | S72 |  |
+| Burmite Honey | Prin Lomros | named | 2023 | PRIN | houses/prin-lomros.html#part-28 | S72 |  |
+| Anatolia | Prin Lomros | named | 2019 | PRIN | houses/prin-lomros.html#part-25 | S72 |  |
 | Mandodari Mandodari | Prin Lomros | named | 2023 | PRIN | houses/prin-lomros.html#part-36 | S72 |  |
 | Nilmalee | Prin Lomros | named | 2023 | PRIN | — | S72 |  |
 | Krissana | Prin Lomros | named | 2023 | PRIN | — | S72 |  |

@@ -88,7 +88,7 @@ test("the Fragrances view is a table: number, name, house and date, each dated t
   expect(await rowsOf(page)).toEqual([
     ["001", "CV99", "Lussur", "24.09.2026"],
     ["002", "De Profundis", "Serge Lutens", "24.09.2026"],
-    // Haxan was 003 until it moved to PRIN, on Prin Lomros' page (2026-12-08).
+    // Haxan was 003 until it moved to Parfum Prissana, on Prin Lomros' page (2026-12-08).
     ["003", "Tobacolor", "Dior", "24.09.2026"],
     ["004", "Flamenco EDP", "Ramon Monegal", "24.09.2026"],
     ["005", "French Riviera", "Mancera", "24.09.2026"],
@@ -236,7 +236,7 @@ test("the wheel scrolls the table from anywhere, and the scale fills with it", a
    has not arrived. Every fragrance's picture has arrived since 2026-09-25,
    so CV99's is taken away here (it answers 404) to see the hatching still
    comes; De Profundis' and Tobacolor's show (Haxan's did, until it moved to
-   PRIN on 2026-12-08). And back to the list. */
+   Parfum Prissana on 2026-12-08). And back to the list. */
 test("the options show the table as a list, as small boxes or as cards", async ({ page }) => {
   await page.route(/001(%20| )CV99\.jpg$/, (route) => route.fulfill({ status: 404, body: "" }));
   await toTheTable(page);
@@ -487,7 +487,7 @@ test("the old Fragrances view is kept, in the archive and in the page", async ({
   // after them — 008, House of Ellixirz, on 2026-09-25 — with the count
   // over the table that goes with it. A row the archive never had is
   // taken out before comparing; every row it did have must be the same.
-  // And since 2026-12-08 Haxan, the archive's 003, is PRIN's, on Prin
+  // And since 2026-12-08 Haxan, the archive's 003, is Parfum Prissana's, on Prin
   // Lomros' page: the archive keeps it (it is kept exactly), the page does
   // not, and the rows after it moved up a number — House of Ellixirz is
   // 007. So the archive is read without Haxan, and the numbers are not
