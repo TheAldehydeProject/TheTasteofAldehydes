@@ -487,11 +487,21 @@ test("the old Fragrances view is kept, in the archive and in the page", async ({
   // after them — 008, House of Ellixirz, on 2026-09-25 — with the count
   // over the table that goes with it. A row the archive never had is
   // taken out before comparing; every row it did have must be the same.
+  // And since 2026-12-08 Haxan, the archive's 003, is PRIN's, on Prin
+  // Lomros' page: the archive keeps it (it is kept exactly), the page does
+  // not, and the rows after it moved up a number — House of Ellixirz is
+  // 007. So the archive is read without Haxan, and the numbers are not
+  // compared, only the rows in their order.
   const undated = (html) => html.replace(/data-date="[^"]*"/g, 'data-date=""').replace(/<td class="index-date">[^<]*<\/td>/g, '<td class="index-date"></td>')
-    .replace(/\s*<tr data-no="(?:[89]|\d{2,})"[\s\S]*?<\/tr>/g, "")
     .replace(/(<span class="index-count" aria-hidden="true">)\d+(<\/span>)/, "$1$2");
+  const unnumbered = (html) => html.replace(/data-no="\d+"/g, 'data-no=""')
+    .replace(/<td class="index-no">\d+<\/td>/g, '<td class="index-no"></td>')
+    .replace(/#part-\d+"/g, '#part-"');
+  const archived = (html) => unnumbered(undated(html).replace(/\s*<tr data-no="\d+" data-name="Haxan"[\s\S]*?<\/tr>/, ""));
+  const now = (html) => unnumbered(undated(html).replace(/\s*<tr data-no="(?:[789]|\d{2,})"[\s\S]*?<\/tr>/g, ""));
   expect(section(kept).length).toBeGreaterThan(1000);
-  expect(undated(section(live)), "the page still carries the old view, unchanged but for its dates").toBe(undated(section(kept)));
+  expect(section(kept), "the archive is kept exactly, Haxan and all").toContain('data-name="Haxan"');
+  expect(now(section(live)), "the page still carries the old view, unchanged but for its dates and Haxan's move").toBe(archived(section(kept)));
 
   await page.route("**/fragrance-line.js*", (route) => route.abort());
   await serveDependenciesLocally(page);
