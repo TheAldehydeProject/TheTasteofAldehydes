@@ -635,7 +635,9 @@ test("the search takes you to a perfumer, a house, or a perfume's perfumer with 
   await expect(page.locator(".pw-found button").first()).toContainText("Haxan");
   await find.press("Enter");
   await expect.poll(() => page.evaluate(() => window.PerfumerWorlds.now() && window.PerfumerWorlds.now().perfumer), { timeout: 5000 }).toBe("prin-lomros");
-  await expect(page.locator(".pw-list-rows button.is-found")).toContainText("Parfum Prissana", { timeout: 4000 });
+  // Haxan's house is PRIN since 2026-12-08, at the owner's word (it was
+  // Parfum Prissana, as the house's own shop files it).
+  await expect(page.locator(".pw-list-rows button.is-found")).toContainText("PRIN", { timeout: 4000 });
   await page.keyboard.press("Escape");
   await expect.poll(() => W(page, "view"), { timeout: 4000 }).toBe("rays");
   await find.click();
