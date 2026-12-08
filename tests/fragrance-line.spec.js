@@ -202,7 +202,7 @@ test("a screen holds a good many rows, and the table scrolls in its own box", as
     return { rows: items.length, row: items[0].offsetHeight, seen,
       scrolls: box.scrollHeight > box.clientHeight, page: document.documentElement.scrollHeight - innerHeight };
   });
-  expect(out.rows).toBe(73);
+  expect(out.rows, "sixty more and the twelve").toBe(72);
   expect(out.row, "a compact row").toBeLessThanOrEqual(38);
   expect(out.seen, "rows on the screen at once, at 1280 by 720").toBeGreaterThanOrEqual(14);
   expect(out.scrolls, "the table scrolls in its own box").toBe(true);
