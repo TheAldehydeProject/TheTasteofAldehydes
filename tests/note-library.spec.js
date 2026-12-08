@@ -932,15 +932,22 @@ test("the centre joins every network, and going from one accord to another is ea
   // expanded view in the 'every accord' view. I want you to be able to
   // click on the cluster centers however, and go to that cluster").
   // A BRIDGE is only a line: pointed at, it says nothing; pressed, nothing.
-  const B = await page.evaluate(() => window.NetScene.bridge("SPI"));
-  const middles = await page.evaluate(() => window.NetScene.accords().map((A) => window.NetScene.network(A.code)));
-  const clear = (x, y) => middles.every((m) => Math.hypot(m.x - x, m.y - y) > 40);
-  let onLine = null;
-  for (const u of [0.5, 0.4, 0.6, 0.3, 0.7]) {
-    const x = B.a.x + (B.b.x - B.a.x) * u, y = B.a.y + (B.b.y - B.a.y) * u;
-    if (clear(x, y) && Math.hypot(x - B.a.x, y - B.a.y) > 40) { onLine = { x, y }; break; }
-  }
-  expect(onLine, "a stretch of the bridge clear of every middle node").not.toBeNull();
+  // A stretch of it clear of every middle node, and with nothing standing
+  // over the drawing there — an accord's name is a button of its own, and
+  // since the library grew (2026-12-08) Brews & Spirits' stands over the
+  // middle of Spice's bridge.
+  const onLine = await page.evaluate(() => {
+    const B = window.NetScene.bridge("SPI");
+    const middles = window.NetScene.accords().map((A) => window.NetScene.network(A.code));
+    const clear = (x, y) => middles.every((m) => Math.hypot(m.x - x, m.y - y) > 40);
+    const bare = (x, y) => { const el = document.elementFromPoint(x, y); return !!el && el.classList.contains("net-canvas"); };
+    for (const u of [0.5, 0.4, 0.6, 0.3, 0.7, 0.45, 0.55, 0.35, 0.65, 0.25, 0.75]) {
+      const x = B.a.x + (B.b.x - B.a.x) * u, y = B.a.y + (B.b.y - B.a.y) * u;
+      if (clear(x, y) && bare(x, y) && Math.hypot(x - B.a.x, y - B.a.y) > 40) return { x, y };
+    }
+    return null;
+  });
+  expect(onLine, "a stretch of the bridge clear of every middle node and every name").not.toBeNull();
   await page.mouse.move(onLine.x, onLine.y);
   await page.waitForTimeout(200);
   await expect(stage).toHaveAttribute("data-over-middle", "");

@@ -2164,3 +2164,9 @@ sources, every note researched from two at least, in `tools/note-library/researc
 note **drawn** in `note-figures.js` (a line each at the end of `FIGURES`). `catalogue.py`'s `NOT_SAME`
 holds CA Perfume's cupcake and praline pages, which share a title. The three houses each have their line
 in `HOUSES` in `network.js`, all pointing at the one page.
+
+The networks grew with their notes, and **Brews & Spirits' name now stands over the middle of Spice's
+bridge** once the library is expanded. A name is a button of its own, so the hand there is on the name,
+not the drawing; the test that a bridge answers nothing (`note-library.spec.js`, *the centre joins every
+network*) looked for its bare stretch only by the middle nodes, and found the name. It now asks the
+page what stands at each place it tries, and takes the first where only the drawing does.
