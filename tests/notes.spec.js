@@ -141,6 +141,10 @@ test("every key points at a part that is really on its page", () => {
     outsider: ["houses/outsider-parfums.html", "human"],
     "lost-tribe": ["houses/lost-tribe.html", "human"],
     "apoteker-tepe": ["houses/apoteker-tepe.html", "human"],
+    // Prin Lomros' three houses, on one page (2026-12-08).
+    strangers: ["houses/prin-lomros.html", "human"],
+    prissana: ["houses/prin-lomros.html", "human"],
+    prin: ["houses/prin-lomros.html", "human"],
     individual: ["individual-fragrances/individual-fragrances.html", "human"],
   };
   const missing = [];
@@ -169,12 +173,13 @@ test("the Fragrances view is its own page, not an index of the houses",
   await page.click('.sheet-filter[data-view="fragrances"]');
   await page.waitForTimeout(900);
 
-  // THIRTEEN. It was seven once before, with an empty fifth slot the owner
+  // TWELVE. It was seven once before, with an empty fifth slot the owner
   // had removed on 2026-09-22; it went to six, Velvet Fog made it seven
   // again on 2026-09-24, House of Ellixirz eight on 2026-09-25, three more
-  // eleven on 2026-10-10, and Forbidden Flower and Ore thirteen on 2026-10-13.
+  // eleven on 2026-10-10, Forbidden Flower and Ore thirteen on 2026-10-13,
+  // and Haxan's move to PRIN twelve on 2026-12-08.
   const rows = page.locator('.view[data-view="fragrances"] .index-table tbody tr');
-  await expect(rows).toHaveCount(13);
+  await expect(rows).toHaveCount(12);
 
   const hrefs = await page.$$eval(
     '.view[data-view="fragrances"] .index-table tbody a',
@@ -210,7 +215,7 @@ test("every fragrance gets a View notes button, and it opens a panel",
   await page.goto("/individual-fragrances/individual-fragrances.html");
   await page.waitForTimeout(700);
 
-  await expect(page.locator(".note-open")).toHaveCount(13);
+  await expect(page.locator(".note-open")).toHaveCount(12);
   await expect(page.locator(".note-panel:not([hidden])")).toHaveCount(0);
 
   const first = page.locator(".human-part").first();
@@ -384,7 +389,7 @@ test("the individual fragrances run 01 to 13 with nothing missing", () => {
   });
   // And no key points past the end.
   const keys = Object.keys(all).filter((k) => k.startsWith("individual:"));
-  expect(keys.length).toBe(13);
+  expect(keys.length).toBe(12);
 
   // THE TABLE AGREES, name for name and number for number.
   const sheet = read("scent-descriptions/index.html");
@@ -781,14 +786,16 @@ test("a reformulated fragrance says which version, at the top",
 test("Haxan carries the perfumer's account and the fallback's reading",
   async ({ page }) => {
   await serveDependenciesLocally(page);
-  await page.goto("/individual-fragrances/individual-fragrances.html");
-  await page.waitForTimeout(900);
-  await page.locator("#part-03 summary").click();
+  // On PRIN since 2026-12-08 (it was the individual fragrances' 03): its
+  // address opens Prin Lomros' page straight onto it.
+  await page.goto("/houses/prin-lomros.html#part-30");
+  await page.waitForTimeout(1500);
+  if (!(await page.locator("#part-30").evaluate((d) => d.open))) await page.locator("#part-30 summary").click();
   await page.waitForTimeout(1200);
-  await page.locator("#part-03 .note-open").click();
+  await page.locator("#part-30 .note-open").click();
   await page.waitForTimeout(700);
 
-  const win = page.locator("#notes-individual-03");
+  const win = page.locator("#notes-prin-30");
   // TWO LISTS, TWO HEADINGS, TWO SOURCES.
   await expect(win.locator(".note-half")).toHaveCount(2);
   await expect(win.locator(".note-half").first()).toHaveText("The perfumer’s own account");
@@ -1059,14 +1066,15 @@ test("the fallback carries a warning and a house source does not",
 });
 
 /* HOUSE OF ELLIXIRZ, THE EIGHTH — 2026-09-25: "add the following perfume
-   as 008. it is called house of ellixirz from Matca". Its writing is the
+   as 008. it is called house of ellixirz from Matca" (the seventh since
+   2026-12-08, when Haxan, before it, moved to PRIN). Its writing is the
    owner's, word for word, in their own five stages — and none of the
    invisible left-to-right marks the paste carried. Its notes are the
    house's own, which divides them, so they are a pyramid under Matca's
    name. */
-test("House of Ellixirz is the eighth, in the owner's words, with Matca's own notes", () => {
+test("House of Ellixirz, in the owner's words, with Matca's own notes", () => {
   const page = read("individual-fragrances/individual-fragrances.html");
-  const part = page.slice(page.indexOf('id="part-08"'), page.indexOf("</details>", page.indexOf('id="part-08"')));
+  const part = page.slice(page.indexOf('id="part-07"'), page.indexOf("</details>", page.indexOf('id="part-07"')));
   expect(part).toContain('<span class="human-title">House of Ellixirz</span>');
   expect(part).toContain('<span class="human-house">Matca</span>');
   const stages = [...part.matchAll(/<p class="human-stage">([^<]+)<\/p>/g)].map((m) => m[1]);
@@ -1078,7 +1086,7 @@ test("House of Ellixirz is the eighth, in the owner's words, with Matca's own no
   expect(part).toContain("<p>It becomes quite transparent.</p>");
   expect(part.includes("‎"), "no invisible marks from the paste").toBe(false);
 
-  const entry = notes()["individual:08"];
+  const entry = notes()["individual:07"];
   expect(entry.source.name).toBe("Matca");
   expect(entry.source.url).toBe("https://www.matcanaturals.com/en-eu/products/house-of-ellixirz");
   expect(entry.top).toEqual(["Lemon", "Petitgrain"]);
@@ -1087,12 +1095,13 @@ test("House of Ellixirz is the eighth, in the owner's words, with Matca's own no
 
 /* EVERY PICTURE SAYS WHERE IT CAME FROM — 2026-09-25, when the owner
    gave a source for each individual fragrance's picture. Each is
-   credited under itself, with a link — and Haxan's, which are the
-   owner's own photographs, say so, with nothing to link to. */
+   credited under itself, with a link. (Haxan's, the owner's own
+   photographs, said so with nothing to link to; Haxan is PRIN's since
+   2026-12-08, and they say so there.) */
 test("every individual fragrance's picture is credited under itself", () => {
   const page = read("individual-fragrances/individual-fragrances.html");
   const parts = page.split(/<details class="human-part" id=/).slice(1).map((p) => 'id=' + p);
-  expect(parts.length).toBe(13);
+  expect(parts.length).toBe(12);
   const seen = parts.map((p) => {
     const no = /id="part-(\d+)"/.exec(p)[1];
     // (Pictures, where there is more than one: Forbidden Flower's three, 2026-10-13)
@@ -1102,8 +1111,8 @@ test("every individual fragrance's picture is credited under itself", () => {
     const own = /<span class="human-plate-credit">Pictures: my own<\/span>/.test(p);
     return [no, credit ? credit[2] : own ? "my own" : named ? named[1] : null];
   });
-  expect(seen).toEqual([["01", "Fragrantica"], ["02", "Sillyage"], ["03", "my own"], ["04", "Dior"],
-    ["05", "Aromak"], ["06", "Vivantis"], ["07", "Fragrantica"], ["08", "Matca"],
-    ["09", "Fragrantica"], ["10", "Profumix Luxury Perfumes"], ["11", "Sultan Pasha Perfumes"],
-    ["12", "Areej Le Doré"], ["13", "Fumerie"]]);
+  expect(seen).toEqual([["01", "Fragrantica"], ["02", "Sillyage"], ["03", "Dior"],
+    ["04", "Aromak"], ["05", "Vivantis"], ["06", "Fragrantica"], ["07", "Matca"],
+    ["08", "Fragrantica"], ["09", "Profumix Luxury Perfumes"], ["10", "Sultan Pasha Perfumes"],
+    ["11", "Areej Le Doré"], ["12", "Fumerie"]]);
 });

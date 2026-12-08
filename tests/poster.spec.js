@@ -5,7 +5,7 @@
    owner swapped it with test page 1: "also replace perfumers apge with test
    page 1, and vice versa"). Its script is test-pages/1/page.js now, with a
    copy of the ledger in it, and close in it stands on THE PLANE (2026-11-10
-   — "It does not work smoothly, especially when you open up prin lomoros and
+   — "It does not work smoothly, especially when you open up prin lomros and
    scroll. it is also low quality").
 
    The owner, 2026-11-02, the round after the page went live: "move the
@@ -297,7 +297,7 @@ test("a perfumer pressed on the circle is chosen, and then one of its houses", a
 /* 2026-11-06 — "the zoom length should be fixed, and the scrolling while
    hovering on the image will cause you to scroll through the perfumes of
    that house/perfumer. This is especially important for big perfumers like
-   prin lomoros." The wheel no longer does nothing close in: it goes through
+   prin lomros." The wheel no longer does nothing close in: it goes through
    the perfumes of what is chosen, the zoom staying as it is and the page
    held still under it; and once it has settled, the chart sways without
    being drawn again. */
@@ -483,7 +483,7 @@ test("an address into the sources opens them, and without the script they still 
 
 /* THE PLANE, close in (2026-11-10 — "please do eveyrthing you can to optimize
    the page of perfumers. It does not work smoothly, especially when you open
-   up prin lomoros and scroll. it is also low quality. fix that. i dont want
+   up prin lomros and scroll. it is also low quality. fix that. i dont want
    me to repeat this later"): settled close in, the chart is tiles of its own
    plane laid down tipped and turned by the browser; going through Prin
    Lomros' perfumes draws nothing of the chart again, at the screen's own

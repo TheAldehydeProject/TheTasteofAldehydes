@@ -162,3 +162,11 @@ of berries; **Ceylon Cinnamon** the Ceylon variation of Cinnamon written the oth
 new note** in Gourmand — and then, at the owner's word, **Chocolate Cake a variation of Cake**, with its
 own two (Amandină and Lava Cake) under Cake now too. The Note Library holds 380 notes. The name is
 **Cookie** at the owner's word (it was *Cookie something (?)*), and its perfumer Alexandru Marian.
+
+## 2026-12-08 — Prin Lomros' houses, filed by it
+
+The 36 fragrances on the new Prin Lomros page ([Prin Lomros](2026-12-08-prin-lomros.md)) are filed, 47 new notes researched and drawn and 85
+spellings added. **`rulebook.js` reads a page of several houses**: a part is filed under the
+`data-notes` of the section it stands in (`strangers`, `prissana`, `prin`), as `notes.js` does.
+Rule 12's questions — Haxan's house, Parfumo in Fragrantica's place for two, the notes filed as
+variations or new by judgement, Jungle Pepper's identity — are put to the owner at the end of the round.

@@ -2627,6 +2627,11 @@
       outsider: { name: "Outsider Parfums", href: "houses/outsider-parfums.html" },
       "lost-tribe": { name: "Lost Tribe", href: "houses/lost-tribe.html" },
       "apoteker-tepe": { name: "Apoteker Tepe", href: "houses/apoteker-tepe.html" },
+      // Prin Lomros' three houses stand on one page (2026-12-08), each its
+      // own section, its parts numbered down the whole page.
+      strangers: { name: "Strangers Parfumerie", href: "houses/prin-lomros.html" },
+      prissana: { name: "Parfum Prissana", href: "houses/prin-lomros.html" },
+      prin: { name: "PRIN", href: "houses/prin-lomros.html" },
       individual: { name: "Individual fragrances", href: "individual-fragrances/individual-fragrances.html" },
     };
     const TIER_SAY = { top: "Top", mid: "Middle", base: "Base", flat: "Non-pyramidal" };
@@ -2905,14 +2910,18 @@
     // time a window needs them, and kept (as the library does).
     const titles = new Map(), asked = new Set();
     function learn(house, href) {
-      if (asked.has(house)) return;
-      asked.add(house);
+      // One page can hold several houses (Prin Lomros' three): it is
+      // fetched once, and its names filed under every house it holds.
+      if (asked.has(href)) return;
+      asked.add(href);
+      const sharing = Object.keys(HOUSES).filter((h) => HOUSES[h].href === href);
+      if (!sharing.length) sharing.push(house);
       fetch(root + href).then((res) => (res.ok ? res.text() : "")).then((text) => {
         if (!text) return;
         const doc = new DOMParser().parseFromString(text, "text/html");
         doc.querySelectorAll("details[id^='part-']").forEach((part) => {
           const t = part.querySelector(".human-title, .pine-title, .adar-title");
-          if (t) titles.set(house + ":" + part.id.slice(5), t.textContent.replace(/\s+/g, " ").trim());
+          if (t) sharing.forEach((h) => titles.set(h + ":" + part.id.slice(5), t.textContent.replace(/\s+/g, " ").trim()));
         });
         stage.querySelectorAll("a[data-key]").forEach((a) => {
           const name = titles.get(a.dataset.key);

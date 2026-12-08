@@ -39,8 +39,14 @@
 (function () {
   const page = document.querySelector(".human-page");
   if (!page) return;
-  const parts = [...document.querySelectorAll(".human-part")];
-  if (!parts.length) return;
+  // EVERY FRAGRANCE ON THE PAGE, and the ones the rank counts. They are the
+  // same on every house but one: Prin Lomros' page (2026-12-08) holds four
+  // houses side by side and shows one at a time, and lomros.js says which
+  // with a `house:volume` event — the rank, the reading and the parts
+  // coming up then count that house alone (`adopt`, below).
+  const allParts = [...document.querySelectorAll(".human-part")];
+  if (!allParts.length) return;
+  let parts = allParts;
 
   const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -98,7 +104,7 @@
     '<span class="human-readout-where">Introduction</span>';
   page.appendChild(readout);
 
-  const tickAt = Array.from(ticks.children);
+  let tickAt = Array.from(ticks.children);
   const rankFill = rank.querySelector(".human-rank-fill");
   const readNo = readout.querySelector(".human-readout-no");
   const readWhere = readout.querySelector(".human-readout-where");
@@ -171,6 +177,34 @@
   }
 
   // ============================================================
+  // ONE HOUSE OF SEVERAL — what lomros.js says when a house of Prin Lomros'
+  // page is the one shown (`detail.root`, its <section>; none while the
+  // page is choosing). The ticks are made again for its fragrances, the
+  // reading counts them, and those in the window come up.
+  // ============================================================
+  let lookAgain = () => {};
+  function adopt(list) {
+    parts = list;
+    ticks.textContent = "";
+    parts.forEach(() => {
+      const tick = document.createElement("span");
+      tick.className = "human-tick";
+      ticks.appendChild(tick);
+    });
+    tickAt = Array.from(ticks.children);
+    readout.querySelector(".human-readout-of").textContent =
+      " / " + String(parts.length).padStart(2, "0");
+    said = "";
+    passedTo = -1;
+    reckon();
+    lookAgain();
+  }
+  document.addEventListener("house:volume", (event) => {
+    const root = event.detail && event.detail.root;
+    adopt(root ? [...root.querySelectorAll(".human-part")] : []);
+  });
+
+  // ============================================================
   // THE PARTS — coming up as they are reached, and opening on a
   // measured height so the page does not jump under what is being
   // read. The owner's words for it, on the first house: "smooth and
@@ -207,7 +241,7 @@
     let looking = 0;
     const arriveInView = () => {
       looking = 0;
-      if (up.size === parts.length) return;
+      if (up.size === allParts.length) return;
       const h = window.innerHeight, now = performance.now();
       if (now > due) due = now;
       for (let n = firstWhere((r) => r.bottom > 0); n < parts.length; n++) {
@@ -223,6 +257,7 @@
       }
     };
     const lookSoon = () => { if (!looking) looking = requestAnimationFrame(arriveInView); };
+    lookAgain = lookSoon;
     window.addEventListener("scroll", lookSoon, { passive: true });
     window.addEventListener("resize", lookSoon);
     window.addEventListener("load", lookSoon);
@@ -233,10 +268,10 @@
       watcher.observe(one);
     });
   } else {
-    parts.forEach((part) => part.classList.add("arrived"));
+    allParts.forEach((part) => part.classList.add("arrived"));
   }
 
-  parts.forEach((part) => measured(part, part.querySelector(".human-body"), part.querySelector(".human-cue")));
+  allParts.forEach((part) => measured(part, part.querySelector(".human-body"), part.querySelector(".human-cue")));
   // A FOLD — <details class="human-fold">, a dropdown in a house's writing
   // (2026-10-10, Om Parfums: "make the following a collapse-able text that
   // if you click it, then you reveal it", with "a sub-drop down window"

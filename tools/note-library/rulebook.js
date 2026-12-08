@@ -53,9 +53,14 @@ function fragrances() {
     const html = read(p);
     const m = html.match(/window\.HOUSE_NOTES = "([^"]+)"/);
     if (!m) return;
+    // A page holding several houses (Prin Lomros', 2026-12-08) files each
+    // house's parts under its own section's data-notes, as notes.js does.
+    const filed = [...html.matchAll(/<section[^>]*\bdata-notes="([^"]+)"/g)].map((s) => [s.index, s[1]]);
     for (const part of html.matchAll(/<details class="(?:human|pine|adar)-part"[^>]*id="part-(\d+)"[^>]*>([\s\S]*?)<\/summary>/g)) {
       const t = part[2].match(/class="(?:human|pine|adar)-title[^"]*"[^>]*>([\s\S]*?)<\/span>/);
-      out.push({ key: m[1] + ":" + part[1], page: p, house: m[1], title: t ? unescape(t[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim() : "" });
+      const under = filed.filter(([at]) => at < part.index).pop();
+      const house = under ? under[1] : m[1];
+      out.push({ key: house + ":" + part[1], page: p, house, title: t ? unescape(t[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim() : "" });
     }
   });
   return out;

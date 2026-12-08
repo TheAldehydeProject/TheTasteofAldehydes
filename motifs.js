@@ -18,7 +18,9 @@
 // staves and loose on the page; Om Parfums' grand figure merging out of
 // its pieces, its rings merging into one and throwing sparks, and โอม
 // tracing itself in; Outsider Parfums' door, ajar, with its light coming
-// through; and Lost Tribe's flock, falling leaves and rising pollen.
+// through; Lost Tribe's flock, falling leaves and rising pollen;
+// Apoteker Tepe's hill in pieces; and Prin Lomros' jungle — vines let
+// down, fiddleheads unrolling, spores.
 //
 // THEY GATHER RATHER THAN APPEAR. Nothing is there the moment a house
 // is rested on: things are born one at a time and each comes up over
@@ -3448,6 +3450,197 @@
   }
 
   // How often each is born (per second), and how many may stand at once.
+  // ---------- PRIN LOMROS: the jungle, in its houses' greens ----------
+  // (2026-12-08) The house's own page stands in a jungle drawn in specks —
+  // vines hanging, ferns, leaves falling, motes in shafts of light — on
+  // grounds that darken from Strangers to Prissana to PRIN. Here, on the
+  // Houses view's white, three things of it in those greens (and DeuxTrois'
+  // blue-grey, now and then): A VINE let down from the top of the window,
+  // swaying, its leaves budding along it as it lowers and the hand pushing
+  // it aside; A FIDDLEHEAD at the foot, a fern's curled head rising and
+  // unrolling into its frond, a leaflet opening either side as it uncurls;
+  // and SPORES drifting up through it. None on the house at the front.
+  const LOM_GREENS = ["52, 67, 59", "31, 41, 36", "18, 26, 22", "88, 104, 114"];
+  const LOM_LEAF = "74, 112, 82";
+  const lomGreen = () => (Math.random() < 0.12 ? LOM_GREENS[3] : LOM_GREENS[Math.floor(Math.random() * 3)]);
+  // Not under the way round: at the right of a wide window, across the
+  // foot of a phone's.
+  const lomRight = () => (W * SMALL > 700 ? W - 220 / SMALL : W - 20);
+  const lomFoot = () => (W * SMALL > 700 ? H : H - 110 / SMALL);
+  const lomStanding = (what) => things.filter((t) => t.lom === what && !t.ending);
+  function lomX(r, list, fits) {
+    // Somewhere across the window clear of the house at the front and of
+    // the others of its kind, and where it `fits` (how long it may be
+    // there, or nought).
+    for (let i = 0; i < 18; i++) {
+      const x = rand(20 + r, lomRight() - r);
+      if (avoid && x + r > avoid.left && x - r < avoid.right) continue;
+      if (list.some((t) => Math.abs(t.at - x) < r * 2.2)) continue;
+      const room = fits(x);
+      if (room) return { x, room };
+    }
+    return null;
+  }
+  // The boxes across the window's head a vine must not hang down through
+  // on a wide window: the Menu, the two buttons and the search.
+  const lomChrome = () => [...document.querySelectorAll(".menu-trigger, .sheet-filter, .sheet-search")]
+    .map((e) => e.getBoundingClientRect()).filter((b) => b.width && b.top < 160)
+    .map((b) => ({ left: b.left / SMALL, right: b.right / SMALL }));
+  const across = (x, r, b) => x + r > b.left && x - r < b.right;
+  function lomVine() {
+    const chrome = PHONE ? [] : lomChrome();
+    const got = lomX(40, lomStanding("vine"), (x) => {
+      // (On a phone the chrome stands on a ground of its own, which hides it.)
+      if (chrome.some((b) => across(x, 26, b))) return 0;
+      // It stops short of the first house it would hang into.
+      let most = rand(0.28, 0.6) * H;
+      readAround.forEach((b) => { if (across(x, 40, b) && b.bottom > 0) most = Math.min(most, b.top - 34); });
+      return most < 70 ? 0 : most;
+    });
+    if (!got) return null;
+    const x0 = got.x, len = got.room, amp = rand(8, 22), ph = rand(0, 6.3), wave = rand(0.006, 0.012);
+    const green = lomGreen();
+    const N = Math.max(18, Math.round(len / 9));
+    // Its leaves: every so often down it, either side by turns.
+    const leaves = [];
+    for (let y = rand(30, 50), side = Math.random() < 0.5 ? -1 : 1; y < len - 10; y += rand(22, 38), side = -side) {
+      leaves.push({ at: y / len, side, size: rand(7, 13) * (0.7 + 0.5 * (y / len)), tilt: rand(0.5, 0.9) });
+    }
+    const push = new Float32Array(N + 1);
+    let last = 0;
+    const thing = {
+      life: rand(9000, 13000),
+      lom: "vine", at: x0,
+      draw(c, age, a) {
+        const t = age / 1000, dt = Math.min(0.05, Math.max(0, t - last));
+        last = t;
+        const grow = ease(age / 2600);
+        const pts = [];
+        for (let i = 0; i <= N; i++) {
+          const k = i / N, y = -10 + len * k * grow;
+          // it sways most at its free end, and a little along it
+          let x = x0 + Math.sin(y * wave + ph) * amp * k + Math.sin(t * 0.55 + ph) * 14 * Math.pow(k, 1.6) + Math.sin(t * 1.3 + ph + k * 3) * 2.4 * k;
+          // the hand pushes it aside, and it comes back slowly
+          const dx = x + push[i] - hand.x, dy = y - hand.y, d = Math.hypot(dx, dy);
+          const want = d < 90 && d > 0.1 ? (dx / d) * (1 - d / 90) * 46 * k : 0;
+          push[i] += (want - push[i]) * Math.min(1, dt * (want ? 6 : 1.4));
+          pts.push([x + push[i], y]);
+        }
+        c.save();
+        c.lineCap = "round";
+        c.strokeStyle = "rgba(" + green + "," + (0.6 * a).toFixed(3) + ")";
+        c.lineWidth = 1.3;
+        c.beginPath();
+        pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+        c.stroke();
+        // its leaves, each opening as the vine has lowered past it
+        leaves.forEach((lf) => {
+          const open = ease((grow - lf.at) / 0.12);
+          if (open <= 0) return;
+          const j = Math.min(N - 1, Math.floor(lf.at * N)), f = lf.at * N - j;
+          const x = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, y = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f;
+          const r = lf.size * open;
+          c.save();
+          c.translate(x, y);
+          c.rotate(lf.side * lf.tilt + Math.sin(t * 0.9 + lf.at * 9) * 0.12);
+          // a heart-shaped leaf on its stalk, hanging
+          c.beginPath();
+          c.moveTo(0, 0); c.lineTo(lf.side * r * 0.35, r * 0.35);
+          c.translate(lf.side * r * 0.35, r * 0.35);
+          c.moveTo(0, 0);
+          c.bezierCurveTo(r * 0.75, -r * 0.2, r * 0.6, r * 0.95, 0, r * 1.5);
+          c.bezierCurveTo(-r * 0.6, r * 0.95, -r * 0.75, -r * 0.2, 0, 0);
+          c.fillStyle = "rgba(" + LOM_LEAF + "," + (0.16 * a).toFixed(3) + ")";
+          c.fill();
+          c.strokeStyle = "rgba(" + green + "," + (0.55 * a).toFixed(3) + ")";
+          c.lineWidth = 0.9;
+          c.stroke();
+          c.beginPath(); c.moveTo(0, r * 0.1); c.lineTo(0, r * 1.25);
+          c.lineWidth = 0.6;
+          c.stroke();
+          c.restore();
+        });
+        c.restore();
+      },
+    };
+    return thing;
+  }
+  /** A FIDDLEHEAD: a fern's curled head rising out of the ground and
+      unrolling, from its foot to its tip, into a frond — a leaflet opening
+      either side of the stem wherever it has uncurled. */
+  function lomFern() {
+    const foot = lomFoot() + 6, lean = rand(-0.35, 0.35), dir = Math.random() < 0.5 ? -1 : 1;
+    const got = lomX(50, lomStanding("fern"), (x) => {
+      // It stops short of the first house it would grow into.
+      let tall = rand(90, 170);
+      readAround.forEach((b) => { if (across(x, 70, b) && b.top < foot) tall = Math.min(tall, (foot - b.bottom - 30) / 1.1); });
+      return tall < 50 ? 0 : tall;
+    });
+    if (!got) return null;
+    const x0 = got.x, tall = got.room;
+    const green = lomGreen();
+    const N = 46, step = tall / N * 1.15;
+    const thing = {
+      life: rand(9000, 12000),
+      lom: "fern", at: x0,
+      draw(c, age, a) {
+        const t = age / 1000;
+        const rise = ease(age / 1400);                 // the stem coming up
+        const unroll = ease((age - 700) / 4200);       // and the head unrolling
+        // walk the spine from the foot: each piece turns more the nearer
+        // the tip, and less as the frond has unrolled past it
+        let x = x0, y = foot, ang = -Math.PI / 2 + lean + Math.sin(t * 0.7 + x0) * 0.04;
+        const pts = [[x, y, ang, 0]];
+        const shown = Math.max(2, Math.round(N * (0.35 + 0.65 * rise)));
+        for (let i = 1; i <= shown; i++) {
+          const k = i / N;
+          const curled = Math.max(0, Math.min(1, (k - unroll * 1.05) / 0.25));    // 0 where it has unrolled
+          ang += dir * (0.012 + 0.42 * Math.pow(k, 2.2) * curled + 0.004 * Math.sin(t + k * 6));
+          x += Math.cos(ang) * step; y += Math.sin(ang) * step;
+          pts.push([x, y, ang, k, 1 - curled]);
+        }
+        c.save();
+        c.lineCap = "round";
+        c.strokeStyle = "rgba(" + green + "," + (0.62 * a).toFixed(3) + ")";
+        c.lineWidth = 1.4;
+        c.beginPath();
+        pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
+        c.stroke();
+        // the leaflets, where it has opened: longest a third of the way up
+        c.lineWidth = 0.9;
+        c.beginPath();
+        pts.forEach(([px, py, pa, k, open], i) => {
+          if (i < 6 || i % 2 || !open) return;
+          const long = Math.sin(Math.PI * Math.min(1, (k - 0.08) / 0.92)) * 26 * open * (0.85 + 0.15 * Math.sin(t * 1.1 + k * 7));
+          if (long < 1.5) return;
+          [-1, 1].forEach((side) => {
+            const la = pa + side * (1.05 - 0.25 * k);
+            c.moveTo(px, py);
+            c.quadraticCurveTo(px + Math.cos(la) * long * 0.55, py + Math.sin(la) * long * 0.55,
+              px + Math.cos(la - side * 0.25) * long, py + Math.sin(la - side * 0.25) * long);
+          });
+        });
+        c.stroke();
+        c.restore();
+      },
+    };
+    return thing;
+  }
+  function lomSpore() {
+    const at = spot(4, H * 0.25, H);
+    if (!at || at.x > lomRight()) return null;
+    const rise = rand(8, 22), sway = rand(5, 14), ph = rand(0, 6.3), size = rand(1.1, 2.2), green = lomGreen();
+    return {
+      life: rand(5000, 9000),
+      lom: "spore",
+      draw(c, age, a) {
+        const t = age / 1000;
+        c.fillStyle = "rgba(" + green + "," + (0.55 * a * (0.6 + 0.4 * Math.sin(t * 2.3 + ph))).toFixed(3) + ")";
+        c.fillRect(at.x + Math.sin(t * 0.7 + ph) * sway, at.y - rise * t, size, size);
+      },
+    };
+  }
+
   const HOUSES = {
     pineward: [{ make: tree, rate: 2, most: 16 }, { make: needle, rate: 5, most: 50 }],
     // Fewer wells than there were soundings, and much larger — and a third
@@ -3475,6 +3668,10 @@
     // Apoteker Tepe: its hill in pieces, since 2026-10-28 (its fragments of
     // the 3D mountain stood here until 2026-10-22, "remove the mountain").
     "apoteker-tepe": [{ make: hillRidge, rate: 0.45, most: 3, first: 2 }, { make: hillCore, rate: 0.16, most: 1, first: 1 }],
+    // Prin Lomros: vines let down from the top, fiddleheads unrolling at
+    // the foot, spores drifting up (2026-12-08).
+    "prin-lomros": [{ make: lomVine, rate: 0.5, most: 5, first: 2 }, { make: lomFern, rate: 0.32, most: 3, first: 1 },
+      { make: lomSpore, rate: 7, most: 45 }],
   };
 
   // ============================================================
@@ -3588,6 +3785,11 @@
     // Where Apoteker Tepe's pieces of the hill stand, box by box, for the tests.
     hills() {
       return things.filter((t) => t.tepe && !t.ending).map((t) => ({ kind: t.kind.make.name, left: t.tepe.left * SMALL, right: t.tepe.right * SMALL, top: t.tepe.top * SMALL, bottom: t.tepe.bottom * SMALL }));
+    },
+    // Prin Lomros' vines and fiddleheads standing now, and its spores, for the tests.
+    jungle() {
+      const of = (what) => things.filter((t) => t.lom === what && !t.ending).map((t) => ({ x: t.at * SMALL }));
+      return { vines: of("vine"), ferns: of("fern"), spores: things.filter((t) => t.lom === "spore" && !t.ending).length };
     },
     // Where Lost Tribe's birds are, flock by flock, for the tests.
     flocks() {

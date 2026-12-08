@@ -73,7 +73,8 @@ P = {
  "houses/outsider-parfums.html": dict(type="article", desc="Outsider Parfums, the sister house of Om: Dragon’s Breath, Draco, Xocolate Crotch, Guilty as Charged and Amaretto Coffee, described with their notes.", crumbs=[HOME, SD]),
  "houses/lost-tribe.html": dict(type="article", desc="Lost Tribe, a house of notable quality: Kong, Watch King, Pan’s Labyrinth, Dirty Soda, Equatorial and Santal Absolu, described with their notes.", crumbs=[HOME, SD]),
  "houses/apoteker-tepe.html": dict(type="article", desc="Apoteker Tepe, the apothecary on the hill: Kogen, The Holy Mountain, Brother Night, Karasu, The Peradam, Pale Fire, Anabasis and After the Flood, with their notes.", crumbs=[HOME, SD]),
- "individual-fragrances/individual-fragrances.html": dict(type="article", desc="Individual fragrances: CV99, De Profundis, Haxan, Velvet Fog, Quintessentially Amber, Forbidden Flower, Ore and more, each described with its notes.", crumbs=[HOME, SD]),
+ "houses/prin-lomros.html": dict(type="article", desc="Prin Lomros’ houses — Strangers Parfumerie, Parfum Prissana, PRIN and DeuxTrois: Hayra, Ayutthaya, Chetyre, Ma Nishtana, Kheerin, Haxan and more, described with their notes.", crumbs=[HOME, SD]),
+ "individual-fragrances/individual-fragrances.html": dict(type="article", desc="Individual fragrances: CV99, De Profundis, Tobacolor, Velvet Fog, Quintessentially Amber, Forbidden Flower, Ore and more, each described with its notes.", crumbs=[HOME, SD]),
  "works/theory-01.html": dict(type="article", desc="While smelling perfumes, I realized that there are many fragrances that attempt to achieve the olfactory profile equivalent to sunscreen with their formulation.", crumbs=[HOME, TH]),
  "works/theory-02.html": dict(type="article", desc="Sweat is a facet in fragrances that I feel does not receive much thought. A way of telling the fragrances that use it apart.", crumbs=[HOME, TH]),
  "works/theory-03.html": dict(type="article", desc="This is a theory that tries to explain the evolution of fragrance in terms of how distinguishable notes are — with a calculator for it.", crumbs=[HOME, TH]),
@@ -139,6 +140,7 @@ THEME = {
  "houses/outsider-parfums.html": "#0b0c0b",
  "houses/lost-tribe.html": "#f3efe6",
  "houses/apoteker-tepe.html": "#ece5d2",
+ "houses/prin-lomros.html": "#34433b",   # Strangers' ground, the lightest of the three
  "houses/tale-parfums.html": "#fbf8f0",
  "houses/tombstone.html": "#ecebe8",
  "search/index.html": "#191c21",

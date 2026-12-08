@@ -357,7 +357,7 @@ list (Nicholas Nilsson), Esc. It draws, moves, fits a phone and has no errors, a
 The owner, with the screenshots of page 1 and its picture again (image 4): "remove the earth actually,
 make it way more abstract and blobby like in the image i referenced ... Add feathered borders, chromatic
 abberation and some other effects to actually try and recreate it as best as possible. No need to make
-139 tiny nodes for prin lomoros. I want you to make the page look good." Of page 3, with a screenshot:
+139 tiny nodes for prin lomros. I want you to make the page look good." Of page 3, with a screenshot:
 "reverse it: i want the bottom parts to be the perfumers, and then that leads into houses and perfumes
 at the top." Of page 4: "that looks ugly, try to make it as close to the reference i have given you
 earlier as possible, not just a few lines."
@@ -778,7 +778,7 @@ Files touched: `test-pages/1/index.html`, `test-pages/1/page.js`, `tests/test-pa
 The owner, of page 1: "i want when you hover the dots of the main part (black dots page) of the TP1,
 the entire block and all the dots get highlighted. also not all this information should be highlighted
 ... just show the perfumer's name, and number of houses. additionally, i want the dots not to be
-perfumes/fragrances, but houses. so prin lomoros should be 3 dots. make the lines that connect to the
+perfumes/fragrances, but houses. so prin lomros should be 3 dots. make the lines that connect to the
 node in the bottom center like strings, that get taught when you interact with them. when you click on
 it, make the animation better, make it revolve around chromatic abberation. then in the blob page ...
 (make it an official name), remove the 'the most ___' ... under the houses on the left, you should

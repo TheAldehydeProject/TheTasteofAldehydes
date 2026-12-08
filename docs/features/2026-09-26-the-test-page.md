@@ -2151,3 +2151,16 @@ on a busy machine a second and more passes between the test measuring a name and
   window says what its pyramidal distribution is*, which pressed the first name the same way. Run
   four at a time eight times, and six at a time twelve times with both, every one passed.
 
+## 2026-12-08 — 47 notes and 85 spellings, with Prin Lomros' houses
+
+Every perfume written about on the new Prin Lomros page ([Prin Lomros](2026-12-08-prin-lomros.md)) brought its notes, from the houses'
+own pages: **47 new notes** — among them Hassaku Orange, Kaffir Lime, Pomelo, Camphor, Immortelle,
+Bamboo, Ginkgo, Bullet Wood Flower, Frangipani, Narcissus, Marian Plum, Finger Root, Sugandha Kokila,
+Jungle Pepper, Affogato, Baklava, Canelé, Crème Brûlée, Loukoum, Macaron, Grenadine, Red Wine, Bodhi
+Tree, Sal Tree, Burning Tire, Gunpowder, Tar and Opium — and **85 spellings** on notes already there,
+each a variation with what makes it different and its sources (Thai Oud from Trat, Ruh Khus, Ambroxan,
+Rose de Mai Absolute …) or another spelling with no change (Gaiacwood, Loukhoum …). **427 notes**, 1,451
+sources, every note researched from two at least, in `tools/note-library/research/NEW7.py`; every new
+note **drawn** in `note-figures.js` (a line each at the end of `FIGURES`). `catalogue.py`'s `NOT_SAME`
+holds CA Perfume's cupcake and praline pages, which share a title. The three houses each have their line
+in `HOUSES` in `network.js`, all pointing at the one page.

@@ -1040,6 +1040,79 @@
     "Bakhoor": () => join(turned([[0, -0.9], [0.45, -0.9], [0.3, -0.75], [0.2, -0.5], [0.4, -0.3], [0.55, 0], [0.55, 0.1]], { seg: 20, mer: 8, rings: true }), at(heap(5, () => box(0.12, 0.06, 0.08, { step: 0.03 }), 0.25), { y: 0.15 }), at(smoke(3, 1.2), { y: 0.2 })),
     // A STILL, two things distilled together in it: a mint sprig and wood.
     "Mint-Sandalwood Co-Distillation": () => join(turned([[0, -0.8], [0.5, -0.8], [0.6, -0.5], [0.55, -0.1], [0.2, 0.15], [0.12, 0.4], [0, 0.45]], { seg: 20, mer: 6, rings: true }), path(bez([0.12, 0.4, 0], [0.5, 0.55, 0], [0.9, 0.4, 0], [1.1, -0.2, 0], 16), 0.04), at(sprig({ h: 0.7, pairs: 2, shape: "oval", size: 0.25, wide: 0.5, teeth: 8 }), { x: -0.8, y: -0.8 }), at(heap(4, () => box(0.16, 0.07, 0.1, { step: 0.035 }), 0.2), { x: -0.55, y: -0.85 })),
+    // ---------------- ADDED 2026-12-08, with Prin Lomros' houses
+    // (Strangers Parfumerie, Parfum Prissana and PRIN) ----------
+    "Hassaku Orange": () => citrus({ r: 0.78, sy: 0.88, rough: 0.05, leaf: true }),
+    // KAFFIR LIME: the knobbly fruit, and its double leaf.
+    "Kaffir Lime": () => join(at(citrus({ r: 0.5, rough: 0.22, bumps: 9, slice: false }), { x: -0.45 }), at(join(leaf({ len: 0.5, w: 0.22, shape: "oval" }), at(leaf({ len: 0.42, w: 0.2, shape: "oval" }), { y: 0.5 })), { x: 0.5, y: -0.6, rz: -0.3 })),
+    "Kumquat": () => join(many(3, () => ball({ r: 0.3, sx: 0.8, sy: 1.15, n: 110, rough: 0.03 }), (k) => ({ x: (k - 1) * 0.6, y: k === 1 ? 0.2 : -0.15, rz: (k - 1) * 0.3 })), at(leaf({ len: 0.5, w: 0.18, shape: "oval" }), { y: 0.55, rz: -0.9 })),
+    "Litsea Cubeba": () => join(at(twig(1.7), { rz: 0.2 }), many(7, () => berry(0.11), (k) => ({ x: -0.6 + k * 0.2, y: -0.15 + Math.sin(k) * 0.12, z: jit(0.1) })), at(leaf({ len: 0.55, w: 0.14, shape: "lance" }), { x: 0.6, y: 0.2, rz: -1 })),
+    "Mandarin": () => citrus({ r: 0.62, sy: 0.82, ribs: 10, ribDepth: 0.05, leaf: true, slice: false }),
+    "Pomelo": () => citrus({ r: 0.85, pear: 0.18, rough: 0.03, segs: 12 }),
+    "Bay": () => sprig({ h: 1.6, pairs: 4, shape: "oval", size: 0.6, wide: 0.35, alt: true }),
+    // CAMPHOR: its block, crystals, and the cold air off them.
+    "Camphor": () => join(at(cube(0.5), { ry: 0.4, y: -0.3 }), at(crystal(0.7, 0.16), { x: -0.55, y: -0.2, rz: 0.3 }), at(crystal(0.5, 0.12), { x: 0.55, y: -0.35, rz: -0.4 }), at(cloud(60, 0.5, { sy: 0.8, w: 0.4 }), { y: 0.55 })),
+    "Carrot Seed": () => join(stem(1.2, 0.05), at(umbel(14, 0.7, 0.55, () => florets(5, 0.07, 0.6)), { x: 0.06, y: 1.2 }), at(frond(0.7, 10), { y: 0.25, rz: -0.8 }), at(heap(14, () => ball({ r: 0.045, sy: 1.6, n: 12, lines: false }), 0.3), { x: 0.65, y: -0.05 })),
+    "Immortelle": () => join(stem(1.4, 0.05), at(heap(9, () => ball({ r: 0.09, n: 24, rough: 0.2, bumps: 6, lines: false }), 0.25, { rise: 0.4 }), { x: 0.07, y: 1.45 }), many(5, () => leaf({ len: 0.4, w: 0.03, shape: "needle", veins: 0 }), (k) => ({ y: 0.3 + k * 0.2, rz: k % 2 ? 0.9 : -0.9 }))),
+    // BAMBOO: three canes, ringed at their joints, a leaf off each.
+    "Bamboo": () => many(3, () => join(path([[0, -1, 0], [0, 1.1, 0]], 0.06), many(4, () => path(circle(0.08, 16), 0.03), (j) => ({ y: -0.6 + j * 0.45 })), at(leaf({ len: 0.5, w: 0.08, shape: "lance", veins: 0 }), { y: 1.0, rz: -0.8 })), (k) => ({ x: (k - 1) * 0.35, rz: (k - 1) * -0.08, s: 1 - Math.abs(k - 1) * 0.15 })),
+    "Cucumber": () => join(at(pod({ len: 1.6, r: 0.25, bend: 0.1, blunt: true }), { y: 0.2 }), at(slice(0.24, 8), { x: 0.4, y: -0.55, rx: 1.2 })),
+    // GINKGO: its fan of a leaf, the veins running out to the edge.
+    "Ginkgo": () => join(path([[0, 0, 0], [0, -0.8, 0]], 0.04), many(9, (k) => path([[0, 0, 0], [Math.sin((k - 4) * 0.17) * 0.92, Math.cos((k - 4) * 0.17) * 0.92, 0]], 0.04, 0.7), () => ({})), path(curve((t) => { const a = (t - 0.5) * 1.5; return [Math.sin(a) * 0.95, Math.cos(a) * 0.95 - (Math.abs(t - 0.5) < 0.04 ? 0.12 : 0), 0]; }, 30), 0.035), path([[-0.68, 0.66, 0], [0, 0, 0], [0.68, 0.66, 0]], 0.04)),
+    "Apple Blossom": () => join(at(twig(1.8), { rz: 0.2 }), many(3, () => onStem(flower({ n: 5, len: 0.28, w: 0.22, cup: 0.4, shape: "round", stamens: 12, stamenLen: 0.12 }), 0.3, 0), (k) => ({ x: -0.5 + k * 0.5, y: -0.05 + k * 0.12 })), at(leaf({ len: 0.45, w: 0.2, shape: "oval", teeth: 10 }), { x: 0.7, y: 0.25, rz: -1.1 })),
+    // BROOM: rush-like green stems, the yellow pea-flowers up them.
+    "Broom": () => join(many(4, () => path(bez([0, 0, 0], [0.1, 0.6, 0], [0.05, 1.2, 0], [0.15, 1.7, 0], 14), 0.05, 0.8), (k) => ({ x: (k - 1.5) * 0.25, y: -0.8, rz: (k - 1.5) * 0.15 })), many(8, () => flower({ n: 3, len: 0.16, w: 0.12, cup: 0.9, shape: "round" }), (k) => ({ x: ((k % 4) - 1.5) * 0.28 + 0.08, y: 0.1 + Math.floor(k / 4) * 0.4 + jit(0.08), rz: jit(0.6) }))),
+    // BULLET WOOD: two of its small, many-pointed flowers, strung.
+    "Bullet Wood Flower": () => join(facing(flower({ n: 16, rows: 2, len: 0.32, w: 0.06, cup: 0.3, shape: "lance" })), at(facing(flower({ n: 16, rows: 2, len: 0.22, w: 0.05, cup: 0.3, shape: "lance" })), { x: 0.75, y: -0.45 }), at(facing(flower({ n: 16, rows: 2, len: 0.22, w: 0.05, cup: 0.3, shape: "lance" })), { x: -0.75, y: -0.45 }), path(bez([-1.1, -0.5, 0], [-0.4, -0.85, 0], [0.4, -0.85, 0], [1.1, -0.5, 0], 16), 0.04)),
+    "Camellia": () => join(facing(rose({ n: 12 }), 1.0), at(leaf({ len: 0.6, w: 0.3, shape: "oval", teeth: 12 }), { x: 0.4, y: -0.6, rz: -2 }), at(leaf({ len: 0.55, w: 0.28, shape: "oval", teeth: 12 }), { x: -0.4, y: -0.6, rz: 2 })),
+    "Frangipani": () => facing(join(flower({ n: 5, len: 0.6, w: 0.32, cup: 0.25, shape: "round", curl: 0.2 }), at(ball({ r: 0.08, n: 20, lines: false }), {}))),
+    // GORSE: spiny stems, the yellow flowers among the spines.
+    "Gorse": () => join(many(5, () => path(bez([0, 0, 0], [0.05, 0.5, 0], [-0.05, 1, 0], [0.1, 1.5, 0], 12), 0.05, 0.8), (k) => ({ x: (k - 2) * 0.22, y: -0.8, rz: (k - 2) * 0.18 })), many(30, () => path([[0, 0, 0], [0, 0.14, 0]], 0.03, 0.6), (k) => ({ x: ((k % 5) - 2) * 0.24 + jit(0.06), y: -0.6 + Math.floor(k / 5) * 0.24, rz: (k % 2 ? 1 : -1) * 0.9 })), many(7, () => flower({ n: 3, len: 0.13, w: 0.1, cup: 0.9, shape: "round" }), (k) => ({ x: jit(0.5), y: -0.2 + k * 0.14, rz: jit(0.6) }))),
+    "Heather": () => many(3, () => join(stem(1.4, 0.04), many(12, () => bell(0.25), (j) => ({ y: 0.6 + j * 0.07, x: j % 2 ? 0.05 : -0.05, ry: j }))), (k) => ({ x: (k - 1) * 0.35, y: -0.7, rz: (1 - k) * 0.18 })),
+    // HEDIONE: a jasmine flower going to air.
+    "Hedione": () => join(facing(flower({ n: 5, len: 0.6, w: 0.24, cup: 0.25, shape: "lance" }), 1.0), at(cloud(90, 1.0, { w: 0.7 }), { y: 0.35 })),
+    "Jacaranda": () => join(at(stem(1.4, 0.05), { y: -0.8 }), many(10, () => trumpet({ n: 5 }), (k) => ({ x: 0.07 + Math.cos(k * 2.4) * 0.3, y: 0.2 + (k / 10) * 0.6, z: Math.sin(k * 2.4) * 0.3, s: 0.35, rz: Math.cos(k * 2.4) * 0.8, rx: Math.sin(k * 2.4) * 0.8 }))),
+    // NARCISSUS: the poet's, its six petals and its small cup.
+    "Narcissus": () => join(facing(join(flower({ n: 6, len: 0.5, w: 0.28, cup: 0.1, shape: "round" }), turned([[0.06, 0], [0.16, 0.04], [0.18, 0.1]], { seg: 16, mer: 4, rings: true }))), at(stem(1.2, 0), { y: -1.25 }), at(leaf({ len: 1.2, w: 0.08, shape: "lance", veins: 0 }), { y: -1.25, x: 0.1, rz: -0.15 })),
+    // COCONUT: the whole nut, and a half, its white flesh ringed.
+    "Coconut": () => join(at(ball({ r: 0.6, n: 260, rough: 0.12, bumps: 8 }), { x: -0.45 }), at(join(ball({ r: 0.55, n: 200, rough: 0.08, bumps: 9, cut: 0 }), at(path(circle(0.46, 40), 0.05, 0.7), { rx: Math.PI / 2 })), { x: 0.6, y: -0.25 })),
+    "Marian Plum": () => join(many(3, () => ball({ r: 0.32, sx: 0.85, sy: 1.15, n: 140, tip: 0.2 }), (k) => ({ x: (k - 1) * 0.5, y: -0.25 - Math.abs(k - 1) * 0.15, z: k === 1 ? 0.15 : 0 })), path(bez([0, 0.95, 0], [0, 0.6, 0], [-0.2, 0.3, 0], [-0.5, 0.1, 0], 12), 0.04), path(bez([0, 0.6, 0], [0.1, 0.4, 0], [0.3, 0.2, 0], [0.5, 0.1, 0], 10), 0.04), at(leaf({ len: 0.6, w: 0.16, shape: "lance" }), { y: 0.9, rz: -1.2 })),
+    "Celery Seed": () => join(stem(1.2, 0.05), at(umbel(14, 0.7, 0.5, () => florets(4, 0.06, 0.6)), { x: 0.06, y: 1.2 }), at(heap(22, () => ball({ r: 0.05, sy: 1.6, n: 12, lines: false }), 0.4), { x: 0.7, y: -0.05 })),
+    // FINGER ROOT: krachai's fingers hanging from its crown.
+    "Finger Root": () => join(many(6, () => pod({ len: 1.0, r: 0.11, bend: 0.06, blunt: true }), (k) => ({ rz: -Math.PI / 2 + (k - 2.5) * 0.14, x: (k - 2.5) * 0.15, y: -0.25, z: jit(0.08) })), at(ball({ r: 0.28, sy: 0.55, n: 70, rough: 0.2, bumps: 5, lines: false }), { y: 0.3 }), at(stem(0.7, 0.05), { y: 0.35 })),
+    // LICORICE: sticks of the root, and a wheel of the sweet.
+    "Licorice": () => join(at(many(5, () => log({ r: 0.06, len: 1.4, rings: 1 }), (k) => ({ y: (k - 2) * 0.16, z: jit(0.1), rz: (k - 2) * 0.06 })), { x: -0.2, y: -0.35 }), at(path(curve((t) => { const a = t * TAU * 3, r = 0.08 + t * 0.4; return [Math.cos(a) * r, Math.sin(a) * r, 0]; }, 80), 0.035), { x: 0.45, y: 0.45 })),
+    "Sugandha Kokila": () => join(at(twig(1.7), { rz: 0.15 }), many(8, () => berry(0.1), (k) => ({ x: -0.4 + (k % 4) * 0.25, y: -0.2 - Math.floor(k / 4) * 0.22, z: jit(0.08) })), many(2, () => leaf({ len: 0.6, w: 0.18, shape: "oval", veins: 3 }), (k) => ({ x: -0.6 + k * 1.1, y: 0.1, rz: k ? -0.9 : 0.9 + Math.PI }))),
+    // JUNGLE PEPPER, as makhwaen grows: a cluster of small berries on a
+    // spray, the toothed leaflets above.
+    "Jungle Pepper": () => join(path(bez([0, 1, 0], [0.05, 0.6, 0], [-0.05, 0.2, 0], [0, -0.2, 0], 12), 0.045), many(14, () => berry(0.08), (k) => ({ x: Math.cos(k * 2.4) * 0.3 * (k / 14 + 0.3), y: -0.3 - (k / 14) * 0.6, z: Math.sin(k * 2.4) * 0.3 })), at(leaf({ len: 0.5, w: 0.12, shape: "lance", teeth: 12 }), { y: 0.6, rz: -1.1 }), at(leaf({ len: 0.5, w: 0.12, shape: "lance", teeth: 12 }), { y: 0.45, rz: 1.1, ry: Math.PI })),
+    // AFFOGATO: a glass of ice cream, the espresso poured over it.
+    "Affogato": () => join(turned([[0, -0.6], [0.45, -0.6], [0.6, 0.1]], { seg: 22, mer: 6, rings: true }), at(ball({ r: 0.38, n: 160, lines: false }), { y: 0.05 }), path(bez([0.7, 0.9, 0], [0.4, 0.75, 0], [0.2, 0.55, 0], [0.1, 0.35, 0], 10), 0.04), at(drop(0.08), { x: 0.3, y: 0.7 })),
+    // BAKLAVA: four diamonds of it, layered, nuts on top.
+    "Baklava": () => many(4, () => join(box(0.5, 0.25, 0.5, { step: 0.06 }), many(3, (j) => path([[-0.25, -0.06 + j * 0.06, 0.251], [0.25, -0.06 + j * 0.06, 0.251]], 0.04, 0.6), () => ({})), at(heap(4, () => ball({ r: 0.04, n: 8, lines: false }), 0.12), { y: 0.15 })), (k) => ({ x: (k % 2) * 0.62 - 0.31, z: Math.floor(k / 2) * 0.62 - 0.31, ry: Math.PI / 4 })),
+    // CANELÉ: its fluted, bell-like shape, its top flat.
+    "Canelé": () => turned([[0, -0.6], [0.5, -0.6], [0.52, -0.4], [0.46, 0.3], [0.38, 0.5], [0.12, 0.52], [0.1, 0.4], [0, 0.38]], { seg: 24, mer: 16, rings: true }),
+    "Crème Brûlée": () => join(turned([[0, -0.35], [0.75, -0.35], [0.8, 0.05], [0.82, 0.1]], { seg: 28, mer: 8, rings: true }), at(cloud(160, 0.7, { sy: 0.06, w: 0.4 }), { y: 0.05 }), many(6, (k) => path([[Math.cos(k) * 0.6, 0.06, Math.sin(k) * 0.6], [Math.cos(k + 0.9) * 0.3, 0.06, Math.sin(k + 0.9) * 0.3]], 0.04, 0.6), () => ({}))),
+    // LOUKOUM: a heap of cubes, the sugar dusted over them.
+    "Loukoum": () => join(heap(7, () => box(0.32, 0.32, 0.32, { step: 0.05 }), 0.5), at(cloud(120, 0.8, { w: 0.4 }), { y: 0.2 })),
+    "Macaron": () => many(2, () => join(at(ball({ r: 0.5, sy: 0.35, n: 160, lines: false }), { y: 0.14 }), at(ball({ r: 0.5, sy: 0.35, n: 160, lines: false }), { y: -0.14 }), path(circle(0.47, 40), 0.04, 0.8)), (k) => ({ x: (k - 0.5) * 1.0, y: k ? -0.25 : 0.25, rx: k ? 0.4 : -0.3, rz: (k - 0.5) * 0.5 })),
+    "Praline": () => join(heap(8, () => ball({ r: 0.16, sy: 1.15, n: 40, rough: 0.08, bumps: 6, lines: false }), 0.55), path(bez([-0.7, 0.4, 0], [-0.3, 0.7, 0], [0.3, 0.1, 0], [0.7, 0.45, 0], 14), 0.04), at(drop(0.09), { x: 0.7, y: 0.25 })),
+    "Grenadine": () => join(bottle({ profile: [[0, -1], [0.38, -1], [0.42, -0.85], [0.42, 0.25], [0.3, 0.45], [0.12, 0.6], [0.12, 0.85], [0, 0.85]] }), at(ball({ r: 0.3, n: 120, lines: false }), { x: 0.8, y: -0.7 }), at(star(6, 0.12, 0.05), { x: 0.8, y: -0.38 })),
+    "Red Wine": () => join(glass(), path(circle(0.42, 36, 0.1), 0.05, 0.7), at(many(5, () => berry(0.13), (k) => ({ x: (k % 3) * 0.2 - 0.2 + (k > 2 ? 0.1 : 0), y: k > 2 ? -0.2 : 0 })), { x: 0.95, y: -0.5 })),
+    // THE BODHI TREE's leaf: a heart drawn out into its long drip tip.
+    "Bodhi Tree": () => join(at(leaf({ len: 1.5, w: 0.62, shape: "heart", veins: 7 }), { y: -0.8 }), path([[0, -0.8, 0], [0, -1.2, 0]], 0.04)),
+    "Ebony": () => join(at(log({ r: 0.36, len: 1.6, rings: 5 }), { y: -0.15 }), at(box(1.0, 0.12, 0.35, { step: 0.06 }), { y: -0.75 })),
+    "Rosewood": () => join(at(log({ r: 0.32, len: 1.5, rings: 4 }), { y: -0.45 }), at(facing(rose({ n: 9 }), 1.0), { y: 0.45, s: 0.6 })),
+    // THE SAL TREE: the clay pot its resin is roasted in, the smoke off
+    // it, and a leaf of the tree.
+    "Sal Tree": () => join(turned([[0, -0.9], [0.35, -0.9], [0.5, -0.6], [0.5, -0.3], [0.3, -0.1], [0.2, -0.05]], { seg: 20, mer: 8, rings: true }), at(smoke(3, 1.0), { y: -0.05 }), at(leaf({ len: 0.7, w: 0.35, shape: "oval", veins: 6 }), { x: 0.75, y: -0.7, rz: 0.4 })),
+    // A TIRE burning: its two rims, the tread across, the smoke.
+    "Burning Tire": () => join(at(path(circle(0.65, 48), 0.05), { rx: Math.PI / 2 }), at(path(circle(0.4, 40), 0.05), { rx: Math.PI / 2 }), at(path(circle(0.65, 48), 0.05), { rx: Math.PI / 2, z: 0.25 }), at(path(circle(0.4, 40), 0.05), { rx: Math.PI / 2, z: 0.25 }), many(16, (k) => path([[Math.cos(k * TAU / 16) * 0.65, Math.sin(k * TAU / 16) * 0.65, 0], [Math.cos(k * TAU / 16) * 0.65, Math.sin(k * TAU / 16) * 0.65, 0.25]], 0.05, 0.7), () => ({})), at(smoke(3, 1.1), { y: 0.6 })),
+    // GUNPOWDER: its grains, the flash and the smoke.
+    "Gunpowder": () => join(at(heap(30, () => ball({ r: 0.04, n: 8, lines: false }), 0.5), { y: -0.6 }), at(cloud(100, 0.7, { w: 0.4 }), { y: 0.35 }), at(star(8, 0.35, 0.12), { y: 0.35, rx: Math.PI / 2 })),
+    "Tar": () => join(turned([[0, -0.8], [0.45, -0.8], [0.48, -0.2], [0.5, -0.15]], { seg: 20, mer: 6, rings: true }), path(bez([0.1, 0.9, 0], [0.12, 0.4, 0], [0.05, 0.0, 0], [0.0, -0.18, 0], 12), 0.04, 1.0), at(drop(0.12), { y: 0.3, x: 0.08 })),
+    // OPIUM: the poppy's capsule, crowned, on its stem, and a wisp of smoke.
+    "Opium": () => join(turned([[0, -0.45], [0.32, -0.38], [0.42, -0.1], [0.36, 0.2], [0.18, 0.32], [0, 0.34]], { seg: 20, mer: 10 }), at(star(9, 0.26, 0.1), { y: 0.36 }), at(stem(1.1, 0.06), { y: -1.5 }), at(smoke(2, 0.8), { y: 0.45, x: 0.4 })),
   };
   // For a note the list does not name — one added to the library later —
   // a figure of its accord's.

@@ -377,3 +377,12 @@ soft, darkened copy of itself, its edges eased in — where the square was cut a
 written there by `tools/apoteker/mountain.mjs`. (Gone since 2026-10-22, with the whole of `mountain/` and `tools/apoteker/`, when the mountain was
 taken out; `Apoteker Tepe Logo.webp` is kept, used nowhere, for the redesign — see [Apoteker Tepe's
 report](2026-10-20-apoteker-tepe.md#the-mountain-taken-out-2026-10-22).)
+
+## 2026-12-08 — Prin Lomros
+
+`images/Prin-Lomros/` (its README says what is in it), a folder for each written house — `Strangers/`,
+`Prissana/`, `PRIN/`: every perfume's bottle from the houses' own site, centred in a square on its own white by
+`tools/prin-lomros/pictures.py` (`<slug>.webp`, a `-thumb`, and a `-scene` where the house has one),
+and `house-web/`, the Houses view's picture. **Haxan's three photographs moved** from
+`images/Individual Fragrances/Haxan/` to `images/Prin-Lomros/PRIN/Haxan/` with it. Hayra's own pictures
+are still to come from the owner. See [Prin Lomros](2026-12-08-prin-lomros.md).

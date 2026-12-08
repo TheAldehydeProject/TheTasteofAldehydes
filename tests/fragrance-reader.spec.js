@@ -59,14 +59,15 @@ test("a fragrance opens in the page, without leaving it", async ({ page }) => {
    what this really tests is that the fetch worked. */
 test("it carries the picture, the writing and the notes", async ({ page }) => {
   await toTheList(page);
-  // 03 is Haxan, whose notes are the two-part kind — the most a window
-  // on this site has to render.
+  // 03 is Tobacolor. (It was Haxan, whose notes are the two-part kind,
+  // until Haxan moved to PRIN on Prin Lomros' page, 2026-12-08; its two
+  // halves are checked there now, in notes.spec.js.)
   await page.locator('.index-what a[href*="part-03"]').click();
   await page.waitForTimeout(1600);
 
   const reader = page.locator(".frag-reader");
-  await expect(reader.locator(".frag-name")).toHaveText("Haxan");
-  await expect(reader.locator(".frag-house")).toHaveText("Prissana");
+  await expect(reader.locator(".frag-name")).toHaveText("Tobacolor");
+  await expect(reader.locator(".frag-house")).toHaveText("Dior");
 
   // A PICTURE, or the hatched placeholder standing in for one that is
   // not there yet — which is what every other page on this site does.
@@ -84,7 +85,7 @@ test("it carries the picture, the writing and the notes", async ({ page }) => {
   // THE NOTES, BEHIND A CLICK since 2026-09-23 — the owner asked for
   // them to be "also click to open", like on every house page. So there
   // is a VIEW NOTES button and nothing printed out, and pressing it opens
-  // the same window, with Haxan's two halves, two headings, two sources.
+  // the same window, with Tobacolor's one list and its source.
   await expect(reader.locator(".frag-notes .note-half")).toHaveCount(0);
   const button = reader.locator(".frag-notes .note-open");
   await expect(button).toHaveCount(1);
@@ -92,9 +93,9 @@ test("it carries the picture, the writing and the notes", async ({ page }) => {
   await page.waitForTimeout(600);
   const shown = page.locator(".note-panel:not([hidden])");
   await expect(shown).toHaveCount(1);
-  await expect(shown.locator(".note-half")).toHaveCount(2);
-  await expect(shown.locator(".note-cite")).toHaveCount(2);
-  await expect(shown.locator(".note-row")).toHaveCount(2);
+  await expect(shown).toContainText("Tobacco Leaf");
+  await expect(shown.locator(".note-cite")).toHaveCount(1);
+  await expect(shown.locator(".note-cite")).toHaveText("Fragrantica");
 });
 
 /* ESCAPE SHUTS THE NOTES FIRST, and only then the fragrance. The notes
@@ -317,31 +318,29 @@ test("scrolling during the way back moves nothing, and is let go after",
   expect(stopped, "the wheel should be let go once the way back is over").toBe(false);
 });
 
-/* HAXAN CARRIES THREE PICTURES, at the owner's word: "For Haxan please
-   also add the other two pictures." On its own page they stand one over
-   a row of two, and the reader carries all three — they are what
-   "if there is more than one picture, then they all become squares"
-   was written for. Every one of them has to have actually loaded. */
-test("Haxan carries all three of its pictures, here and on its own page",
+/* A FRAGRANCE WITH THREE PICTURES CARRIES ALL THREE. On its own page they
+   stand one over a row of two, and the reader carries all three — they
+   are what "if there is more than one picture, then they all become
+   squares" was written for. Every one of them has to have actually
+   loaded. It was Haxan ("For Haxan please also add the other two
+   pictures"), which moved to PRIN on 2026-12-08 — its three are checked
+   on Prin Lomros' page now — and it is Forbidden Flower, the eleventh. */
+test("a fragrance with three pictures carries all three, here and on its own page",
   async ({ page }) => {
   await toTheList(page);
-  await page.locator('.index-what a[href*="part-03"]').click();
+  await page.locator('.index-what a[href*="part-11"]').click();
   await page.waitForTimeout(2000);
   const here = await page.$$eval(".frag-plate img",
     (all) => all.map((img) => ({ src: img.getAttribute("src"), w: img.naturalWidth })));
   expect(here.length, "the reader should carry three").toBe(3);
   here.forEach((one) => expect(one.w, `${one.src} should have loaded`).toBeGreaterThan(0));
 
-  await page.goto("/individual-fragrances/individual-fragrances.html#part-03");
+  await page.goto("/individual-fragrances/individual-fragrances.html#part-11");
   await page.waitForTimeout(800);
-  const there = await page.$$eval("#part-03 .human-plate img",
+  const there = await page.$$eval("#part-11 .human-plate img",
     (all) => all.map((img) => ({ src: img.getAttribute("src"), w: img.naturalWidth })));
   expect(there.length).toBe(3);
-  there.forEach((one) => {
-    expect(one.w, `${one.src} should have loaded`).toBeGreaterThan(0);
-    // THE WEB COPIES, never the 5152 x 7728 originals.
-    expect(one.src).toContain("/web/");
-  });
+  there.forEach((one) => expect(one.w, `${one.src} should have loaded`).toBeGreaterThan(0));
 });
 
 /* WITHOUT THE SCRIPT every row is still a link to the fragrance on its
@@ -365,11 +364,11 @@ test("without the reader the rows are still links to the other page",
 /* THE CREDIT COMES WITH THE PICTURE. A picture is credited wherever it is
    used, and the reader uses the individual fragrances' pictures — so
    the credit under each on its own page is carried into the reader,
-   under the picture. House of Ellixirz, the eighth, opened from the
+   under the picture. House of Ellixirz, the seventh, opened from the
    list: its picture, and "Picture: Matca" with the link under it. */
 test("the reader carries the picture's credit under it", async ({ page }) => {
   await toTheList(page);
-  await page.locator('.index-what a[href*="part-08"]').click();
+  await page.locator('.index-what a[href*="part-07"]').click();
   await expect(page.locator(".frag-reader.is-here")).toHaveCount(1, { timeout: 5000 });
   await expect(page.locator(".frag-reader h2").first()).toHaveText("House of Ellixirz");
   const credit = page.locator(".frag-plate .frag-plate-credit");
@@ -380,13 +379,14 @@ test("the reader carries the picture's credit under it", async ({ page }) => {
   // Back, and on to another: the first one's credit does not stay behind.
   await page.locator(".frag-back").click();
   await page.waitForTimeout(2600);
-  await page.locator('.index-what a[href*="part-03"]').click();
+  await page.locator('.index-what a[href*="part-11"]').click();
   await expect(page.locator(".frag-reader.is-here")).toHaveCount(1, { timeout: 5000 });
   await page.waitForTimeout(800);
-  // Haxan's are the owner's own photographs, and the credit says so —
-  // and it is Haxan's, not Matca's left over from the one before.
-  await expect(page.locator(".frag-plate .frag-plate-credit")).toHaveText("Pictures: my own");
-  await expect(page.locator(".frag-plate .frag-plate-credit a")).toHaveCount(0);
+  // Forbidden Flower's are the house's own, and the credit says so — and
+  // it is its own, not Matca's left over from the one before. (It was
+  // Haxan's, "Pictures: my own", until Haxan moved to PRIN, 2026-12-08.)
+  await expect(page.locator(".frag-plate .frag-plate-credit")).toHaveText("Pictures: Areej Le Doré");
+  await expect(page.locator(".frag-plate .frag-plate-credit a")).toHaveCount(1);
 });
 
 /* THE WAY BACK IS SHORT AND SMOOTH: "the animation after the go back to

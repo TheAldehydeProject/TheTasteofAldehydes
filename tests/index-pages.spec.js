@@ -160,11 +160,11 @@ test("the field above the table searches it", async ({ page }) => {
   await toFragrances(page);
 
   const all = (await showing(page)).length;
-  await page.fill(".index-search-field", "haxan");
+  await page.fill(".index-search-field", "tobacolor");
   await page.waitForTimeout(150);
   const found = await showing(page);
   expect(found.length, "one fragrance is called that").toBe(1);
-  expect(found[0].name).toBe("Haxan");
+  expect(found[0].name).toBe("Tobacolor");
   await expect(page.locator(".index-count")).toContainText("001");
 
   // And it gives the rest back.

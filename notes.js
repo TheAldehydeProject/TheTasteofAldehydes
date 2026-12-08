@@ -440,9 +440,15 @@
 
       const no = (part.id.match(/(\d+)$/) || [])[1];
       if (!no) return;
-      const entry = ALL[KEY + ":" + no];
-      if (!entry || entry.missing) wanted.push(no);
-      const id = "notes-" + KEY + "-" + no;
+      // A PAGE OF SEVERAL HOUSES (Prin Lomros', 2026-12-08: Strangers
+      // Parfumerie, Parfum Prissana and PRIN on one page) files each part
+      // under its own house — the section it stands in says which with
+      // `data-notes`. Every other page has none, and is filed under its own.
+      const filed = part.closest("[data-notes]");
+      const key = (filed && filed.dataset.notes) || KEY;
+      const entry = ALL[key + ":" + no];
+      if (!entry || entry.missing) wanted.push(key === KEY ? no : key + ":" + no);
+      const id = "notes-" + key + "-" + no;
       const named = part.querySelector("." + kind.title);
       const name = named ? named.textContent.trim() : "";
 

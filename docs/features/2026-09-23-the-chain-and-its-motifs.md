@@ -1081,3 +1081,11 @@ nothing up until the owner redesigns it; its frame still carries `data-motif="ap
 names nothing for now, and the "every house has motifs of its own" test makes it the one exception
 (`NO_MOTIF_YET` in `contact-sheet.spec.js`). See [Apoteker Tepe's
 report](2026-10-20-apoteker-tepe.md#the-mountain-taken-out-2026-10-22).
+
+## 2026-12-08 — Prin Lomros: the jungle
+
+The fourteenth house ([Prin Lomros](2026-12-08-prin-lomros.md)) brings up its jungle when it rests at the front, in its houses' greens and,
+now and then, DeuxTrois' blue grey: **vines** let down from the top of the window, swaying, their leaves
+budding as they lower, pushed aside by the hand (`lomVine`); **fiddleheads** rising at the foot and
+unrolling into fronds, a leaflet opening either side (`lomFern`); and **spores** drifting up (`lomSpore`)
+— clear of the house at the front and the way round. `HouseMotifs.jungle()` for the tests.

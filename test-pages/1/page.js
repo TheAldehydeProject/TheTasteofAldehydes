@@ -1172,7 +1172,7 @@ const LEDGER_SNAPSHOT = {"perfumers":[{"id":"nicholas-nilsson","name":"Nicholas 
   // keys and the scrubber move it ("the scrolling while hovering on the
   // image will cause you to scroll through the perfumes of that
   // house/perfumer. This is especially important for big perfumers like
-  // prin lomoros")
+  // prin lomros")
   let scrollS = 0;
   // how many perfumes the window holds at the fixed zoom
   const viewN = () => (L.zoomH / zFix()) / (R.label * slot);
@@ -1758,7 +1758,7 @@ const LEDGER_SNAPSHOT = {"perfumers":[{"id":"nicholas-nilsson","name":"Nicholas 
 
   // ---- THE PLANE, close in (2026-11-10 — "please do eveyrthing you can to
   // optimize the page of perfumers. It does not work smoothly, especially
-  // when you open up prin lomoros and scroll. it is also low quality. fix
+  // when you open up prin lomros and scroll. it is also low quality. fix
   // that"). Close in, the camera only ever turns about the chart's middle,
   // tipped back at one angle from one height: going through what is chosen
   // is the chart turning under it. So close in the chart is drawn ONCE, flat,

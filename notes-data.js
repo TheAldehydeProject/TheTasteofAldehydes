@@ -7,7 +7,7 @@
 // over several rounds without touching a single page.
 //
 // A KEY is the page's own `window.HOUSE_NOTES` and the part's number,
-// joined by a colon — "pineward:01", "individual:05". The number is
+// joined by a colon — "pineward:01", "individual:04". The number is
 // the one in the markup, so renumbering a house means renumbering here
 // in the same turn.
 //
@@ -60,27 +60,6 @@ window.FRAGRANCE_NOTES = {
   },
 
   "individual:03": {
-    flat: ["Lavender (three natural oils)", "Birch", "Cedar", "Fir", "Guaiac", "Cypriol",
-           "Sandalwood", "Wormwood", "Styrax", "Pine Needle", "Saffron", "Thyme",
-           "Rosemary", "Black Pepper", "Nutmeg", "Caraway", "Cinnamon", "Violet Leaf",
-           "Tobacco", "Mushroom", "Basil", "Marjoram", "Vetiver", "Goat Hair", "Seaweed"],
-    say: "The perfumer\u2019s own account",
-    note: "The perfumer\u2019s own account of it, which names these and says the composition uses over a hundred ingredients. Neither list is a pyramid: this fragrance is not published as one.",
-    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/haxan/" },
-    // AND THE SECOND HALF, which the owner asked for by hand: "the
-    // upper part is the owners account, and then the bottom half is
-    // the interpreted notes sourced from fragrantica". Thirty-nine of
-    // them, read off the owner's own screenshot of the page rather
-    // than out of a search summary — the one entry on the site whose
-    // fallback list was seen rather than reported.
-    also: {
-      say: "Interpreted notes",
-      flat: ["Chamomile", "Balsam Fir", "Mushroom", "Goat Hair Tincture", "Spruce", "Cypress", "Galbanum", "Lavender", "Wormwood", "Beeswax", "Styrax", "Marjoram", "Rosemary", "Costus", "Thyme", "Castoreum", "Basil", "Cypriol Oil or Nagarmotha", "Vetiver", "Clary Sage", "Sage", "Musk", "Cedar", "Oregano", "Cashmeran", "Incense", "Labdanum", "Caraway", "Guaiac Wood", "Patchouli", "Elemi", "Nutmeg", "Tobacco", "Cloves", "Black Pepper", "Jasmine", "Australian Sandalwood", "Opoponax", "Saffron"],
-      source: { name: "Fragrantica", url: "https://www.fragrantica.com/perfume/Prissana/Haxan-77361.html" },
-    },
-  },
-
-  "individual:04": {
     flat: ["Tobacco", "Tobacco Leaf", "Honey", "Smoke", "Plum", "Amber",
            "Oriental Notes", "White Tobacco", "Peach", "Citruses"],
     source: { name: "Fragrantica", url: "https://www.fragrantica.com/perfume/Dior/Tobacolor-65551.html" },
@@ -90,9 +69,12 @@ window.FRAGRANCE_NOTES = {
   // 1, 2, 3, 4, 6, 7 and called them "the seven" — and an empty slot
   // was kept for a round in case one was meant to be there. On
   // 2026-09-22 they asked for it removed and the ones below moved up,
-  // so what follows is Flamenco EDP at 05 and French Riviera at 06.
+  // so what follows was Flamenco EDP at 05 and French Riviera at 06 —
+  // and since 2026-12-08, when Haxan (03) moved to PRIN on Prin Lomros'
+  // page (it is "prin:30" now), every one after it a place higher still:
+  // Tobacolor 03, Flamenco EDP 04, French Riviera 05, Ore 12.
 
-  "individual:05": {
+  "individual:04": {
     version: "2017 eau de parfum",
     top: ["Raspberry", "Apple", "Violet", "Orange Blossom"],
     mid: ["Rose", "Jasmine", "Iris"],
@@ -101,7 +83,7 @@ window.FRAGRANCE_NOTES = {
     source: { name: "Fragrantica", url: "https://www.fragrantica.com/perfume/Ramon-Monegal/Flamenco-44233.html" },
   },
 
-  "individual:06": {
+  "individual:05": {
     top: ["Lemon", "Orange", "Tangerine", "Ginger", "Pepper"],
     mid: ["Sea Notes", "Tiare Flower", "Pine Tree", "Mimosa", "Vetiver"],
     base: ["Sea Salt", "White Musk", "Amber"],
@@ -114,7 +96,7 @@ window.FRAGRANCE_NOTES = {
   // the same way. The house's own page (casagoa.ro/velvet-fog) could not
   // be reached to check whether it publishes them, so the source named
   // is the one that could be; if the house's page does, it goes first.
-  "individual:07": {
+  "individual:06": {
     top: ["Neroli"],
     mid: ["Lavender", "Ylang-Ylang"],
     base: ["Orris", "Vetiver", "Sandalwood", "Honey"],
@@ -131,7 +113,7 @@ window.FRAGRANCE_NOTES = {
   // Fragrantica's reading names the same materials with small
   // differences ("Rose Oil", "Birch", "Cypriol Oil or Nagarmotha") and
   // is not used, because the house publishes its own.
-  "individual:08": {
+  "individual:07": {
     top: ["Lemon", "Petitgrain"],
     mid: ["Cassia", "Rose Absolute"],
     base: ["Nagarmotha", "Tobacco", "Leather", "Birch Tar", "Vanilla", "Caramel"],
@@ -142,7 +124,7 @@ window.FRAGRANCE_NOTES = {
   // ... fragrantica as a secondary source, the same way you have in the
   // case of ataraxia"). JMP's own shop (jmpperfumes.pl) shows no notes
   // that a search could reach, so its upper halves say so and name it.
-  "individual:09": {
+  "individual:08": {
     say: "The house\u2019s own notes",
     missing: "Not found on the house\u2019s own pages.",
     note: "JMP\u2019s own shop lists Fir of the Light without a note list that could be read from here; what is below is Fragrantica\u2019s, and it is the only account there is. An extrait, by Jakub Pietrynka.",
@@ -155,7 +137,7 @@ window.FRAGRANCE_NOTES = {
       source: { name: "Fragrantica", url: "https://www.fragrantica.com/perfume/JMP-Artisan-Perfumes/Fir-of-the-Light-90715.html" },
     },
   },
-  "individual:10": {
+  "individual:09": {
     say: "The house\u2019s own notes",
     missing: "Not found on the house\u2019s own pages.",
     note: "As with Fir of the Light, the house\u2019s own shop shows no note list that could be read from here; below is Fragrantica\u2019s, which calls it a woody chypre. An extrait, by Jakub Pietrynka.",
@@ -168,7 +150,7 @@ window.FRAGRANCE_NOTES = {
       source: { name: "Fragrantica", url: "https://www.fragrantica.com/perfume/JMP-Artisan-Perfumes/Fir-of-the-dark-89622.html" },
     },
   },
-  "individual:11": {
+  "individual:10": {
     say: "The house\u2019s own notes",
     flat: ["Citrus", "Aldehydes", "Spices", "Rose", "Amber", "Labdanum", "Benzoin", "Styrax", "Musk", "Patchouli", "Vetiver", "Sandalwood", "Vanilla", "Ambergris"],
     note: "The house gives one list under \u201cFragrance Pyramid\u201d, its key note amber, and does not divide it; the divided list below is the fallback\u2019s. Its extrait of 2025, the one wholly new composition of the four it launched together.",
@@ -188,7 +170,7 @@ window.FRAGRANCE_NOTES = {
   // stockist Slumberhouse names, and the house's own page (an older list)
   // under it. Both read through search summaries: neither house's pages,
   // nor Fragrantica, would open from here.
-  "individual:12": {
+  "individual:11": {
     say: "The house\u2019s own notes",
     top: ["Skunk Oil", "Grapefruit", "Hemp Flower Oil"],
     mid: ["Jasmine Sambac", "Raani Flower", "Sandalwood"],
@@ -204,7 +186,7 @@ window.FRAGRANCE_NOTES = {
       source: { name: "Fragrantica", url: "https://www.fragrantica.com/perfume/Areej-Le-Dore/Forbidden-Flower-91207.html" },
     },
   },
-  "individual:13": {
+  "individual:12": {
     version: "2022 edition",
     say: "The 2022 edition\u2019s notes",
     flat: ["Oak", "Vanilla", "Guaiac", "Peru Balsam", "Tolu Balsam", "Fossil Amber", "Muhuhu", "Benzoin", "Cocoa", "Patchouli", "Milk", "Bushman Candle Resin"],
@@ -1129,6 +1111,312 @@ window.FRAGRANCE_NOTES = {
       flat: ["Soil Tincture", "Water Lily", "Boletus Edulis", "Violet Leaf", "Patchouli"],
       source: { name: "Fragrantica", url: "https://www.fragrantica.com/perfume/Apoteker-Tepe/After-the-Flood-33603.html" },
     },
+  },
+
+  // ============================================================
+  // PRIN LOMROS — houses/prin-lomros.html (2026-12-08): three houses on
+  // one page, each filed under its own — "strangers:NN", "prissana:NN",
+  // "prin:NN" — NN the fragrance's part on that page, counted across all
+  // three (Strangers 01–12, Prissana 13–23, PRIN 24–36). Haxan, "prin:30",
+  // was "individual:03" until it moved here.
+  // ============================================================
+  "strangers:01": {
+    flat: ["Amber", "Vanilla", "Heliotrope", "Black Tea", "Macarons", "Gaiacwood",
+           "Tonka Bean", "Orange Blossom", "Patchouli", "Tobacco", "Canelé", "Rose",
+           "Lavender", "Hazelnut", "Affogato", "Crème Brûlée"],
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/a-la-folie/" },
+  },
+
+  "strangers:02": {
+    flat: ["Peach", "Apple Blossom", "Orris", "Orange Blossom", "Mimosa", "Broom", "Narcissus",
+           "Vanilla", "Mandarin", "Heliotrope", "Honey", "Musk", "Gorse", "Amber",
+           "Lily of the Valley", "Heather"],
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/a-sorta-fairytale-in-hyde-park/" },
+  },
+
+  "strangers:03": {
+    flat: ["Golden Mango", "Marian Plum", "Pomelo", "Orange Flower", "Bergamot",
+           "Passion Fruit", "Tuberose", "Gardenia", "Incense", "Myrrh", "Rose", "Amber",
+           "Sandalwood", "Mandarin"],
+    note: "The house says it is being discontinued.",
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/aroon-sawat-%e0%b8%ad%e0%b8%a3%e0%b8%b8%e0%b8%93%e0%b8%aa%e0%b8%a7%e0%b8%b1%e0%b8%aa%e0%b8%94%e0%b8%b4%e0%b9%8c/" },
+  },
+
+  "strangers:04": {
+    flat: ["Yuzu", "Gaiacwood", "Musk", "Cedarwood", "Jasmine", "Vanilla", "Black Tea",
+           "Vetiver", "Frankincense", "Hedione", "Mate Absolute"],
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/autumn-tea-and-yuzu-vanilla/" },
+  },
+
+  "strangers:05": {
+    flat: ["Hay Absolute", "Plum", "Espresso", "Tobacco", "Hazelnut", "Leather", "Patchouli",
+           "Incense", "Dark Chocolate", "Tar", "Castoreum", "Cognac", "Labdanum", "Beeswax",
+           "Cherry", "Amber", "Allspice", "Javanol", "Saffron", "Burning Tire"],
+    note: "The house says it is made with a synthetic animal accord, and that it contains animal products.",
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/burning-ben/" },
+  },
+
+  "strangers:06": {
+    flat: ["Roasted Coffee", "Honey", "Tobacco", "Hay", "Cade", "Vanilla", "Ambroxan",
+           "Patchouli", "Popcorn", "Musk", "Labdanum", "Cognac", "Amberwood", "Almond"],
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/caffeine-honey-2/" },
+  },
+
+  "strangers:07": {
+    flat: ["Iris", "Solar", "Honey", "Amber", "Bergamot", "Tobacco", "Amyris", "Vanilla",
+           "Elemi", "Gaiac", "Musk", "White Chocolate", "Cypress", "Aldehyde",
+           "Ambergris Accord", "Leather", "Orange", "Patchouli"],
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/calin-dete/" },
+  },
+
+  "strangers:08": {
+    flat: ["Amaretto", "Brandy", "Maraschino Cherry", "Sweet Cherry", "Cinnamon", "Heliotrope",
+           "Tonka Bean", "Vanilla", "Praline", "Grenadine", "Almond", "Peach",
+           "Red Apple Juice", "Red Wine", "Strawberry", "White Chocolate"],
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/cherry-amaretto/" },
+  },
+
+  "strangers:09": {
+    flat: ["Raisin", "Dried Fruits", "Rum", "Mandarin", "Amber", "Tobacco", "Oakwood",
+           "Vetiver", "Resins", "Labdanum Absolute", "Seaweed"],
+    note: "The house writes “Dried Fruits (Prun&Cherry)”: prune and cherry.",
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/cigar-rum/" },
+  },
+
+  "strangers:10": {
+    flat: ["Tobacco", "Rum", "Oak Wood", "Raisin", "Dried Fruits", "Davana", "Rose",
+           "Tonka Bean", "Cinnamon", "Vanilla", "Amber", "Ylang Ylang", "Honey", "Cedar Wood",
+           "Black Tea", "Vetiver", "Seaweed"],
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/cigar-rum-parfum/" },
+  },
+
+  "strangers:11": {
+    flat: ["Cola", "Cinnamon", "Ginger", "Honey", "Red Apple", "Tobacco", "Red Wine",
+           "Vanilla", "Amber", "Clove", "Myrrh", "Orange Blossom", "Rum", "Basil", "Coconut",
+           "Rose"],
+    note: "The house’s own page names no notes for it; these are Parfumo’s.",
+    source: { name: "Parfumo", url: "https://www.parfumo.com/Perfumes/Strangers_Parfumerie/comme-un-carrousel" },
+  },
+
+  "strangers:12": {
+    flat: ["Hassaku Orange", "Galbanum", "Concrete", "Mint", "Mandarin Orange Blossom",
+           "Japanese White Magnolia", "Green Tea", "Angelica Seed", "Lily of the Valley",
+           "Mountain Air", "Orris", "Cucumber", "Cedarwood", "Ginkgo Leaves", "Ivy Leaves",
+           "Bamboo", "Moss", "Camellia"],
+    source: { name: "Strangers Parfumerie (Prin Lomros)", url: "https://prinlomros.com/product/concrete-forest/" },
+  },
+
+  "prissana:13": {
+    flat: ["Suede", "Myrrh", "Jasmine Grandiflorum", "Jasmine Sambac Absolute",
+           "Rose Absolute", "Pink Lotus Absolute", "Ylang Ylang", "Cumin Seed", "Saffron",
+           "Amber", "Fenugreek", "Incense", "Amyris", "Patchouli", "Cedar Wood", "Vetiver",
+           "Birch Tar", "Cinnamon", "Licorice", "Nutmeg"],
+    note: "The house writes “Ylang Yang”; it is ylang ylang.",
+    source: { name: "Parfum Prissana (Prin Lomros)", url: "https://prinlomros.com/product/akhetaten/" },
+  },
+
+  "prissana:14": {
+    flat: ["Sandalwood Australia", "Incense", "Myrrh", "Opoponax", "Styrax", "Gunpowder",
+           "Moss", "Camphor", "Nutmeg", "Coriander Seed", "Cinnamon", "Black Tea", "Amber",
+           "Aldehyde", "Champaca", "Benzoin", "Papyrus", "Vetiver", "Jasmine Absolute",
+           "Ebony", "Teak Wood", "Patchouli", "Cumin Seed"],
+    source: { name: "Parfum Prissana (Prin Lomros)", url: "https://prinlomros.com/product/ayutthaya-%e0%b8%ad%e0%b8%a2%e0%b8%b8%e0%b8%98%e0%b8%a2%e0%b8%b2/" },
+  },
+
+  "prissana:15": {
+    flat: ["Cuir de Russie Accord", "Aldehyde", "Galbanum", "Lavender", "Lavandin Absolute",
+           "Orris Butter", "Black Spruce", "Pine Needle", "Mimosa Absolute", "Rose",
+           "Spikenard", "Vanilla", "Tar (Rectified)", "Musk", "Oakmoss (Low Atranol)",
+           "Mushroom", "Rosewood", "Fir Balsam", "Carrot Seed", "Clary Sage", "Artemisia", "Ivy"],
+    note: "The house says it is being discontinued.",
+    source: { name: "Parfum Prissana (Prin Lomros)", url: "https://prinlomros.com/product/chetyre-%d1%87%d0%b5%d1%82%d1%8b%d1%80%d0%b5/" },
+  },
+
+  "prissana:16": {
+    flat: ["Jasmin Tea", "Mandarin", "Tangerine", "Plum", "Jasmine Absolute", "Magnolia",
+           "Lapsang Souchong", "Osmanthus", "Incense", "Rose", "Angelica", "Anise Oil",
+           "Caraway", "Ginger", "Black Pepper", "Kumquat", "Cinnamon", "Clove Bud",
+           "Cumin Seed", "Costus", "Cedar", "Sandalwood", "Moss", "Civet", "Patchouli", "Amber"],
+    note: "The house says it contains no animal products.",
+    source: { name: "Parfum Prissana (Prin Lomros)", url: "https://prinlomros.com/product/dunhuang-%e6%95%a6%e7%85%8c/" },
+  },
+
+  "prissana:17": {
+    flat: ["Rose de Mai Absolute", "Rose Otto", "Hay Absolute", "Amber", "Thai Oud", "Vetiver",
+           "Civet", "Cumin Seed", "Incense", "Copaiba", "Saffron", "Nutmeg", "Angelica",
+           "Gaiac Wood"],
+    source: { name: "Parfum Prissana (Prin Lomros)", url: "https://prinlomros.com/product/gularb-matana-%e0%b8%81%e0%b8%b8%e0%b8%ab%e0%b8%a5%e0%b8%b2%e0%b8%9a-%e0%b8%a1%e0%b8%b1%e0%b8%97%e0%b8%99%e0%b8%b2/" },
+  },
+
+  "prissana:18": {
+    flat: ["Camphor", "Lime", "Galbanum", "Holy Basil", "Jasmine Sambac", "Champaca Leaf",
+           "Marigold", "Olibanum", "Myrrh", "Benzoin", "Caraway", "Rose", "Cumin Seed",
+           "Ambergris Accord", "Sugandha Kokila Oil", "Nagarmotha", "Sandalwood", "Patchouli",
+           "Vetiver", "Guava Leaf", "Musk", "Oakmoss (Low Atranol)"],
+    note: "The house says it is being discontinued. The house says it contains no animal products.",
+    source: { name: "Parfum Prissana (Prin Lomros)", url: "https://prinlomros.com/product/hayra-%e0%b9%80%e0%b8%ab%e0%b8%a3%e0%b8%b2/" },
+  },
+
+  "prissana:19": {
+    flat: ["Frankincense", "Jasmine Absolute", "Osmanthus Absolute", "Champaca", "Ylang Ylang",
+           "Myrrh", "Aldehyde", "Rose", "Civet", "Verbena", "Cumin Seed", "Cedar",
+           "Sandalwood", "Vetiver", "Oak Moss", "Patchouli", "Musk", "Nutmeg", "Gaiacwood",
+           "Geranium", "Galbanum", "Orris Butter", "Neroli", "Lemon", "Peach", "Amber"],
+    source: { name: "Parfum Prissana (Prin Lomros)", url: "https://prinlomros.com/product/hirun-%e0%b8%ab%e0%b8%b4%e0%b8%a3%e0%b8%b1%e0%b8%93%e0%b8%a2%e0%b9%8c/" },
+  },
+
+  "prissana:20": {
+    flat: ["Tangerine", "Camphor", "Jasmine Sambac Absolute", "Cananga Oil", "Tuberose",
+           "Bullet Wood Flower", "Myrrh", "Basil", "Ebony", "Turmeric", "Cassia", "Clove",
+           "Cumin Seed", "Cinnamon", "Coriander", "Cardamom", "Bay Oil", "Celery Seed",
+           "Nutmeg", "Angelica", "Styrax", "Rose", "Frankincense", "Ylang Ylang", "Champaca",
+           "Rosewood", "Aldehyde", "Orange Blossom", "Honey", "Opoponax", "Benzoin",
+           "Patchouli", "Moss", "Sandalwood", "Civet"],
+    note: "The house says it contains no animal products.",
+    source: { name: "Parfum Prissana (Prin Lomros)", url: "https://prinlomros.com/product/karuna-%e0%b8%81%e0%b8%a3%e0%b8%b8%e0%b8%93%e0%b8%b2/" },
+  },
+
+  "prissana:21": {
+    flat: ["Immortelle", "Myrrh", "Cumin", "Frankincense", "Nagarmotha", "Oakmoss",
+           "Palo Santo", "Spikenard", "Tomato Leaf", "Australian Sandalwood", "Carob Tree",
+           "Cedar", "Copal Resin", "Lavender"],
+    note: "The house’s own page names no notes for it; these are Parfumo’s.",
+    source: { name: "Parfumo", url: "https://www.parfumo.com/Perfumes/Parfum_Prissana/lagrima-sagrada" },
+  },
+
+  "prissana:22": {
+    flat: ["Saffron", "Amber", "Aldehyde", "Frankincense", "Myrrh", "Styrax", "Rose", "Nutmeg",
+           "Pink Pepper", "Caraway", "Black Pepper", "Cardamom", "Cumin", "Labdanum",
+           "Castoreum", "Sandalwood", "Patchouli", "Smoke", "Leather", "Norlimbanol", "Clove",
+           "Allspice"],
+    note: "The house says it contains no animal products.",
+    source: { name: "Parfum Prissana (Prin Lomros)", url: "https://prinlomros.com/product/ma-nishtana/" },
+  },
+
+  "prissana:23": {
+    flat: ["Bodhi Tree", "Borneol", "Jasmine Sambac", "Himalayan Champaca",
+           "Madagascar Ylang Ylang", "Indian Marigold", "Frankincense", "Myrrh", "Styrax",
+           "Rose", "Lotus", "Cinnamon", "Civet", "Nagarmotha", "Ruh Khus", "Ebony",
+           "Sandalwood", "Indian Oud from Assam", "Patchouli from Indonesia", "Oakmoss",
+           "Gardenia", "Coriander", "Tolu Balsam", "Benzoin Siam Resin", "Aldehyde",
+           "Cumin Seed", "Amber", "Tuberose", "Ash"],
+    note: "The house writes “Boneol”; it is borneol. The house writes “Ruh Khus (Vetiver)”: ruh khus is vetiver’s oil distilled the old way. The house says it contains no animal products.",
+    source: { name: "Parfum Prissana (Prin Lomros)", url: "https://prinlomros.com/product/mandarava/" },
+  },
+
+  "prin:24": {
+    flat: ["Leather", "Date", "Apple", "Oud", "Cinnamon", "Cumin Seed", "Patchouli", "Amber",
+           "Incense", "Loukhoum", "Cacao Powder", "Honey", "Suede"],
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/anatolia/" },
+  },
+
+  "prin:25": {
+    flat: ["Thai Oud", "Indian Oud", "Leather", "Loukoum", "Suede", "Dates", "Honey",
+           "Incense", "Cacao Powder", "Amber", "Apple", "Cinnamon", "Cumin Seed", "Patchouli"],
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/anatolia-anatolia/" },
+  },
+
+  "prin:26": {
+    flat: ["Cambodian Oud", "Thai Oud from Trat", "Jasmin Sambac Absolute",
+           "Champaca Absolute", "Olibanum", "Turmeric", "Clove", "Caraway", "Cardamom",
+           "Cinnamon", "Cumin Seed", "Coriander Seed", "Gardenia", "Opoponax", "Saffron",
+           "Sandalwood", "Patchouli", "Musk"],
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/arsalan/" },
+  },
+
+  "prin:27": {
+    flat: ["Beeswax Absolute", "Amber Fossil", "Ambrarome", "Champaca",
+           "Orange Flower Absolute", "Jasmine Absolute", "Tangerine", "Incense", "Thai Oud",
+           "Sandalwood Australia", "Cumin Seed", "Black Pepper", "Cinnamon", "Nutmeg",
+           "Coriander", "Myrrh", "Tonka Bean", "Amyris"],
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/burmite-honey/" },
+  },
+
+  "prin:28": {
+    flat: ["Tobacco Absolute", "Hay Absolute", "Elemi", "Copaiba", "Olibanum", "Nutmeg",
+           "Black Pepper", "Castoreum", "Cedarwood Atlas", "Oakmoss", "Cognac", "Ambroxan",
+           "Norlimbanol", "Cinnamon", "Cumin Seed", "Ash"],
+    note: "The house says it contains no animal products.",
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/eshu/" },
+  },
+
+  "prin:29": {
+    flat: ["Cannabis Accord", "Animalic Musk", "Patchouli", "Camphor", "Aldehyde",
+           "Black Spruce", "Hay Absolute", "Tuberose", "Coriander", "Cumin Seed", "Civet",
+           "Oakmoss", "Ambrette Seed", "Beeswax", "Incense", "Grass", "Tobacco", "Allspice",
+           "Melati", "Black Tea"],
+    note: "The house names Patchouli twice; it is listed once here. The house says it contains no animal products.",
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/ganja-kasturi/" },
+  },
+
+  "prin:30": {
+    flat: ["Lavender (three natural oils)", "Birch", "Cedar", "Fir", "Guaiac", "Cypriol",
+           "Sandalwood", "Wormwood", "Styrax", "Pine Needle", "Saffron", "Thyme",
+           "Rosemary", "Black Pepper", "Nutmeg", "Caraway", "Cinnamon", "Violet Leaf",
+           "Tobacco", "Mushroom", "Basil", "Marjoram", "Vetiver", "Goat Hair", "Seaweed"],
+    say: "The perfumer\u2019s own account",
+    note: "The perfumer\u2019s own account of it, which names these and says the composition uses over a hundred ingredients. Neither list is a pyramid: this fragrance is not published as one.",
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/haxan/" },
+    // AND THE SECOND HALF, which the owner asked for by hand: "the
+    // upper part is the owners account, and then the bottom half is
+    // the interpreted notes sourced from fragrantica". Thirty-nine of
+    // them, read off the owner's own screenshot of the page rather
+    // than out of a search summary — the one entry on the site whose
+    // fallback list was seen rather than reported.
+    also: {
+      say: "Interpreted notes",
+      flat: ["Chamomile", "Balsam Fir", "Mushroom", "Goat Hair Tincture", "Spruce", "Cypress", "Galbanum", "Lavender", "Wormwood", "Beeswax", "Styrax", "Marjoram", "Rosemary", "Costus", "Thyme", "Castoreum", "Basil", "Cypriol Oil or Nagarmotha", "Vetiver", "Clary Sage", "Sage", "Musk", "Cedar", "Oregano", "Cashmeran", "Incense", "Labdanum", "Caraway", "Guaiac Wood", "Patchouli", "Elemi", "Nutmeg", "Tobacco", "Cloves", "Black Pepper", "Jasmine", "Australian Sandalwood", "Opoponax", "Saffron"],
+      source: { name: "Fragrantica", url: "https://www.fragrantica.com/perfume/Prissana/Haxan-77361.html" },
+    },
+  },
+
+  "prin:31": {
+    flat: ["Cinnamon", "Ginger", "Black Pepper", "Cardamom", "Cassia", "Cumin Seed",
+           "Turmeric", "Caraway", "Nutmeg", "Clove Bud", "Saffron", "Hay Absolute",
+           "Kaffir Lime Leaf", "Oud from India", "Galbanum", "Ghee", "Jasmine Absolute",
+           "Champaca Absolute", "Tuberose", "Beeswax", "Incense", "Myrrh", "Spikenard",
+           "Costus", "Benzoin", "Ash", "Goat Hair Tincture", "Oud from Laos", "Mushroom",
+           "Civet", "Hyrax"],
+    note: "The house writes its spices as one, “Spices (Cinnamon, Ginger, Black Pepper, Cardamom, Cassia, Cumin Seed, Tumeric, Caraway, Nutmeg, Clove Bud, Saffron)”; they are listed one by one here. The house writes “Ghee (Butter)”. The house says it is made with synthetic materials.",
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/homa-%e0%a4%b9%e0%a4%b5%e0%a4%a8/" },
+  },
+
+  "prin:32": {
+    flat: ["Loukoum", "Rose Otto", "Palm Dates", "Red Apple", "Honey", "Incense", "Amber",
+           "Thai Oud", "Patchouli", "Orris Concrete", "Baklava", "Benzoin", "Shisha",
+           "Cumin Seed", "Nutmeg", "Myrrh"],
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/hurrem-sultan/" },
+  },
+
+  "prin:33": {
+    flat: ["Orris Concrete", "Blue Chamomile", "Tobacco Absolute", "Jacaranda", "Lavender",
+           "Fenugreek", "Black Currant", "Clove", "Labdanum", "Heliotrope", "Orange Flower",
+           "Cade", "Amber", "Patchouli", "Lichen", "Nutmeg", "Violet", "Geranium", "Leather",
+           "Hyrax"],
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/indigo-night/" },
+  },
+
+  "prin:34": {
+    flat: ["Jungle Pepper", "Trat Oud", "Kaffir Lime", "Finger Root", "Oakmoss",
+           "Champaca Leaf", "Ginger", "Jatamansi", "Sandalwood Australia", "Hay Absolute",
+           "Litsea Cubeba", "Turmeric", "Guava Leaf", "Vetiver", "Galbanum"],
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/kheerin-%e0%b8%84%e0%b8%b5%e0%b8%a3%e0%b8%b4%e0%b8%99%e0%b8%97%e0%b8%a3%e0%b9%8c/" },
+  },
+
+  "prin:35": {
+    flat: ["Champaca", "Tuberose", "Gardenia", "Frangipani", "Aldehyde", "Coffee Absolute",
+           "Opium", "Black Pepper", "Civet", "Tobacco", "Oakmoss", "Ash", "Cumin",
+           "Sandalwood", "Teak Wood"],
+    note: "The house says it contains no animal products.",
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/mandodari-%e0%b8%a1%e0%b8%93%e0%b9%82%e0%b8%91/" },
+  },
+
+  "prin:36": {
+    flat: ["Civet", "Champaca", "Sal Tree", "Jasmine Absolute", "Orange Flower Absolute",
+           "Cumin Seed", "Black Pepper", "Tuberose Absolute", "Ambergris", "Gardenia", "Opium",
+           "Ash", "Tobacco", "Sandalwood", "Teak Wood", "Oakmoss", "Aldehyde", "Camphor",
+           "Rose Absolute", "Clove Bud", "Labdanum", "Patchouli"],
+    source: { name: "PRIN (Prin Lomros)", url: "https://prinlomros.com/product/mandodari-mandodari/" },
   },
 
 };

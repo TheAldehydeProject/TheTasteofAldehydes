@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=b4d5975cb7">
+<link rel="stylesheet" href="../style.css?v=ebefd4c91b">
 <script>
   /* The page's own contents are held back for the moment between the
      first paint and this page's script taking over. Without it the
@@ -140,7 +140,7 @@
       <button type="button" data-kind="perfume" aria-pressed="false">Perfume</button>
     </div>
   </div>
-  <link class="sheet-perfumes" rel="prefetch" href="../perfumers-data.js?v=9676db7614" as="script">
+  <link class="sheet-perfumes" rel="prefetch" href="../perfumers-data.js?v=25e2b00aa4" as="script">
 
   <!-- The two ways of looking at the category. They have to be inside
        this block rather than loose in the page: the note in style.css
@@ -256,11 +256,22 @@
     <span class="sheet-caption"><span class="sheet-name">Apoteker Tepe</span> <span class="sheet-say">The Apothecary on the Hill</span></span>
   </a>
 
+  <!-- The fourteenth (2026-12-08): the four houses of the perfumer Prin
+       Lomros on one page. Its picture is a bottle of each of the three
+       written about — Cherry Amaretto, Ayutthaya, Ganja Kasturi, from the
+       houses' own site — laid in this frame's shape by
+       tools/prin-lomros/pictures.py (house-web/). -->
+  <a class="sheet-frame" data-motif="prin-lomros" href="../houses/prin-lomros.html">
+    <img src="../images/Prin-Lomros/house-web/prin-lomros-house.webp" loading="lazy" alt="Prin Lomros">
+    <span class="sheet-caption"><span class="sheet-name">Prin Lomros</span> <span class="sheet-say">Strangers Parfumerie, Parfum Prissana, PRIN and DeuxTrois</span></span>
+  </a>
+
   <!--
-    THIRTEEN HOUSES. The owner said to keep the houses to nine on
-    2026-09-23, asked for three more on 2026-10-10 and a thirteenth on
-    2026-10-20. Another is another block like the ones above, with a
-    `data-motif` naming its motifs in motifs.js (or none).
+    FOURTEEN HOUSES. The owner said to keep the houses to nine on
+    2026-09-23, asked for three more on 2026-10-10, a thirteenth on
+    2026-10-20 and a fourteenth on 2026-12-08. Another is another block
+    like the ones above, with a `data-motif` naming its motifs in
+    motifs.js (or none).
   -->
 
 </div>
@@ -337,69 +348,63 @@
             <td class="index-of">Serge Lutens</td>
             <td class="index-date">24.09.2026</td>
           </tr>
-          <tr data-no="3" data-name="Haxan" data-house="Prissana" data-date="2026-09-24">
+          <tr data-no="3" data-name="Tobacolor" data-house="Dior" data-date="2026-09-24">
             <td class="index-no">003</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-03">Haxan</a></td>
-            <td class="index-of">Prissana</td>
-            <td class="index-date">24.09.2026</td>
-          </tr>
-          <tr data-no="4" data-name="Tobacolor" data-house="Dior" data-date="2026-09-24">
-            <td class="index-no">004</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-04">Tobacolor</a></td>
+            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-03">Tobacolor</a></td>
             <td class="index-of">Dior</td>
             <td class="index-date">24.09.2026</td>
           </tr>
-          <tr data-no="5" data-name="Flamenco EDP" data-house="Ramon Monegal" data-date="2026-09-24">
-            <td class="index-no">005</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-05">Flamenco EDP</a></td>
+          <tr data-no="4" data-name="Flamenco EDP" data-house="Ramon Monegal" data-date="2026-09-24">
+            <td class="index-no">004</td>
+            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-04">Flamenco EDP</a></td>
             <td class="index-of">Ramon Monegal</td>
             <td class="index-date">24.09.2026</td>
           </tr>
-          <tr data-no="6" data-name="French Riviera" data-house="Mancera" data-date="2026-09-24">
-            <td class="index-no">006</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-06">French Riviera</a></td>
+          <tr data-no="5" data-name="French Riviera" data-house="Mancera" data-date="2026-09-24">
+            <td class="index-no">005</td>
+            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-05">French Riviera</a></td>
             <td class="index-of">Mancera</td>
             <td class="index-date">24.09.2026</td>
           </tr>
-          <tr data-no="7" data-name="Velvet Fog" data-house="Casa Goa" data-date="2026-09-24">
-            <td class="index-no">007</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-07">Velvet Fog</a></td>
+          <tr data-no="6" data-name="Velvet Fog" data-house="Casa Goa" data-date="2026-09-24">
+            <td class="index-no">006</td>
+            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-06">Velvet Fog</a></td>
             <td class="index-of">Casa Goa</td>
             <td class="index-date">24.09.2026</td>
           </tr>
-          <tr data-no="8" data-name="House of Ellixirz" data-house="Matca" data-date="2026-09-25">
-            <td class="index-no">008</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-08">House of Ellixirz</a></td>
+          <tr data-no="7" data-name="House of Ellixirz" data-house="Matca" data-date="2026-09-25">
+            <td class="index-no">007</td>
+            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-07">House of Ellixirz</a></td>
             <td class="index-of">Matca</td>
             <td class="index-date">25.09.2026</td>
           </tr>
-          <tr data-no="9" data-name="Fir of the Light" data-house="JMP Artisan Perfumes" data-date="2026-10-10">
+          <tr data-no="8" data-name="Fir of the Light" data-house="JMP Artisan Perfumes" data-date="2026-10-10">
+            <td class="index-no">008</td>
+            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-08">Fir of the Light</a></td>
+            <td class="index-of">JMP Artisan Perfumes</td>
+            <td class="index-date">10.10.2026</td>
+          </tr>
+          <tr data-no="9" data-name="Fir of the Dark" data-house="JMP Artisan Perfumes" data-date="2026-10-10">
             <td class="index-no">009</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-09">Fir of the Light</a></td>
+            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-09">Fir of the Dark</a></td>
             <td class="index-of">JMP Artisan Perfumes</td>
             <td class="index-date">10.10.2026</td>
           </tr>
-          <tr data-no="10" data-name="Fir of the Dark" data-house="JMP Artisan Perfumes" data-date="2026-10-10">
+          <tr data-no="10" data-name="Quintessentially Amber" data-house="Sultan Pasha Perfumes" data-date="2026-10-10">
             <td class="index-no">010</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-10">Fir of the Dark</a></td>
-            <td class="index-of">JMP Artisan Perfumes</td>
-            <td class="index-date">10.10.2026</td>
-          </tr>
-          <tr data-no="11" data-name="Quintessentially Amber" data-house="Sultan Pasha Perfumes" data-date="2026-10-10">
-            <td class="index-no">011</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-11">Quintessentially Amber</a></td>
+            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-10">Quintessentially Amber</a></td>
             <td class="index-of">Sultan Pasha Perfumes</td>
             <td class="index-date">10.10.2026</td>
           </tr>
-          <tr data-no="12" data-name="Forbidden Flower" data-house="Areej Le Doré" data-date="2026-10-13">
-            <td class="index-no">012</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-12">Forbidden Flower</a></td>
+          <tr data-no="11" data-name="Forbidden Flower" data-house="Areej Le Doré" data-date="2026-10-13">
+            <td class="index-no">011</td>
+            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-11">Forbidden Flower</a></td>
             <td class="index-of">Areej Le Doré</td>
             <td class="index-date">13.10.2026</td>
           </tr>
-          <tr data-no="13" data-name="Ore" data-house="Slumberhouse" data-date="2026-10-13">
-            <td class="index-no">013</td>
-            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-13">Ore</a></td>
+          <tr data-no="12" data-name="Ore" data-house="Slumberhouse" data-date="2026-10-13">
+            <td class="index-no">012</td>
+            <td class="index-what"><a href="../individual-fragrances/individual-fragrances.html#part-12">Ore</a></td>
             <td class="index-of">Slumberhouse</td>
             <td class="index-date">13.10.2026</td>
           </tr>
@@ -420,10 +425,10 @@
 <script src="../beaker.js?v=16caa0e66d"></script>
 <script src="../qimu-pieces.js?v=93abdd4f92"></script>
 <script src="../om-glyph.js?v=712d2319fd"></script>
-<script src="../motifs.js?v=cd5e2f428d"></script>
+<script src="../motifs.js?v=6c32671898"></script>
 <script src="../index-page.js?v=f3671358b2"></script>
-<script src="../notes-data.js?v=e2bba2a673"></script>
-<script src="../notes.js?v=ded558e310"></script>
+<script src="../notes-data.js?v=a8a5ece45c"></script>
+<script src="../notes.js?v=be9e83a7fb"></script>
 <script src="../fragrance-reader.js?v=2cc383228e"></script>
 <script src="../fragrance-line.js?v=b9138bcf78"></script>
 <script src="../views.js?v=7f23bbba82"></script>

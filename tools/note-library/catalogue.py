@@ -65,7 +65,11 @@ SAME_PAGE = {
     # 120 until 2026-10-13; 120 folded into 119)
     "https://en.wikipedia.org/wiki/Benzoin_(resin)": "https://en.wikipedia.org/wiki/Benzoin_resin",
 }
-NOT_SAME = set()   # pairs of addresses checked and found to be two pages: frozenset({a, b})
+NOT_SAME = {        # pairs of addresses checked and found to be two pages: frozenset({a, b})
+    # CA Perfume titles its ingredient pages by their family, so its cupcake and
+    # its praline (2026-12-08) share "Sweets and Gourmand Smells"
+    frozenset({"https://caperfume.com/pages/discover-ingredient/cupcake", "https://caperfume.com/pages/discover-ingredient/praline"}),
+}
 def canonical(url):
     u = url.strip()
     u = re.sub(r"^http://", "https://", u)

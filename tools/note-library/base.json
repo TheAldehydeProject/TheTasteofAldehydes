@@ -64,6 +64,26 @@
      "old": "Mandarin picked before it ripens: sharper and leafier than the sweet, candied ripe fruit."
     },
     {
+     "id": "note-hassaku-orange",
+     "name": "Hassaku Orange",
+     "aka": [],
+     "old": "A large, tart Japanese citrus, between grapefruit and orange."
+    },
+    {
+     "id": "note-kaffir-lime",
+     "name": "Kaffir Lime",
+     "aka": [
+      "Kaffir Lime Leaf"
+     ],
+     "old": "The knobbly Thai lime: sharply green and zesty, above all its leaves."
+    },
+    {
+     "id": "note-kumquat",
+     "name": "Kumquat",
+     "aka": [],
+     "old": "The tiny citrus eaten whole: tangy, juicy and candied."
+    },
+    {
      "id": "note-lemon",
      "name": "Lemon",
      "aka": [
@@ -84,6 +104,18 @@
      "old": "Greener and more bitter than lemon, with a sherbet fizz. Pressed, it is fresh; distilled, it turns candied."
     },
     {
+     "id": "note-litsea-cubeba",
+     "name": "Litsea Cubeba",
+     "aka": [],
+     "old": "May chang: an intense, sweet lemon from a peppery fruit."
+    },
+    {
+     "id": "note-mandarin",
+     "name": "Mandarin",
+     "aka": [],
+     "old": "The mandarin orange: sweet, juicy and soft, the gentlest citrus."
+    },
+    {
      "id": "note-orange",
      "name": "Orange",
      "aka": [
@@ -99,6 +131,12 @@
      "name": "Petitgrain",
      "aka": [],
      "old": "Distilled from the leaves and green twigs of the bitter orange tree rather than its fruit: citrus gone green and woody, with a faint bitterness."
+    },
+    {
+     "id": "note-pomelo",
+     "name": "Pomelo",
+     "aka": [],
+     "old": "The largest citrus: a mild, sweet grapefruit without the bitterness."
     },
     {
      "id": "note-tangerine",
@@ -124,7 +162,10 @@
     {
      "id": "note-angelica-root",
      "name": "Angelica Root",
-     "aka": [],
+     "aka": [
+      "Angelica",
+      "Angelica Seed"
+     ],
      "old": "The root of a tall herb: musky, earthy, peppery and green."
     },
     {
@@ -136,13 +177,39 @@
     {
      "id": "note-basil",
      "name": "Basil",
-     "aka": [],
+     "aka": [
+      "Holy Basil"
+     ],
      "old": "Sweet, green and touched with anise, like the fresh leaves."
+    },
+    {
+     "id": "note-bay",
+     "name": "Bay",
+     "aka": [
+      "Bay Oil"
+     ],
+     "old": "West Indian bay leaf: warm, spicy and clove-like."
+    },
+    {
+     "id": "note-camphor",
+     "name": "Camphor",
+     "aka": [
+      "Borneol"
+     ],
+     "old": "Sharp, cool and medicinal, like a mothball or a chest rub."
+    },
+    {
+     "id": "note-carrot-seed",
+     "name": "Carrot Seed",
+     "aka": [],
+     "old": "Earthy, woody and powdery, a little like orris."
     },
     {
      "id": "note-chamomile",
      "name": "Chamomile",
-     "aka": [],
+     "aka": [
+      "Blue Chamomile"
+     ],
      "old": "Apple-like, herbal and hay-sweet, like the tea."
     },
     {
@@ -195,6 +262,12 @@
      "old": "Astragalus root of Chinese medicine: dry, sweet, earthy and rooty."
     },
     {
+     "id": "note-immortelle",
+     "name": "Immortelle",
+     "aka": [],
+     "old": "The everlasting flower: hay, honey and a curry-like warmth."
+    },
+    {
      "id": "note-juniper-berry",
      "name": "Juniper Berry",
      "aka": [
@@ -215,14 +288,17 @@
      "name": "Lavender",
      "aka": [
       "Lavender (three natural oils)",
-      "Lavender de Provence"
+      "Lavender de Provence",
+      "Lavandin Absolute"
      ],
      "old": "Herbal, clean and slightly camphorous with a floral sweetness; the heart of the fougère. Lavender from Provence is the finer, sweeter kind."
     },
     {
      "id": "note-lemon-verbena",
      "name": "Lemon Verbena",
-     "aka": [],
+     "aka": [
+      "Verbena"
+     ],
      "old": "Intensely lemony leaves with a green, herbal sweetness: citrus without the fruit."
     },
     {
@@ -306,10 +382,17 @@
    "say": "Leaves, stems, grass and hay: the smell of plants rather than flowers.",
    "notes": [
     {
+     "id": "note-bamboo",
+     "name": "Bamboo",
+     "aka": [],
+     "old": "Light, green and watery, like cut stems."
+    },
+    {
      "id": "note-cannabis",
      "name": "Cannabis",
      "aka": [
-      "Hemp Flower Oil"
+      "Hemp Flower Oil",
+      "Cannabis Accord"
      ],
      "old": "The hemp plant's flower and leaf: green, resinous, herbal and skunky."
     },
@@ -332,6 +415,12 @@
      "old": "Leaves torn or crushed: a sharp, sappy green."
     },
     {
+     "id": "note-cucumber",
+     "name": "Cucumber",
+     "aka": [],
+     "old": "Cool, green and watery."
+    },
+    {
      "id": "note-fig-leaf",
      "name": "Fig Leaf",
      "aka": [],
@@ -342,6 +431,14 @@
      "name": "Galbanum",
      "aka": [],
      "old": "A resin from a Persian plant related to fennel: piercingly green, bitter and earthy, like snapping a thick stem. A little goes a very long way."
+    },
+    {
+     "id": "note-ginkgo",
+     "name": "Ginkgo",
+     "aka": [
+      "Ginkgo Leaves"
+     ],
+     "old": "The ginkgo leaf: green, sappy and airy."
     },
     {
      "id": "note-grass",
@@ -378,7 +475,8 @@
      "id": "note-ivy",
      "name": "Ivy",
      "aka": [
-      "Climbing Ivy"
+      "Climbing Ivy",
+      "Ivy Leaves"
      ],
      "old": "A dark, bitter green, earthier and less sappy than grass."
     },
@@ -463,6 +561,12 @@
      "old": "A small white flower of mountain scree. It names a clean, cool, high-meadow impression rather than an oil."
     },
     {
+     "id": "note-apple-blossom",
+     "name": "Apple Blossom",
+     "aka": [],
+     "old": "The apple tree in flower: light, airy and fresh."
+    },
+    {
      "id": "note-azure-bluet",
      "name": "Azure Bluet",
      "aka": [],
@@ -477,6 +581,24 @@
      "old": "Green, dewy woodland flowers, close to hyacinth."
     },
     {
+     "id": "note-broom",
+     "name": "Broom",
+     "aka": [],
+     "old": "Spanish broom: honey, hay and a little leather."
+    },
+    {
+     "id": "note-bullet-wood-flower",
+     "name": "Bullet Wood Flower",
+     "aka": [],
+     "old": "The bakul flower: sweet, honeyed and long-lasting."
+    },
+    {
+     "id": "note-camellia",
+     "name": "Camellia",
+     "aka": [],
+     "old": "A soft, clean, faintly tea-like floral."
+    },
+    {
      "id": "note-carnation",
      "name": "Carnation",
      "aka": [],
@@ -485,7 +607,11 @@
     {
      "id": "note-champaca",
      "name": "Champaca",
-     "aka": [],
+     "aka": [
+      "Champaca Absolute",
+      "Champaca Leaf",
+      "Himalayan Champaca"
+     ],
      "old": "A relative of magnolia from India: rich, tea-like, with an apricot note."
     },
     {
@@ -499,6 +625,12 @@
      "name": "Clear Orchid",
      "aka": [],
      "old": "An orchid made transparent: an airy floral note rather than a flower oil."
+    },
+    {
+     "id": "note-frangipani",
+     "name": "Frangipani",
+     "aka": [],
+     "old": "Plumeria: creamy, sweet and apricot-like."
     },
     {
      "id": "note-freesia",
@@ -527,10 +659,28 @@
      "old": "Yellow late-summer flowers: herbal, honeyed and faintly medicinal."
     },
     {
+     "id": "note-gorse",
+     "name": "Gorse",
+     "aka": [],
+     "old": "Furze in flower: coconut and vanilla on a wild heath."
+    },
+    {
      "id": "note-green-tea-flowers",
      "name": "Green Tea Flowers",
      "aka": [],
      "old": "The blossom of the tea bush: soft, green and faintly honeyed."
+    },
+    {
+     "id": "note-heather",
+     "name": "Heather",
+     "aka": [],
+     "old": "Honeyed, dry and a little earthy, like a moor."
+    },
+    {
+     "id": "note-hedione",
+     "name": "Hedione",
+     "aka": [],
+     "old": "A transparent, airy jasmine molecule that gives a perfume radiance."
     },
     {
      "id": "note-heliotrope",
@@ -547,12 +697,22 @@
      "old": "Nectar-sweet, green and honeyed."
     },
     {
+     "id": "note-jacaranda",
+     "name": "Jacaranda",
+     "aka": [],
+     "old": "A soft, powdery impression of the blue-violet tree in flower."
+    },
+    {
      "id": "note-jasmine",
      "name": "Jasmine",
      "aka": [
       "Jasmine Sambac",
       "Jasmine Flower",
-      "Jasmine Grandiflorum"
+      "Jasmine Grandiflorum",
+      "Jasmine Absolute",
+      "Jasmine Sambac Absolute",
+      "Jasmin Sambac Absolute",
+      "Melati"
      ],
      "old": "Heady, sweet and a little animalic (from indole, which also occurs in bodies). Sambac is the Arabian jasmine, greener and fruitier: the jasmine of jasmine tea."
     },
@@ -596,21 +756,26 @@
     {
      "id": "note-magnolia",
      "name": "Magnolia",
-     "aka": [],
+     "aka": [
+      "Japanese White Magnolia"
+     ],
      "old": "Creamy and lemony, a cool, fresh floral."
     },
     {
      "id": "note-marigold",
      "name": "Marigold",
      "aka": [
-      "Marigold EO"
+      "Marigold EO",
+      "Indian Marigold"
      ],
      "old": "The essential oil of tagetes (Mexican marigold): pungent, fruity-green and a little apple-like."
     },
     {
      "id": "note-mimosa",
      "name": "Mimosa",
-     "aka": [],
+     "aka": [
+      "Mimosa Absolute"
+     ],
      "old": "Soft yellow blossoms: powdery, with almond and honey."
     },
     {
@@ -618,6 +783,12 @@
      "name": "Mountain Wildflowers",
      "aka": [],
      "old": "An impression of a high meadow in bloom: light, grassy and floral."
+    },
+    {
+     "id": "note-narcissus",
+     "name": "Narcissus",
+     "aka": [],
+     "old": "The poet’s narcissus: heady, green, honeyed and a little animal."
     },
     {
      "id": "note-nectar",
@@ -646,7 +817,8 @@
      "name": "Orange Blossom",
      "aka": [
       "Orange Flower",
-      "Orange Flower Absolute"
+      "Orange Flower Absolute",
+      "Mandarin Orange Blossom"
      ],
      "old": "The flower of the bitter orange, extracted: honeyed, sweet and heady, richer than neroli."
     },
@@ -658,7 +830,8 @@
       "Iris",
       "Iris Butter",
       "Iris Pallida",
-      "Orris Butter"
+      "Orris Butter",
+      "Orris Concrete"
      ],
      "old": "What perfume calls iris comes from the root, aged for years before it is extracted: powdery, cool, earthy and buttery, with a violet edge. Orris butter is among the costliest materials in perfumery."
     },
@@ -706,7 +879,8 @@
       "Bulgarian Rose Absolute",
       "Turkish Rose Absolute",
       "Rose Otto",
-      "Rose Oil"
+      "Rose Oil",
+      "Rose de Mai Absolute"
      ],
      "old": "The queen of florals: honeyed, fruity and a little spicy. Rose de Mai from Grasse is honeyed and fresh; Damask rose from Bulgaria or Turkey is rich and fruity; Taif rose from Saudi Arabia is spicy and intense. An absolute is extracted with solvents and is richer than the distilled oil."
     },
@@ -731,7 +905,9 @@
     {
      "id": "note-tuberose",
      "name": "Tuberose",
-     "aka": [],
+     "aka": [
+      "Tuberose Absolute"
+     ],
      "old": "A creamy, buttery, narcotic white flower, almost rubbery up close."
     },
     {
@@ -751,7 +927,10 @@
     {
      "id": "note-white-lotus",
      "name": "White Lotus",
-     "aka": [],
+     "aka": [
+      "Lotus",
+      "Pink Lotus Absolute"
+     ],
      "old": "Aquatic, soft and powdery-sweet."
     },
     {
@@ -764,7 +943,9 @@
      "id": "note-ylang-ylang",
      "name": "Ylang Ylang",
      "aka": [
-      "Ylang-Ylang"
+      "Ylang-Ylang",
+      "Cananga Oil",
+      "Madagascar Ylang Ylang"
      ],
      "old": "A tropical yellow flower: creamy, sweet like banana, with a little spice."
     }
@@ -780,7 +961,9 @@
      "name": "Apple",
      "aka": [
       "Fresh Red Apple",
-      "Fresh Apple"
+      "Fresh Apple",
+      "Red Apple",
+      "Red Apple Juice"
      ],
      "old": "Crisp, juicy apple: green apple is sharp and tart, red apple sweeter and rounder. Apples give no oil, so it is always rebuilt from other materials."
     },
@@ -811,7 +994,9 @@
     {
      "id": "note-blackcurrant",
      "name": "Blackcurrant",
-     "aka": [],
+     "aka": [
+      "Black Currant"
+     ],
      "old": "The blackcurrant berry itself: dark, tart and jammy."
     },
     {
@@ -832,9 +1017,17 @@
      "aka": [
       "Black Cherry",
       "Cherry Compote",
-      "Cherry Jam"
+      "Cherry Jam",
+      "Maraschino Cherry",
+      "Sweet Cherry"
      ],
      "old": "Red, sweet and almondy (the almond is benzaldehyde, which cherries share). Black cherry is darker and deeper."
+    },
+    {
+     "id": "note-coconut",
+     "name": "Coconut",
+     "aka": [],
+     "old": "Creamy, milky and softly sweet."
     },
     {
      "id": "note-cranberry",
@@ -845,7 +1038,10 @@
     {
      "id": "note-dates",
      "name": "Dates",
-     "aka": [],
+     "aka": [
+      "Date",
+      "Palm Dates"
+     ],
      "old": "Sticky, caramel-sweet dried fruit."
     },
     {
@@ -886,7 +1082,9 @@
     {
      "id": "note-guava",
      "name": "Guava",
-     "aka": [],
+     "aka": [
+      "Guava Leaf"
+     ],
      "old": "Tropical and sweet, with a musky, green edge."
     },
     {
@@ -907,7 +1105,8 @@
      "id": "note-mango",
      "name": "Mango",
      "aka": [
-      "Baby Green Mango"
+      "Baby Green Mango",
+      "Golden Mango"
      ],
      "old": "Juicy and tropical, a little resinous. Green mango is sharper and more resinous still."
     },
@@ -916,6 +1115,12 @@
      "name": "Maninka",
      "aka": [],
      "old": "The fruit of a West African savannah tree: rendered in perfume as a juicy, nectar-sweet tropical fruit."
+    },
+    {
+     "id": "note-marian-plum",
+     "name": "Marian Plum",
+     "aka": [],
+     "old": "The maprang: sweet, between mango, apricot and plum."
     },
     {
      "id": "note-passionfruit",
@@ -991,7 +1196,9 @@
     {
      "id": "note-anise",
      "name": "Anise",
-     "aka": [],
+     "aka": [
+      "Anise Oil"
+     ],
      "old": "Sweet licorice, as in aniseed and pastis."
     },
     {
@@ -1023,6 +1230,12 @@
      "old": "The bark of Chinese cinnamon: hotter, rougher and sweeter than true cinnamon. (Not cassie, the acacia flower.)"
     },
     {
+     "id": "note-celery-seed",
+     "name": "Celery Seed",
+     "aka": [],
+     "old": "Warm, green and savoury."
+    },
+    {
      "id": "note-chilli",
      "name": "Chilli",
      "aka": [
@@ -1045,7 +1258,8 @@
      "id": "note-clove",
      "name": "Clove",
      "aka": [
-      "Cloves"
+      "Cloves",
+      "Clove Bud"
      ],
      "old": "Hot, sweet and almost medicinal, like the dentist's office or mulled wine."
     },
@@ -1061,7 +1275,8 @@
      "id": "note-cumin",
      "name": "Cumin",
      "aka": [
-      "Cumin Seed Oil"
+      "Cumin Seed Oil",
+      "Cumin Seed"
      ],
      "old": "Warm and earthy, with a sweaty, animal side that is hard to miss."
     },
@@ -1070,6 +1285,12 @@
      "name": "Fenugreek",
      "aka": [],
      "old": "Smells of maple syrup and curry at once."
+    },
+    {
+     "id": "note-finger-root",
+     "name": "Finger Root",
+     "aka": [],
+     "old": "Krachai: fresh, camphorous and earthy, between ginger and galangal."
     },
     {
      "id": "note-ginger",
@@ -1081,6 +1302,18 @@
       "Icy Ginger"
      ],
      "old": "Fresh, zesty and warm-spicy. Fresh root is lemony; icy ginger leans cool and sparkling."
+    },
+    {
+     "id": "note-jungle-pepper",
+     "name": "Jungle Pepper",
+     "aka": [],
+     "old": "The house’s own name; it names no plant."
+    },
+    {
+     "id": "note-licorice",
+     "name": "Licorice",
+     "aka": [],
+     "old": "Sweet, warm and a little anise-like."
     },
     {
      "id": "note-nutmeg",
@@ -1126,6 +1359,14 @@
      "old": "A general warm spice accord, with no one spice named."
     },
     {
+     "id": "note-sugandha-kokila",
+     "name": "Sugandha Kokila",
+     "aka": [
+      "Sugandha Kokila Oil"
+     ],
+     "old": "A Nepalese berry oil: camphorous, then warm and cinnamon-like."
+    },
+    {
      "id": "note-turmeric",
      "name": "Turmeric",
      "aka": [],
@@ -1151,6 +1392,12 @@
    "say": "Things you could eat: sweets, grains, nuts, pastry.",
    "notes": [
     {
+     "id": "note-affogato",
+     "name": "Affogato",
+     "aka": [],
+     "old": "Espresso poured over vanilla ice cream."
+    },
+    {
      "id": "note-almond",
      "name": "Almond",
      "aka": [
@@ -1166,6 +1413,12 @@
       "Apple Tarte Tatin Accord"
      ],
      "old": "Apple cooked soft with sugar and spice; a tarte tatin accord caramelises it."
+    },
+    {
+     "id": "note-baklava",
+     "name": "Baklava",
+     "aka": [],
+     "old": "Honey, pistachio and buttery pastry."
     },
     {
      "id": "note-balsamic-vinegar",
@@ -1210,7 +1463,9 @@
     {
      "id": "note-butter",
      "name": "Butter",
-     "aka": [],
+     "aka": [
+      "Ghee"
+     ],
      "old": "Rich, creamy and a little salty-sweet."
     },
     {
@@ -1227,7 +1482,8 @@
       "Dark Cocoa",
       "Hot Cocoa",
       "Cacao Absolute",
-      "Cacao Resinoid"
+      "Cacao Resinoid",
+      "Cacao Powder"
      ],
      "old": "The bean before it is chocolate: dry, bitter, earthy and powdery."
     },
@@ -1242,6 +1498,12 @@
      "old": "Freshly baked sponge: vanilla, butter, sugar and a little egg."
     },
     {
+     "id": "note-canele",
+     "name": "Canelé",
+     "aka": [],
+     "old": "Burnt sugar, vanilla custard and a touch of rum."
+    },
+    {
      "id": "note-caramel",
      "name": "Caramel",
      "aka": [
@@ -1252,7 +1514,9 @@
     {
      "id": "note-carob-pods",
      "name": "Carob Pods",
-     "aka": [],
+     "aka": [
+      "Carob Tree"
+     ],
      "old": "The pods of the carob tree: sweet and earthy, like a dry, fruity cocoa."
     },
     {
@@ -1320,6 +1584,12 @@
      "old": "Cream: soft, milky, fatty and smooth."
     },
     {
+     "id": "note-creme-brulee",
+     "name": "Crème Brûlée",
+     "aka": [],
+     "old": "Vanilla custard under burnt sugar."
+    },
+    {
      "id": "note-dulce-de-leche",
      "name": "Dulce de Leche",
      "aka": [],
@@ -1370,6 +1640,22 @@
      "name": "Icing",
      "aka": [],
      "old": "Powdered sugar: dry, sweet and powdery."
+    },
+    {
+     "id": "note-loukoum",
+     "name": "Loukoum",
+     "aka": [
+      "Loukhoum"
+     ],
+     "old": "Turkish delight: jellied rose and powdered sugar."
+    },
+    {
+     "id": "note-macaron",
+     "name": "Macaron",
+     "aka": [
+      "Macarons"
+     ],
+     "old": "Sweet almond, sugar and meringue."
     },
     {
      "id": "note-malt",
@@ -1434,6 +1720,12 @@
      "old": "Earthy, starchy and plain."
     },
     {
+     "id": "note-praline",
+     "name": "Praline",
+     "aka": [],
+     "old": "Roasted nuts in caramelised sugar."
+    },
+    {
      "id": "note-pumpkin",
      "name": "Pumpkin",
      "aka": [
@@ -1476,7 +1768,8 @@
       "Blond Tobacco",
       "White Tobacco",
       "Tobacco Leaf",
-      "Soft Tobacco Leaf"
+      "Soft Tobacco Leaf",
+      "Shisha"
      ],
      "old": "Cured tobacco leaf: sweet, honeyed, hay-like and warm, not smoke. Blond tobacco is lighter and more honeyed; an absolute is the richest extract."
     },
@@ -1545,7 +1838,10 @@
      "id": "note-coffee",
      "name": "Coffee",
      "aka": [
-      "Coffee CO2"
+      "Coffee CO2",
+      "Coffee Absolute",
+      "Espresso",
+      "Roasted Coffee"
      ],
      "old": "Roasted beans: bitter, toasty and warm. Coffee CO2 is extracted with carbon dioxide and smells closer to the fresh bean."
     },
@@ -1570,6 +1866,12 @@
      "old": "Unoxidised tea: grassy, fresh and faintly bitter."
     },
     {
+     "id": "note-grenadine",
+     "name": "Grenadine",
+     "aka": [],
+     "old": "A sweet, syrupy pomegranate."
+    },
+    {
      "id": "note-herbal-tea",
      "name": "Herbal Tea",
      "aka": [],
@@ -1578,7 +1880,9 @@
     {
      "id": "note-jasmine-tea",
      "name": "Jasmine Tea",
-     "aka": [],
+     "aka": [
+      "Jasmin Tea"
+     ],
      "old": "Green tea scented with jasmine sambac blossoms."
     },
     {
@@ -1626,6 +1930,12 @@
      "name": "Oolong Tea",
      "aka": [],
      "old": "Half-oxidised tea: floral, toasty and a little fruity."
+    },
+    {
+     "id": "note-red-wine",
+     "name": "Red Wine",
+     "aka": [],
+     "old": "Jammy red fruit, soft tannins and a boozy warmth."
     },
     {
      "id": "note-root-beer",
@@ -1686,7 +1996,9 @@
     {
      "id": "note-amberwood",
      "name": "Amberwood",
-     "aka": [],
+     "aka": [
+      "Norlimbanol"
+     ],
      "old": "Modern woody-amber molecules: dry, warm, diffusive and sometimes sharp."
     },
     {
@@ -1708,6 +2020,12 @@
       "Sweet Birch"
      ],
      "old": "Birch wood and bark: clean, green and lightly smoky."
+    },
+    {
+     "id": "note-bodhi-tree",
+     "name": "Bodhi Tree",
+     "aka": [],
+     "old": "The sacred fig: figgy, green and honeyed."
     },
     {
      "id": "note-buddhawood",
@@ -1741,7 +2059,8 @@
       "Virginia Cedar",
       "Texas Cedar",
       "Texas Cedarwood",
-      "Atlas Cedarwood Absolute"
+      "Atlas Cedarwood Absolute",
+      "Cedarwood Atlas"
      ],
      "old": "Dry, pencil-shaving wood. Atlas cedar is sweeter and more balsamic; Virginia cedar is the pencil. A tincture is wood steeped in alcohol."
     },
@@ -1755,6 +2074,12 @@
      "old": "Nagarmotha: the root of a sedge. Smoky, woody and leathery, close to vetiver and oud."
     },
     {
+     "id": "note-ebony",
+     "name": "Ebony",
+     "aka": [],
+     "old": "A dark, dense, polished wood, a little smoky."
+    },
+    {
      "id": "note-edelwood-oil",
      "name": "Edelwood Oil",
      "aka": [],
@@ -1765,7 +2090,10 @@
      "name": "Guaiac Wood",
      "aka": [
       "Guaiac",
-      "Guaiacwood"
+      "Guaiacwood",
+      "Gaiac",
+      "Gaiac Wood",
+      "Gaiacwood"
      ],
      "old": "A South American wood: smoky, sweet and a little like tar and roses."
     },
@@ -1797,7 +2125,8 @@
      "id": "note-oak",
      "name": "Oak",
      "aka": [
-      "Oakwood"
+      "Oakwood",
+      "Oak Wood"
      ],
      "old": "Dry, tannic wood, like the inside of a barrel."
     },
@@ -1833,7 +2162,12 @@
       "Pontianak Oud",
       "Malaysian Cola Oud",
       "Thai Cola Oud",
-      "Oud Accord"
+      "Oud Accord",
+      "Oud from India",
+      "Indian Oud from Assam",
+      "Oud from Laos",
+      "Trat Oud",
+      "Thai Oud from Trat"
      ],
      "old": "Agarwood: the dark, resin-soaked heartwood of the aquilaria tree, formed when it is infected by a mould. Deep, woody, leathery and animalic, and each region's oud smells different: Cambodian sweet and fruity, Indian (Assam) barnyard-heavy, Malaysian and Thai in between."
     },
@@ -1851,7 +2185,8 @@
       "Patchouli Aceh",
       "Dark Patchouli",
       "Patchouli Sumatra",
-      "Patchouli Coeur"
+      "Patchouli Coeur",
+      "Patchouli from Indonesia"
      ],
      "old": "The leaves of an Asian mint relative: earthy, damp, dark and a little chocolatey. Aceh, in Indonesia, gives a prized dark kind."
     },
@@ -1868,13 +2203,27 @@
      "old": "A sawn pine plank: resinous and sweet-woody."
     },
     {
+     "id": "note-rosewood",
+     "name": "Rosewood",
+     "aka": [],
+     "old": "Bois de rose: sweet, rosy and woody."
+    },
+    {
+     "id": "note-sal-tree",
+     "name": "Sal Tree",
+     "aka": [],
+     "old": "The sal tree’s resin roasted into a smoky, leathery attar."
+    },
+    {
      "id": "note-sandalwood",
      "name": "Sandalwood",
      "aka": [
       "Mysore Sandalwood",
       "Australian Sandalwood",
       "Sri Lankan Sandalwood",
-      "Sandalwood Mysore"
+      "Sandalwood Mysore",
+      "Javanol",
+      "Sandalwood Australia"
      ],
      "old": "Creamy, milky and softly woody. Mysore sandalwood from India is the legendary, now very rare kind; Australian sandalwood is lighter and greener."
     },
@@ -1906,7 +2255,8 @@
       "Vetiver (Haiti)",
       "Java Vetiver",
       "Java Vetiver Oil",
-      "Vetiver Indonesia"
+      "Vetiver Indonesia",
+      "Ruh Khus"
      ],
      "old": "The root of a tropical grass: earthy, smoky, woody and a little nutty. Haitian vetiver is the cleaner kind; Bourbon vetiver, from Réunion, the smokier."
     },
@@ -2063,7 +2413,8 @@
       "White Amber",
       "Mineral Ambers",
       "Amber Fossil",
-      "Fossil Amber"
+      "Fossil Amber",
+      "Ambrarome"
      ],
      "old": "Not a material but an accord: labdanum, benzoin and vanilla, warm, sweet and resinous. It has nothing to do with the fossil. White amber is lighter and more musky; mineral ambers are drier."
     },
@@ -2088,7 +2439,8 @@
      "aka": [
       "Siam Benzoin",
       "Siam",
-      "Benzoin Sumatra"
+      "Benzoin Sumatra",
+      "Benzoin Siam Resin"
      ],
      "old": "A resin that smells of vanilla, caramel and cinnamon. Siam benzoin, from Laos and Thailand, is the sweetest."
     },
@@ -2102,7 +2454,8 @@
      "id": "note-copaiba-balsam",
      "name": "Copaiba Balsam",
      "aka": [
-      "Copaiba Balm"
+      "Copaiba Balm",
+      "Copaiba"
      ],
      "old": "An oleoresin tapped from a South American tree: soft, woody and peppery-balsamic."
     },
@@ -2110,7 +2463,8 @@
      "id": "note-copal",
      "name": "Copal",
      "aka": [
-      "Copal Incense"
+      "Copal Incense",
+      "Copal Resin"
      ],
      "old": "The resin of the Americas burned as incense since the Maya: bright, piney and lemony."
     },
@@ -2253,14 +2607,18 @@
      "aka": [
       "Pacific Ambergris",
       "White Ambergris",
-      "Black Ambergris"
+      "Black Ambergris",
+      "Ambergris Accord",
+      "Ambroxan"
      ],
      "old": "A waxy substance from the sperm whale, aged by the sea for years: salty, sweet, marine and skin-like. Nearly always synthetic now."
     },
     {
      "id": "note-ambrette",
      "name": "Ambrette",
-     "aka": [],
+     "aka": [
+      "Ambrette Seed"
+     ],
      "old": "A hibiscus seed that smells musky, pear-like and winey: the plant-world's musk."
     },
     {
@@ -2324,7 +2682,8 @@
      "id": "note-leather",
      "name": "Leather",
      "aka": [
-      "Leather Accord"
+      "Leather Accord",
+      "Cuir de Russie Accord"
      ],
      "old": "Tanned hide: smoky, birch-tarry, a little sweet."
     },
@@ -2338,7 +2697,8 @@
       "Natural Musk",
       "Siberian Musk",
       "Mongolian Musk",
-      "Clean Musk"
+      "Clean Musk",
+      "Animalic Musk"
      ],
      "old": "Once taken from musk deer, now made from molecules: soft, clean, skin-like warmth. White musk is the laundered, cleanest kind; Tonkin musk names the old deer musk."
     },
@@ -2455,7 +2815,9 @@
      "aka": [
       "Oakmoss Absolute",
       "French Oakmoss",
-      "Green Oakmoss"
+      "Green Oakmoss",
+      "Oakmoss (Low Atranol)",
+      "Oak Moss"
      ],
      "old": "A lichen that grows on oaks: damp, earthy, inky and green. The base of the chypre, now limited by safety rules."
     },
@@ -2495,7 +2857,8 @@
      "id": "note-spikenard",
      "name": "Spikenard",
      "aka": [
-      "Himalayan Nard (Jatamansi)"
+      "Himalayan Nard (Jatamansi)",
+      "Jatamansi"
      ],
      "old": "Jatamansi, a Himalayan root: earthy, musty and woody, between valerian, patchouli and old leather."
     },
@@ -2530,14 +2893,17 @@
      "id": "note-airy-note",
      "name": "Airy Note",
      "aka": [
-      "Clean Fresh Air"
+      "Clean Fresh Air",
+      "Mountain Air"
      ],
      "old": "A light, diffusive note that gives air and space rather than a smell."
     },
     {
      "id": "note-aldehydes",
      "name": "Aldehydes",
-     "aka": [],
+     "aka": [
+      "Aldehyde"
+     ],
      "old": "The fatty aldehydes of perfumery — C-10, C-11, C-12 — fizzing, waxy and soapy, the sparkle of Chanel No. 5."
     },
     {
@@ -2612,7 +2978,9 @@
     {
      "id": "note-solar-notes",
      "name": "Solar Notes",
-     "aka": [],
+     "aka": [
+      "Solar"
+     ],
      "old": "The warmth of sun on skin and sand: salty, floral and a little like sunscreen."
     },
     {
@@ -2643,9 +3011,17 @@
      "old": "Tar distilled from birch bark: smoky, leathery and medicinal; it tans Russian leather."
     },
     {
+     "id": "note-burning-tire",
+     "name": "Burning Tire",
+     "aka": [],
+     "old": "Burning rubber: smoky, sulphurous and industrial."
+    },
+    {
      "id": "note-cade-oil",
      "name": "Cade Oil",
-     "aka": [],
+     "aka": [
+      "Cade"
+     ],
      "old": "Tar distilled from a juniper's wood: smoky, leathery, burnt."
     },
     {
@@ -2659,6 +3035,12 @@
      "name": "Gasoline",
      "aka": [],
      "old": "Petrol: sharp, volatile and chemical."
+    },
+    {
+     "id": "note-gunpowder",
+     "name": "Gunpowder",
+     "aka": [],
+     "old": "A spent firework: smoky, metallic and flinty."
     },
     {
      "id": "note-palo-santo",
@@ -2694,6 +3076,14 @@
      "name": "Smouldering Logs",
      "aka": [],
      "old": "Wood burning slowly without flame: soft, sweet smoke."
+    },
+    {
+     "id": "note-tar",
+     "name": "Tar",
+     "aka": [
+      "Tar (Rectified)"
+     ],
+     "old": "Smoky, phenolic and leathery, like a campfire and creosote."
     }
    ]
   },
@@ -2810,6 +3200,12 @@
       "Old Book"
      ],
      "old": "Library shelves: dust, paper, glue and leather, sweetened by decaying lignin."
+    },
+    {
+     "id": "note-opium",
+     "name": "Opium",
+     "aka": [],
+     "old": "A fantasy accord: dense, spicy, resinous warmth."
     },
     {
      "id": "note-oriental-notes",

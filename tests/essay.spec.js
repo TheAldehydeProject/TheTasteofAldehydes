@@ -273,7 +273,7 @@ test("Explorations 002 is Buying a Perfume, written in the owner's words, its su
   await expect(page.locator("#footnote-1")).toContainText("Anyone can wear anything.");
   // The two fragrances it names that live on this site lead to them.
   await expect(page.locator('.essay-body a[href="../houses/qimu-and-musicians.html#part-01"]')).toHaveText("Guitarist");
-  await expect(page.locator('.essay-body a[href="../individual-fragrances/individual-fragrances.html#part-04"]')).toHaveText("Tobacolor");
+  await expect(page.locator('.essay-body a[href="../individual-fragrances/individual-fragrances.html#part-03"]')).toHaveText("Tobacolor");
   expect(errors).toEqual([]);
 });
 

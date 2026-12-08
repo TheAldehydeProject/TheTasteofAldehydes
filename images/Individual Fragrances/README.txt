@@ -10,15 +10,15 @@ reference updated in the same go.
 This note is only here so the folder itself survives; delete it once
 there are real pictures in here.
 
-HAXAN (2026-09-23). Haxan/1.webp, 2.webp and 3.webp are the originals,
-5152 x 7728 and about 2MB each, and nothing points at them. The page
-loads the copies in Haxan/web/: 1.webp at 1067 x 1600 for the full
-picture, and N-thumb.webp at 320 x 480 for the small square and the two
-pictures standing under the first. Make copies the same way for any
-other photograph this size.
+HAXAN moved to PRIN on 2026-12-08, at the owner's word, and its three
+photographs with it: they are in images/Prin-Lomros/PRIN/Haxan/ now (with
+their web copies in Haxan/web/). Nothing of it is left here.
 
 THE OTHER SIX (2026-09-25), uploaded by the owner and kept under the
-names they came with — the page points at them as they are:
+names they came with — the page points at them as they are. The numbers
+in the names are the parts they were for until Haxan, 03, left
+(2026-12-08): every part from 04 on is a number less now, so the
+names no longer say the part. The list below is as it stood.
 
   001 CV99.jpg              part 01
   002 De Profundis.jpg      part 02

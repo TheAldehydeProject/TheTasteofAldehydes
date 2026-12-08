@@ -18,7 +18,7 @@
 //   3. Les Abstraits, Qimu, Ataraxia, Tombstone and Lost Tribe ask on a
 //      phone, and never on a window 700px or wider: there the owner kept
 //      them as they were.
-//   4. The credit stands in front of the drawing on all twelve houses.
+//   4. The credit stands in front of the drawing on all fourteen houses.
 // See docs/features/2026-10-12-drawings-faint-behind-the-words.md.
 // ============================================================
 const { test, expect } = require("@playwright/test");
@@ -27,7 +27,8 @@ const { serveDependenciesLocally, collectPageErrors } = require("./helpers");
 const PHONE = { width: 390, height: 844 };
 const WIDE = { width: 1440, height: 900 };
 const HOUSES = ["pineward", "adar", "almost-human", "ataraxia", "grande-parfums", "les-abstraits",
-  "tale-parfums", "tombstone", "qimu-and-musicians", "om-parfums", "outsider-parfums", "lost-tribe", "apoteker-tepe"];
+  "tale-parfums", "tombstone", "qimu-and-musicians", "om-parfums", "outsider-parfums", "lost-tribe", "apoteker-tepe",
+  "prin-lomros"];
 
 /** Open every fragrance, scroll to `at` of the page, and let it settle. */
 async function openAt(page, path, at) {

@@ -88,19 +88,19 @@ test("the Fragrances view is a table: number, name, house and date, each dated t
   expect(await rowsOf(page)).toEqual([
     ["001", "CV99", "Lussur", "24.09.2026"],
     ["002", "De Profundis", "Serge Lutens", "24.09.2026"],
-    ["003", "Haxan", "Prissana", "24.09.2026"],
-    ["004", "Tobacolor", "Dior", "24.09.2026"],
-    ["005", "Flamenco EDP", "Ramon Monegal", "24.09.2026"],
-    ["006", "French Riviera", "Mancera", "24.09.2026"],
-    ["007", "Velvet Fog", "Casa Goa", "24.09.2026"],
-    ["008", "House of Ellixirz", "Matca", "25.09.2026"],
-    ["009", "Fir of the Light", "JMP Artisan Perfumes", "10.10.2026"],
-    ["010", "Fir of the Dark", "JMP Artisan Perfumes", "10.10.2026"],
-    ["011", "Quintessentially Amber", "Sultan Pasha Perfumes", "10.10.2026"],
-    ["012", "Forbidden Flower", "Areej Le Doré", "13.10.2026"],
-    ["013", "Ore", "Slumberhouse", "13.10.2026"],
+    // Haxan was 003 until it moved to PRIN, on Prin Lomros' page (2026-12-08).
+    ["003", "Tobacolor", "Dior", "24.09.2026"],
+    ["004", "Flamenco EDP", "Ramon Monegal", "24.09.2026"],
+    ["005", "French Riviera", "Mancera", "24.09.2026"],
+    ["006", "Velvet Fog", "Casa Goa", "24.09.2026"],
+    ["007", "House of Ellixirz", "Matca", "25.09.2026"],
+    ["008", "Fir of the Light", "JMP Artisan Perfumes", "10.10.2026"],
+    ["009", "Fir of the Dark", "JMP Artisan Perfumes", "10.10.2026"],
+    ["010", "Quintessentially Amber", "Sultan Pasha Perfumes", "10.10.2026"],
+    ["011", "Forbidden Flower", "Areej Le Doré", "13.10.2026"],
+    ["012", "Ore", "Slumberhouse", "13.10.2026"],
   ]);
-  await expect(page.locator(".frag-list-count")).toHaveText("013");
+  await expect(page.locator(".frag-list-count")).toHaveText("012");
   await expect(page.locator(".view[data-view='fragrances'] .index-page")).toBeHidden();
   expect(errors).toEqual([]);
 });
@@ -151,8 +151,8 @@ test("the table is nearly the page, with the aside on its left and the options o
   expect(out.aside.right, "the aside to its left").toBeLessThanOrEqual(out.table.left);
   expect(out.options.left, "the options to its right").toBeGreaterThanOrEqual(out.table.right);
   expect(out.options.right).toBeLessThanOrEqual(out.W);
-  expect([out.big, out.houses, out.last]).toEqual(["013", "012", "13.10.2026"]);
-  expect(out.ticks, "a tick for every fragrance").toBe(13);
+  expect([out.big, out.houses, out.last]).toEqual(["012", "011", "13.10.2026"]);
+  expect(out.ticks, "a tick for every fragrance").toBe(12);
   expect(out.mark, "the mark").toBeGreaterThan(100);
   await expect(page.locator(".frag-mode")).toHaveText(["List", "Boxes", "Cards"]);
   // BOXES TO BEGIN WITH: "for fragrances in SD, make boxes the default
@@ -235,7 +235,8 @@ test("the wheel scrolls the table from anywhere, and the scale fills with it", a
    its picture — and the hatching with the number for one whose picture
    has not arrived. Every fragrance's picture has arrived since 2026-09-25,
    so CV99's is taken away here (it answers 404) to see the hatching still
-   comes; De Profundis' and Haxan's show. And back to the list. */
+   comes; De Profundis' and Tobacolor's show (Haxan's did, until it moved to
+   PRIN on 2026-12-08). And back to the list. */
 test("the options show the table as a list, as small boxes or as cards", async ({ page }) => {
   await page.route(/001(%20| )CV99\.jpg$/, (route) => route.fulfill({ status: 404, body: "" }));
   await toTheTable(page);
@@ -260,10 +261,10 @@ test("the options show the table as a list, as small boxes or as cards", async (
   await expect(page.locator(".frag-stage")).toHaveClass(/is-cards/);
   const cards = await acrossOf(page);
   expect(cards, "fewer cards to a row than boxes").toBeLessThan(boxes);
-  const haxan = page.locator(".frag-item", { hasText: "Haxan" }).locator(".frag-t-pic .frag-t-shot");
-  await expect(haxan).toHaveCount(1, { timeout: 5000 });
-  await expect.poll(() => haxan.evaluate((img) => img.naturalWidth), { timeout: 5000 }).toBeGreaterThan(0);
-  await expect(page.locator(".frag-item", { hasText: "Haxan" }).locator(".frag-t-pic")).toHaveClass(/has-picture/);
+  const tobacolor = page.locator(".frag-item", { hasText: "Tobacolor" }).locator(".frag-t-pic .frag-t-shot");
+  await expect(tobacolor).toHaveCount(1, { timeout: 5000 });
+  await expect.poll(() => tobacolor.evaluate((img) => img.naturalWidth), { timeout: 5000 }).toBeGreaterThan(0);
+  await expect(page.locator(".frag-item", { hasText: "Tobacolor" }).locator(".frag-t-pic")).toHaveClass(/has-picture/);
   await expect(page.locator(".frag-item", { hasText: "De Profundis" }).locator(".frag-t-pic")).toHaveClass(/has-picture/, { timeout: 5000 });
   const cv = page.locator(".frag-item", { hasText: "CV99" }).locator(".frag-t-pic");
   await expect(cv).not.toHaveClass(/has-picture/);
@@ -395,7 +396,7 @@ test("the headings sort the table and the field searches it, in any of the three
   await toTheTable(page);
   await page.locator(".frag-sort[data-key='name']").click();
   expect((await rowsOf(page)).map((r) => r[1])).toEqual(
-    ["CV99", "De Profundis", "Fir of the Dark", "Fir of the Light", "Flamenco EDP", "Forbidden Flower", "French Riviera", "Haxan", "House of Ellixirz", "Ore", "Quintessentially Amber", "Tobacolor", "Velvet Fog"]);
+    ["CV99", "De Profundis", "Fir of the Dark", "Fir of the Light", "Flamenco EDP", "Forbidden Flower", "French Riviera", "House of Ellixirz", "Ore", "Quintessentially Amber", "Tobacolor", "Velvet Fog"]);
   await page.locator(".frag-sort[data-key='name']").click();
   expect((await rowsOf(page))[0][1], "pressed again, turned round").toBe("Velvet Fog");
   await expect(page.locator(".frag-read-sort")).toHaveText("Fragrance ↑");
@@ -429,14 +430,14 @@ test("the search takes the others off the page as it is typed, in every layout, 
     await page.waitForTimeout(700);
     const field = page.locator(".frag-list-field");
     await field.fill("");
-    await field.pressSequentially("hax", { delay: 40 });
-    expect(await shown(), mode + ": as it is typed").toEqual(["Haxan"]);
+    await field.pressSequentially("toba", { delay: 40 });
+    expect(await shown(), mode + ": as it is typed").toEqual(["Tobacolor"]);
     await expect(page.locator(".frag-list-count")).toHaveText("001");
     // A house's name is not a fragrance's: Serge Lutens brings up nothing.
     await field.fill("serge");
     expect(await shown(), mode + ": no house").toEqual([]);
     await field.fill("");
-    expect((await shown()).length, mode + ": all back").toBe(13);
+    expect((await shown()).length, mode + ": all back").toBe(12);
   }
   // Nothing typed here leaves the page.
   await page.locator(".frag-list-field").fill("something nowhere");
@@ -451,10 +452,10 @@ test("the search takes the others off the page as it is typed, in every layout, 
 test("pressing a row or a card opens its fragrance in the page", async ({ page }) => {
   await toTheTable(page);
   const was = page.url();
-  await page.locator(".frag-item", { hasText: "Haxan" }).click();
+  await page.locator(".frag-item", { hasText: "Tobacolor" }).click();
   await expect(page.locator(".frag-reader.is-here")).toHaveCount(1, { timeout: 5000 });
   expect(page.url()).toBe(was);
-  await expect(page.locator(".frag-reader h2").first()).toContainText("Haxan");
+  await expect(page.locator(".frag-reader h2").first()).toContainText("Tobacolor");
   expect(parseFloat(await page.locator(".frag-stage").evaluate((el) => getComputedStyle(el).opacity)),
     "the table is off the window while it is read").toBeLessThan(0.05);
   await page.locator(".frag-back").click();

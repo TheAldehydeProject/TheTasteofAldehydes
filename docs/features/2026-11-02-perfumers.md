@@ -349,7 +349,7 @@ going to be the perfumer, the house and then the perfume. It should look like an
 the earth. I want this to occupy the majority of the page and then when you click on a perfumer it does
 the exact same as it does now; however: the zoom length should be fixed, and the scrolling while
 hovering on the image will cause you to scroll through the perfumes of that house/perfumer. This is
-especially important for big perfumers like prin lomoros."
+especially important for big perfumers like prin lomros."
 
 - **The Earth in the middle** (where the globe of specks was), in the page's own dark — the theme kept —
   as an architect's sketch: Natural Earth's coastlines (1:110m, public domain) in a hairline with **a
@@ -670,5 +670,5 @@ nowhere but back to Contact. Before it went, it was made smooth close in — **t
 what is chosen, the chart drawn once onto tiles of its own plane, which the browser lays down tipped
 and turned in perspective every frame, so going through Prin Lomros' perfumes draws nothing of it
 again, at the screen's full sharpness ("It does not work smoothly, especially when you open up prin
-lomoros and scroll. it is also low quality"). Both are in [Perfumer Worlds, the Perfumers
+lomros and scroll. it is also low quality"). Both are in [Perfumer Worlds, the Perfumers
 page](2026-11-10-perfumer-worlds-the-perfumers-page.md); its tests are `tests/poster.spec.js`.

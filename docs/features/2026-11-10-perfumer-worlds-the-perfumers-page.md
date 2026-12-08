@@ -26,7 +26,7 @@ animate it better when you change the settings using the functions shown in imag
 of every perfumer]. replace the node which says perfumer not found with a hexagon, which says
 perfumers not found. it should be a list, not the same as the blobs ... the second picture [the line
 under the Strings' title] should be ommited. finally, please do eveyrthing you can to optimize the
-page of perfumers. It does not work smoothly, especially when you open up prin lomoros and scroll. it
+page of perfumers. It does not work smoothly, especially when you open up prin lomros and scroll. it
 is also low quality ... also replace perfumers apge with test page 1, and vice versa." Asked what the
 swap meant, they chose **the two pages swapped whole**.
 

@@ -252,6 +252,7 @@ body.essay-page,
 body.find-page,
 body.perfumers-page,
 body.network-page,
+body.lomros-page,
 body.chapter-open { --chrome-ground: rgba(11, 12, 15, 0.62); }
 
 /* KEPT CLEAR AS THE PAGE SCROLLS (2026-11-03 — the owner: "Make suure the
@@ -14618,3 +14619,594 @@ html:not(.js-coming):not(.pw-drawn) .worlds-page :is(.pw-scene, .pw-grain, .pw, 
 .worlds-page .pw-plain-sources { margin: 0; padding: 0; list-style: none; font: 400 12px/1.6 var(--sans); color: rgba(236, 232, 226, 0.75); }
 .worlds-page .pw-plain-sources li { margin: 0 0 6px; }
 .worlds-page .pf-source-no { font: 400 10.5px var(--mono); color: rgba(236, 232, 226, 0.5); margin-right: 6px; }
+
+/* ==================================================================
+   PRIN LOMROS — the fourteenth house, 2026-12-08: the four houses of one
+   perfumer on one page — Strangers Parfumerie, Parfum Prissana, PRIN and
+   DeuxTrois, coming soon. lomros.js lays it out and moves it: THE GATE
+   (the window cut four ways at 30° from the upright, each name written
+   out), THE PUSH (the houses side by side, the circled arrows going from
+   one to the next), THE WATER (the description, its own house's
+   paragraph up and the rest sunk) and THE JUNGLE (in specks, on each
+   house's ground). The owner's gradient: lightest Strangers, darker
+   Prissana, darkest PRIN, and DeuxTrois a blue grey, not dark.
+
+   EACH HOUSE'S COLOURS are its five tokens, set on its <section> — so the
+   page without its script is the four houses one under the other, each on
+   its own ground — and on the body while it is shown (`lom-at-…`), for
+   the chrome that stands over all of them: the Menu, the arrows, the rank.
+   ================================================================== */
+body.lomros-page,
+.lom-house[data-house="strangers"],
+body.lom-at-strangers {
+  --bg: #34433b;
+  --bg-2: #3e4e45;
+  --line: #5a6b60;
+  --ink: #f2f0e7;
+  --muted: #c2cabe;
+  --ink-rgb: 242, 240, 231;
+  --lom-text: #e1e3d8;
+  --lom-accent: 236, 202, 126;
+  --lom-water: 132, 190, 178;
+  --chrome-ground: rgba(52, 67, 59, 0.66);
+}
+.lom-house[data-house="prissana"],
+body.lom-at-prissana {
+  --bg: #1f2924;
+  --bg-2: #28332d;
+  --line: #3d4c44;
+  --ink: #efebdf;
+  --muted: #b5b9a9;
+  --ink-rgb: 239, 235, 223;
+  --lom-text: #d9d7cb;
+  --lom-accent: 220, 168, 96;
+  --lom-water: 104, 160, 150;
+  --chrome-ground: rgba(31, 41, 36, 0.66);
+}
+.lom-house[data-house="prin"],
+body.lom-at-prin {
+  --bg: #0d110f;
+  --bg-2: #161c19;
+  --line: #2b342f;
+  --ink: #ece6da;
+  --muted: #a8a897;
+  --ink-rgb: 236, 230, 218;
+  --lom-text: #d2cec2;
+  --lom-accent: 210, 144, 84;
+  --lom-water: 84, 132, 122;
+  --chrome-ground: rgba(13, 17, 15, 0.66);
+}
+.lom-house[data-house="deuxtrois"],
+body.lom-at-deuxtrois {
+  --bg: #8e9ba6;
+  --bg-2: #9aa6b0;
+  --line: #6b7883;
+  --ink: #10161b;
+  --muted: #2c3843;
+  --ink-rgb: 16, 22, 27;
+  --lom-text: #19222a;
+  --lom-accent: 34, 56, 78;
+  --lom-water: 52, 74, 92;
+  --chrome-ground: rgba(142, 155, 166, 0.74);
+}
+body.lomros-page { background-color: var(--bg); }
+
+/* THE GROUNDS — a house's own, as it stands without the script, and as the
+   fixed layers lomros.js lays behind the writing (`.lom-ground`), which
+   are what is pushed across the window with the houses. */
+.lom-house[data-house="strangers"],
+.lom-ground[data-house="strangers"] {
+  background:
+    radial-gradient(80% 46% at 50% -8%, rgba(236, 222, 170, 0.11) 0%, transparent 72%),
+    linear-gradient(180deg, #45574c 0%, #35453c 52%, #2b3832 100%);
+}
+.lom-house[data-house="prissana"],
+.lom-ground[data-house="prissana"] {
+  background:
+    radial-gradient(70% 40% at 50% -10%, rgba(226, 190, 120, 0.07) 0%, transparent 70%),
+    linear-gradient(180deg, #2c3732 0%, #202a25 56%, #171e1b 100%);
+}
+.lom-house[data-house="prin"],
+.lom-ground[data-house="prin"] {
+  background:
+    radial-gradient(60% 34% at 50% -10%, rgba(210, 150, 90, 0.05) 0%, transparent 70%),
+    linear-gradient(180deg, #141a16 0%, #0d110f 58%, #080a09 100%);
+}
+.lom-house[data-house="deuxtrois"],
+.lom-ground[data-house="deuxtrois"] {
+  background:
+    radial-gradient(80% 50% at 50% -10%, rgba(255, 255, 255, 0.16) 0%, transparent 70%),
+    linear-gradient(180deg, #a3afb9 0%, #909da8 56%, #808d98 100%);
+}
+.lom-house { color: var(--ink); padding-bottom: 20px; }
+
+/* The writing, in each house's own light — the shared house rules name a
+   dark ink outright for the paper houses. */
+.lomros-page .human-text p,
+.lomros-page .human-list li,
+.lomros-page ol.human-list li { color: var(--lom-text); }
+.lomros-page .human-kicker,
+.lomros-page .human-section-mark,
+.lomros-page .human-stage,
+.lomros-page .human-fold > summary { color: rgb(var(--lom-accent)); }
+.lomros-page .human-stage::after { background: rgba(var(--lom-accent), 0.32); }
+.lomros-page .human-part[open] > summary .human-cue,
+.lomros-page .human-part > summary:hover .human-cue { color: var(--ink); border-color: rgba(var(--lom-accent), 0.8); }
+.lomros-page .human-fold-count { color: var(--muted); }
+.lomros-page .house-credit { color: var(--muted); }
+.lomros-page .house-credit-say,
+.lomros-page .house-credit a { color: var(--ink); }
+.lomros-page .human-text p.human-waiting { color: var(--muted); }
+.lomros-page .human-text a { color: var(--ink); text-underline-offset: 3px; }
+.lomros-page .human-plate img { border-color: rgba(var(--ink-rgb), 0.12); }
+/* The house's own picture under the bottle stands whole, at its own shape,
+   the width of the bottle (Haxan's two still side by side). */
+.lomros-page .human-plate-more:has(> img:only-child) { grid-template-columns: minmax(0, 1fr); }
+.lomros-page .human-plate .human-plate-more img:only-child { aspect-ratio: auto; object-fit: initial; }
+
+/* THE HEAD AND THE DESCRIPTION. */
+.lom-head .lom-h1 {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: clamp(34px, 6.4vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.lom-head .lom-h1 em {
+  display: block;
+  margin-top: 0.18em;
+  font-size: 0.4em;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+.lomros-page .lom-head h1 em,
+.lom-head .lom-h1 em { max-width: 26ch; }
+
+/* A HOUSE'S NAME, where its fragrances begin. */
+.lom-house-head {
+  position: relative;
+  z-index: 1;
+  max-width: 940px;
+  margin: clamp(30px, 6vh, 70px) auto 0;
+  padding: 0 64px clamp(14px, 2.4vh, 24px);
+}
+.lom-house-head h2 {
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(var(--lom-accent), 0.5);
+  font-size: clamp(30px, 4.6vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+/* THE WATER — the house's own paragraph up at the surface, the others sunk:
+   down a little, out of focus, faded and gone the colour of the water,
+   and swaying there, each on a clock of its own (the owner: "I want the
+   rest to kind of sink underwater"). The paragraph sinks by its own
+   transition, what is in it sways by an animation of its own. */
+.lom-pool .lom-say {
+  position: relative;
+  color: var(--lom-text);
+  transform-origin: 0 0;
+  transition:
+    opacity 1.5s cubic-bezier(0.32, 0.02, 0.22, 1) calc(var(--n, 0) * 110ms),
+    filter 1.6s cubic-bezier(0.32, 0.02, 0.22, 1) calc(var(--n, 0) * 110ms),
+    transform 1.8s cubic-bezier(0.32, 0.02, 0.22, 1) calc(var(--n, 0) * 110ms),
+    color 1.5s ease calc(var(--n, 0) * 110ms);
+}
+.lom-pool .lom-say-water { display: block; }
+.lom-pool .lom-say.is-sunk {
+  opacity: 0.32;
+  filter: blur(1.4px) saturate(0.55);
+  transform: translateY(12px) scale(0.985);
+  color: rgb(var(--lom-water));
+}
+.lom-pool .lom-say.is-sunk .lom-say-water {
+  animation: lom-sway 8.5s ease-in-out infinite;
+  animation-delay: calc(var(--n, 0) * -1.9s);
+}
+@keyframes lom-sway {
+  0%, 100% { transform: translate(0, 0) skewX(0deg); }
+  25% { transform: translate(1.4px, 2px) skewX(0.5deg); }
+  50% { transform: translate(0, 3.5px) skewX(0deg); }
+  75% { transform: translate(-1.4px, 1.6px) skewX(-0.5deg); }
+}
+.lom-pool .lom-say.is-up { color: var(--ink); }
+.lom-pool .lom-say::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 0.35em;
+  bottom: 0.35em;
+  width: 1px;
+  background: rgb(var(--lom-accent));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1.2s cubic-bezier(0.32, 0.02, 0.22, 1) 0.5s;
+}
+.lom-pool .lom-say.is-up::before { transform: scaleY(1); }
+.lom-pool.lom-still .lom-say,
+.lom-pool.lom-still .lom-say::before { transition: none !important; }
+
+/* THE ONES NOT YET WRITTEN ABOUT, in two columns. */
+.lom-unwritten-list {
+  margin: 4px 0 6px;
+  padding: 0;
+  list-style: none;
+  columns: 2 240px;
+  column-gap: 42px;
+}
+.lom-unwritten-list li {
+  break-inside: avoid;
+  margin: 0;
+  padding: 3px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--lom-text);
+}
+.lom-unwritten-list li::before { content: none; }
+.lomros-page .lom-unwritten .human-text { max-width: none; }
+
+/* DEUXTROIS, which is coming soon. */
+.lom-soon-say {
+  margin: 10px 0 0;
+  padding: 34px 20px;
+  border: 1px dashed rgba(var(--ink-rgb), 0.4);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---- THE PAGE LAID OUT BY lomros.js: one house in the page's flow, the
+   others waiting out of it; while one is pushed, both are cut to the
+   window and moved by transform alone ---- */
+html.js-coming body.lomros-page .page-main,
+html.js-coming body.lomros-page .house-credit,
+html.js-coming body.lomros-page .human-foot { visibility: hidden; }
+html.lom-gated,
+html.lom-gated body { overflow: hidden; }
+body.lom-laid .lom-house { display: none; background: none; }
+body.lom-laid .lom-house.is-on { display: block; }
+body.lom-laid .lom-house.is-moving {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  will-change: transform;
+}
+body.lom-laid .lom-house.is-moving .lom-house-body { will-change: transform; }
+body.lom-laid:not(.lom-chosen) .page-main { visibility: hidden; opacity: 0; }
+body.lom-laid .page-main { transition: opacity 0.8s ease; }
+body.lom-laid:not(.lom-chosen) .house-credit,
+body.lom-laid:not(.lom-chosen) .human-foot { display: none; }
+body.lom-laid:not(.lom-chosen) .human-rank,
+body.lom-laid:not(.lom-chosen) .human-readout { opacity: 0; }
+.lomros-page .human-rank { left: 112px; }
+@media (max-width: 1240px) { .lomros-page .human-rank { display: none; } }
+.lom-grounds {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.lom-ground { position: absolute; inset: 0; visibility: hidden; }
+.lom-ground.is-on,
+.lom-ground.is-moving,
+body.lom-gate-up .lom-ground { visibility: visible; }
+.lom-ground.is-moving { will-change: transform; }
+.lom-jungle {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---- THE GATE ---- */
+.lom-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  color: #f4f1e8;
+}
+.lom-gate[hidden] { display: none; }
+.lom-gate-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.lom-gate-lines line { stroke: rgba(255, 255, 255, 0.36); stroke-width: 1; }
+.lom-band {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lom-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0);
+  transition: background-color 0.6s ease;
+}
+.lom-band:hover::before,
+.lom-band:focus-visible::before { background: rgba(255, 255, 255, 0.04); }
+.lom-band:focus-visible { outline: none; }
+.lom-band[data-house="deuxtrois"] { color: #121a20; }
+.lom-band[data-house="deuxtrois"]:hover::before,
+.lom-band[data-house="deuxtrois"]:focus-visible::before { background: rgba(255, 255, 255, 0.1); }
+.lom-band-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.lom-band-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: clamp(24px, 2.6vw, 40px);
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  transition: letter-spacing 0.7s cubic-bezier(0.32, 0.02, 0.22, 1);
+}
+.lom-band-word { display: block; }
+.lom-ch { display: inline-block; }
+.lom-band:hover .lom-band-name,
+.lom-band:focus-visible .lom-band-name { letter-spacing: 0.03em; }
+.lom-band-rule {
+  display: block;
+  width: 56px;
+  height: 1px;
+  margin: 18px 0 11px;
+  background: currentColor;
+  opacity: 0.55;
+  transition: width 0.7s cubic-bezier(0.32, 0.02, 0.22, 1);
+}
+.lom-band:hover .lom-band-rule,
+.lom-band:focus-visible .lom-band-rule { width: 96px; }
+.lom-band-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.74;
+}
+.lom-band-ring {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin-top: 20px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.66;
+  transition: transform 0.6s cubic-bezier(0.32, 0.02, 0.22, 1);
+}
+.lom-band-ring::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.6s cubic-bezier(0.32, 0.02, 0.22, 1);
+}
+.lom-band:hover .lom-band-ring,
+.lom-band:focus-visible .lom-band-ring { transform: scale(1.2); }
+.lom-band:hover .lom-band-ring::after,
+.lom-band:focus-visible .lom-band-ring::after { transform: scale(2.4); }
+/* EACH NAME WRITTEN OUT, a letter at a time, each coming out of a blur as
+   ink comes up on paper; then its rule drawn, then the year, the ring. */
+.lom-gate.is-writing .lom-ch {
+  opacity: 0;
+  transform: translateY(0.32em);
+  filter: blur(6px);
+  animation: lom-write 0.64s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: var(--d);
+}
+@keyframes lom-write { to { opacity: 1; transform: none; filter: none; } }
+.lom-gate.is-writing .lom-band-rule {
+  transform: scaleX(0);
+  animation: lom-rule 0.8s cubic-bezier(0.32, 0.02, 0.22, 1) forwards;
+  animation-delay: var(--d);
+}
+@keyframes lom-rule { to { transform: scaleX(1); } }
+.lom-gate.is-writing .lom-band-sub,
+.lom-gate.is-writing .lom-band-ring {
+  opacity: 0;
+  animation: lom-show 0.7s ease forwards;
+  animation-delay: var(--d);
+}
+@keyframes lom-show { to { opacity: 0.7; } }
+.lom-gate-head,
+.lom-gate-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  margin: 0;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.lom-gate-head {
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.lom-gate-kicker { opacity: 0.6; }
+.lom-gate-title {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.lom-gate-foot {
+  bottom: 22px;
+  display: flex;
+  justify-content: center;
+}
+.lom-gate-hint { opacity: 0.62; }
+.lom-gate-back {
+  position: absolute;
+  left: 22px;
+  bottom: 0;
+  pointer-events: auto;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+.lom-gate-back:hover,
+.lom-gate-back:focus-visible { opacity: 1; }
+.lom-gate.is-choosing .lom-gate-head,
+.lom-gate.is-choosing .lom-gate-foot { opacity: 0; transition: opacity 0.35s ease; }
+.lom-gate.is-choosing .lom-band { pointer-events: none; }
+
+/* ---- THE ARROWS, at the middle of the left and right, fixed ---- */
+.lom-arrow {
+  position: fixed;
+  top: 50%;
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease, color 0.5s ease;
+}
+body.lom-chosen:not(.lom-gate-up) .lom-arrow { opacity: 1; pointer-events: auto; }
+.lom-arrow-prev { left: 26px; }
+.lom-arrow-next { right: 26px; flex-direction: row-reverse; }
+.lom-arrow-ring {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--ink-rgb), 0.5);
+  background: rgba(var(--ink-rgb), 0.03);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: transform 0.5s cubic-bezier(0.32, 0.02, 0.22, 1), background-color 0.5s ease, border-color 0.5s ease;
+}
+.lom-arrow svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lom-arrow:hover .lom-arrow-ring,
+.lom-arrow:focus-visible .lom-arrow-ring {
+  transform: scale(1.07);
+  background: rgba(var(--ink-rgb), 0.1);
+  border-color: var(--ink);
+}
+.lom-arrow:focus-visible { outline: none; }
+.lom-arrow-say {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none;
+}
+.lom-arrow-next .lom-arrow-say { transform: translateX(8px); }
+.lom-arrow:hover .lom-arrow-say,
+.lom-arrow:focus-visible .lom-arrow-say { opacity: 0.88; transform: none; }
+body.lom-pushing .lom-arrow-say { opacity: 0; }
+
+@media (max-width: 700px) {
+  /* On a phone the writing reaches 24px from either edge, so an arrow at
+     the middle of the side stood over it. Each is a circle half off the
+     edge, a tab no wider than that margin, its chevron in the half that
+     shows — still at the middle, still round, and clear of every word. */
+  .lom-arrow-prev { left: -24px; }
+  .lom-arrow-next { right: -24px; }
+  .lom-arrow-ring {
+    width: 48px;
+    height: 56px;
+    border-radius: 28px;
+    background: var(--chrome-ground);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .lom-arrow svg { width: 18px; height: 18px; stroke-width: 1.7; }
+  .lom-arrow-prev svg { transform: translateX(11px); }
+  .lom-arrow-next svg { transform: translateX(-11px); }
+  .lom-arrow:hover .lom-arrow-ring,
+  .lom-arrow:focus-visible .lom-arrow-ring { transform: none; }
+  .lom-arrow-say { display: none; }
+  .lom-band-name { font-size: clamp(22px, 6.4vw, 30px); }
+  .lom-band-rule { margin: 12px 0 8px; }
+  .lom-band-ring { margin-top: 12px; width: 24px; height: 24px; }
+  .lom-pool .lom-say::before { left: -12px; }
+  .lom-house-head { padding-left: 24px; padding-right: 24px; }
+  .lom-unwritten-list { columns: 1; }
+  .lom-gate-back { left: 16px; }
+  .lom-gate-foot { justify-content: flex-end; padding-right: 16px; }
+  .lom-gate-head { top: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lom-pool .lom-say,
+  .lom-pool .lom-say::before { transition: none; }
+  .lom-pool .lom-say.is-sunk .lom-say-water { animation: none; }
+  .lom-gate.is-writing .lom-ch,
+  .lom-gate.is-writing .lom-band-rule,
+  .lom-gate.is-writing .lom-band-sub,
+  .lom-gate.is-writing .lom-band-ring { animation: none; opacity: 1; transform: none; filter: none; }
+  body.lom-laid .page-main { transition: none; }
+}

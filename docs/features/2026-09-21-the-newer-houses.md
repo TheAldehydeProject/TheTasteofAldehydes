@@ -1605,3 +1605,11 @@ through `Writing.under`. Qimu's staves keep more of themselves while the sound i
 700px or wider none of them asks. And **the picture credit** at the foot of every house stands in
 front of the drawing (`position: relative; z-index: 1`), as the rest of the writing does. Written up
 in [the house drawings faint behind the words](2026-10-12-drawings-faint-behind-the-words.md).
+
+## 2026-12-08 — `house.js` counting one house of several
+
+Prin Lomros' page ([Prin Lomros](2026-12-08-prin-lomros.md)) holds four houses side by side and shows one at a time. `lomros.js` tells
+`house.js` which with a **`house:volume`** event (`detail.root`, the house's `<section>`, or none while
+the page is choosing), and the rank down the side, the reading and the parts coming up then count that
+house alone (`adopt`). Every part on the page is still opened on a measured height. No other house sends
+the event, and nothing about them changed.
