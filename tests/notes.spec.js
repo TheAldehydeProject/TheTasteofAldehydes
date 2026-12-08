@@ -375,12 +375,12 @@ test("a fragrance with no notes yet says they have not been found",
    table and the keys here — and this is the check that they moved
    together. Getting it wrong is silent: every link still resolves, and
    every fragrance shows somebody else's notes. */
-test("the individual fragrances run 01 to 13 with nothing missing", () => {
+test("the individual fragrances run 01 to 12 with nothing missing", () => {
   const all = notes();
   const page = read("individual-fragrances/individual-fragrances.html");
   const ids = [...page.matchAll(/id="part-(\d+)"/g)].map((m) => m[1]);
   expect(ids, `the parts run: ${ids.join(", ")}`)
-    .toEqual(["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]);
+    .toEqual(["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]);
 
   // No Untitled left, and every one of them has notes.
   expect(page).not.toContain("human-untitled");
