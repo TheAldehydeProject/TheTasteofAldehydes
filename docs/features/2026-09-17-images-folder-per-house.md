@@ -384,5 +384,13 @@ report](2026-10-20-apoteker-tepe.md#the-mountain-taken-out-2026-10-22).)
 `Prissana/`, `PRIN/`: every perfume's bottle from the houses' own site, centred in a square on its own white by
 `tools/prin-lomros/pictures.py` (`<slug>.webp`, a `-thumb`, and a `-scene` where the house has one),
 and `house-web/`, the Houses view's picture. **Haxan's three photographs moved** from
-`images/Individual Fragrances/Haxan/` to `images/Prin-Lomros/Prissana/Haxan/` with it (to `PRIN/` for the day it stood there). Hayra's own pictures
-are still to come from the owner. See [Prin Lomros](2026-12-08-prin-lomros.md).
+`images/Individual Fragrances/Haxan/` to `images/Prin-Lomros/Prissana/Haxan/` with it (to `PRIN/` for the day it stood there). The pictures
+of the Hayra creature the owner's writing introduces are still to come from them. See [Prin Lomros](2026-12-08-prin-lomros.md).
+
+**2026-12-09 — the owner's own folder**, `images/Prin lomros/` (their name, with its space and lower-case
+l, kept as they named it): a bottle or a scene for most of the houses' perfumes, written or not, the
+sources in `Sources.txt`, and *Cover photo (MAKE SURE ITS CENTERED).png*. It was uploaded to the default
+branch before the Prin Lomros work began and merged into it afterwards. **Hayra's bottle** on the page is
+their picture, centred; **the Houses view's picture is their cover**, its wordmark in the exact middle of
+`house-web/prin-lomros-cover.webp` (the three bottles stood together, `prin-lomros-house.webp`, are gone).
+The tool is `tools/prin-lomros/pictures.py --owner`.

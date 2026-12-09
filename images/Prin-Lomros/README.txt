@@ -6,10 +6,12 @@ each, named after the house:
   Strangers/      Strangers Parfumerie
   Prissana/       Parfum Prissana
   PRIN/           PRIN
-  house-web/prin-lomros-house.webp
-                  the Houses view's picture: a bottle of each house, cut out
-                  of its white and stood together on white, in the frame's
-                  shape (0.86), 860 by 1000.
+  house-web/prin-lomros-cover.webp
+                  the Houses view's picture: the owner's cover (images/Prin
+                  lomros/Cover photo (MAKE SURE ITS CENTERED).png), its
+                  wordmark found and stood in the exact middle of the
+                  frame's shape (0.86), 1032 by 1200 (2026-12-09). It was a
+                  bottle of each house stood together on white until then.
 
 In each house's folder, for every perfume (named as the house's own site
 names it, prinlomros.com):
@@ -25,7 +27,9 @@ names it, prinlomros.com):
                       under the bottle in the part.
 
 All of them are made by tools/prin-lomros/pictures.py, from the pictures as
-downloaded from prinlomros.com — never by hand. Comme un Carrousel and
+downloaded from prinlomros.com — never by hand. Hayra's bottle is the owner's
+own upload (images/Prin lomros/Prissana/Hayra.jpg, 2026-12-09), centred the
+same way; `pictures.py --owner` remakes it and the cover from the repository. Comme un Carrousel and
 Lágrima Sagrada are no longer on the house's site: their one picture each
 is Parfumo's, credited under it on the page.
 

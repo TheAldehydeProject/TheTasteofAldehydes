@@ -27,16 +27,23 @@
 #   images/Prin-Lomros/<house>/<slug>.webp        the bottle, square, 1000px
 #   images/Prin-Lomros/<house>/<slug>-thumb.webp  the same, 160px, for the row
 #   images/Prin-Lomros/<house>/<slug>-scene.webp  the scene, 1200px at most
-#   images/Prin-Lomros/house-web/prin-lomros-house.webp
-#                                                 the Houses view's picture: a
-#                                                 bottle of each house (`frame`)
+#   images/Prin-Lomros/house-web/prin-lomros-cover.webp
+#                                                 the Houses view's picture: the
+#                                                 owner's cover, its wordmark in
+#                                                 the middle (`cover`)
 # and, with --sheet <file.png>, a contact sheet of all of them to look at.
+# A bottle the owner has uploaded themselves (OWNER) is used in place of the
+# download, and centred the same way;
+#
+#   python3 tools/prin-lomros/pictures.py --owner
+#
+# remakes only those, and the cover, from the repository alone.
 # ============================================================
 import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "images", "Prin-Lomros")
@@ -87,9 +94,15 @@ PERFUMES = [
 # What a file is called on the page: the house's slug, tidied.
 NAME = {"caffeine-honey-2": "caffeine-honey"}
 
-# The Houses view's picture: one bottle of each house, Strangers, Prissana,
-# PRIN, in a row on white.
-HOUSE_ROW = ["cherry-amaretto", "ayutthaya", "ganja-kasturi"]
+# THE OWNER'S OWN PICTURES, in the repository, used in place of the house's
+# download: Hayra's (2026-12-09 — "added a new hayra picture. fix it, then
+# make sure its centered"), centred as every other bottle is.
+OWNER = {"hayra": os.path.join(ROOT, "images", "Prin lomros", "Prissana", "Hayra.jpg")}
+
+# THE HOUSES VIEW'S PICTURE is the owner's cover — the house's wordmark on
+# white, uploaded as "Cover photo (MAKE SURE ITS CENTERED).png" — the wordmark
+# found by its ink and stood in the exact middle of a frame's shape.
+COVER = os.path.join(ROOT, "images", "Prin lomros", "Cover photo (MAKE SURE ITS CENTERED).png")
 
 SIDE = 1000          # the bottle's square
 THUMB = 160          # the row's square
@@ -171,57 +184,45 @@ def save(im, path, size, quality=84):
 
 
 # THE HOUSES VIEW'S PICTURE — a frame there is 0.86 as wide as it is tall
-# (SHAPE in contact-sheet.js): a bottle of each house, Strangers' and PRIN's
-# up either side and Prissana's in front between them, on white. Each is cut
-# out along its own outline — everything the ground cannot be reached from
-# the edge without crossing — so the one in front hides what is behind it.
-FRAME_W, FRAME_H = 860, 1000
+# (SHAPE in contact-sheet.js). The owner's cover, its wordmark — whatever is
+# dark on the white — found and stood in the exact middle of a frame of that
+# shape (`COVER_FILL` of its width), on the cover's own white.
+FRAME_W, FRAME_H = 1032, 1200
+COVER_FILL = 0.66
 
 
-def silhouette(c, bg):
-    """How much of each pixel is bottle: its outline filled, soft at its edge."""
-    near = np.abs(c - bg).max(axis=2) > 14
-    m = Image.fromarray((near * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(3))
-    w, h = m.size
-    outer = Image.new("L", (w + 2, h + 2), 0)
-    outer.paste(m, (1, 1))
-    ImageDraw.floodfill(outer, (0, 0), 128)
-    a = np.asarray(outer, np.uint8)[1:-1, 1:-1]
-    inside = (a != 128).astype(np.uint8) * 255
-    soft = Image.fromarray(inside).filter(ImageFilter.GaussianBlur(1.2))
-    return np.asarray(soft, np.float32)[..., None] / 255
+def cover():
+    a = np.asarray(Image.open(COVER).convert("RGB"), np.float32)
+    bg = ground(a)
+    ink = np.abs(a - bg).max(axis=2) > 60
+    ys, xs = np.nonzero(ink)
+    pad = 4
+    x0, y0 = max(0, xs.min() - pad), max(0, ys.min() - pad)
+    x1, y1 = min(a.shape[1], xs.max() + 1 + pad), min(a.shape[0], ys.max() + 1 + pad)
+    mark = Image.fromarray(a[y0:y1, x0:x1].astype(np.uint8))
+    k = FRAME_W * COVER_FILL / mark.width
+    mark = mark.resize((int(round(mark.width * k)), int(round(mark.height * k))), Image.LANCZOS)
+    pic = Image.new("RGB", (FRAME_W, FRAME_H), tuple(int(v) for v in bg))
+    pic.paste(mark, ((FRAME_W - mark.width) // 2, (FRAME_H - mark.height) // 2))
+    path = os.path.join(OUT, "house-web", "prin-lomros-cover.webp")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    pic.save(path, "WEBP", quality=90, method=6)
+    print("made the cover", pic.size)
 
 
-def frame(bottles):
-    row = [bottles.get(s) for s in HOUSE_ROW]
-    if not all(row):
-        return
-    pic = np.full((FRAME_H, FRAME_W, 3), 255, np.float32)
-    # where each stands: its middle across, its foot down, its height —
-    # the two behind first, the one in front last
-    places = [(0.25, 0.62, 0.5), (0.75, 0.62, 0.5), (0.5, 0.92, 0.52)]
-    for im, (cx, foot, tall) in zip([row[0], row[2], row[1]], places):
-        a = np.asarray(im.convert("RGB"), np.float32)
-        bg = ground(a)
-        x0, y0, x1, y1 = bottle_box(a, bg)
-        pad = 6
-        x0, y0 = max(0, x0 - pad), max(0, y0 - pad)
-        x1, y1 = min(a.shape[1], x1 + pad), min(a.shape[0], y1 + pad)
-        crop = Image.fromarray(a[y0:y1, x0:x1].astype(np.uint8))
-        k = (tall * FRAME_H) / crop.height
-        crop = crop.resize((max(1, int(crop.width * k)), int(crop.height * k)), Image.LANCZOS)
-        c = np.asarray(crop, np.float32)
-        alpha = silhouette(c, bg)
-        left = int(cx * FRAME_W - crop.width / 2)
-        top = int(foot * FRAME_H - crop.height)
-        h, w = c.shape[:2]
-        sx0, sy0 = max(0, -left), max(0, -top)
-        sx1, sy1 = min(w, FRAME_W - left), min(h, FRAME_H - top)
-        ys, xs = slice(top + sy0, top + sy1), slice(left + sx0, left + sx1)
-        al = alpha[sy0:sy1, sx0:sx1]
-        pic[ys, xs] = pic[ys, xs] * (1 - al) + c[sy0:sy1, sx0:sx1] * al
-    save(Image.fromarray(np.clip(pic, 0, 255).astype(np.uint8)),
-         os.path.join(OUT, "house-web", "prin-lomros-house.webp"), 1000)
+def bottle(slug, house, p):
+    """One bottle, centred on its square, and its thumbnail."""
+    name = NAME.get(slug, slug)
+    a = np.asarray(Image.open(p).convert("RGB"), np.float32)
+    bg = ground(a)
+    if bg.min() < WHITE_ENOUGH:
+        print("not on white:", slug, bg)
+        im = Image.fromarray(a.astype(np.uint8))
+    else:
+        im = centred(a, bg, bottle_box(a, bg))
+    made = save(im, os.path.join(OUT, house, name + ".webp"), SIDE)
+    save(im, os.path.join(OUT, house, name + "-thumb.webp"), THUMB, 80)
+    return made
 
 
 def main():
@@ -231,38 +232,32 @@ def main():
         i = args.index("--sheet")
         sheet = args[i + 1]
         del args[i:i + 2]
-    if args == ["--frame"]:
-        # Only the Houses view's picture, from the bottles already made.
-        frame({slug: Image.open(os.path.join(OUT, house, NAME.get(slug, slug) + ".webp"))
-               for slug, house in PERFUMES if slug in HOUSE_ROW})
+    if args == ["--owner"]:
+        # Only what comes from the owner's own uploads: their bottles and
+        # the cover, needing no downloads.
+        for slug, house in PERFUMES:
+            if slug in OWNER and os.path.exists(OWNER[slug]):
+                bottle(slug, house, OWNER[slug])
+                print("made", house, NAME.get(slug, slug), "from the owner's picture")
+        cover()
         return
     if len(args) != 1:
         sys.exit(__doc__ or "usage: pictures.py <folder> [--sheet out.png]")
     src = args[0]
     made = []
-    bottles = {}
     for slug, house in PERFUMES:
         name = NAME.get(slug, slug)
-        p = find(src, slug, 1)
+        p = OWNER.get(slug) if os.path.exists(OWNER.get(slug, "")) else find(src, slug, 1)
         if not p:
             print("missing", slug)
             continue
-        a = np.asarray(Image.open(p).convert("RGB"), np.float32)
-        bg = ground(a)
-        if bg.min() < WHITE_ENOUGH:
-            print("not on white:", slug, bg)
-            im = Image.fromarray(a.astype(np.uint8))
-        else:
-            im = centred(a, bg, bottle_box(a, bg))
-        bottles[slug] = im
-        made.append(save(im, os.path.join(OUT, house, name + ".webp"), SIDE))
-        save(im, os.path.join(OUT, house, name + "-thumb.webp"), THUMB, 80)
+        made.append(bottle(slug, house, p))
         q = find(src, slug, 2)
         if q:
             sc = Image.open(q).convert("RGB")
             made.append(save(sc, os.path.join(OUT, house, name + "-scene.webp"), SCENE, 80))
         print("made", house, name, "and its scene" if q else "")
-    frame(bottles)
+    cover()
     if sheet:
         t = 180
         cols = 8

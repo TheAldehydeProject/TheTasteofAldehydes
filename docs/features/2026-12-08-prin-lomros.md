@@ -9,7 +9,8 @@ Files touched: `houses/prin-lomros.html` (new), `lomros.js` (new), `tools/prin-l
 (the footer chain), `individual-fragrances/individual-fragrances.html` (Haxan out, renumbered),
 `favourites/index.html` and the `works/` essays (links re-pointed), `tools/perfumers/LEDGER.md`,
 `perfumers-data.js`, `tests/prin-lomros.spec.js` (new) and the tests that counted houses and
-fragrances, every page's script versions.
+fragrances, every page's script versions; on 2026-12-09 the owner's uploads merged in, Hayra's bottle
+and the Houses view's cover (`images/Prin-Lomros/house-web/prin-lomros-cover.webp`).
 
 ## What changed
 
@@ -107,7 +108,20 @@ notes now, every one researched from two sources at least and drawn.
   **carries the photograph's own white out to the square's edge**, the last pixels feathered into it so
   no seam shows — the owner's "white extrapolated border ... make them centered". A scene is only made
   smaller. It writes `images/Prin-Lomros/<house>/<slug>.webp`, a 160px thumbnail and the scene, and the
-  Houses view's picture — a bottle of each written house.
+  Houses view's picture (below).
+- **The owner's own uploads** (`images/Prin lomros/`, on the default branch before this work began,
+  merged into it on 2026-12-09 — the branch had started before they arrived, so the bottles were taken
+  from the house's site): **Hayra's bottle** is the owner's picture (*Prissana/Hayra.jpg*, which they
+  replaced on 2026-12-09 — "added a new hayra picture. fix it, then make sure its centered"), centred as
+  every other bottle is and as tall in its square (`OWNER` in the tool); and **the Houses view's
+  picture is their cover** — *Cover photo (MAKE SURE ITS CENTERED).png*, the house's wordmark PRIN on
+  white, high in its picture — the wordmark found by its ink and stood in the exact middle of a frame's
+  shape, 1032 × 1200, two thirds of its width (`cover`, `COVER_FILL`; `house-web/prin-lomros-cover.webp`).
+  It was a bottle of each written house, cut out and stood together on white, until then.
+  `python3 tools/prin-lomros/pictures.py --owner` remakes both from the repository alone.
+- Of the owner's other uploads, most are the very photographs the page uses; the rest are the houses'
+  scenes (shown under each bottle already) — and **Anatolia** and **Indigo Night**, PRIN's square glass
+  bottle where the house's site gives its blue one. Those two are the owner's to choose between.
 
 ### The fragrances
 
@@ -189,7 +203,12 @@ notes now, every one researched from two sources at least and drawn.
 
 ## Known issues / TODO
 
-- **Hayra's pictures** are the owner's to send ("REMIND ME TO INCLUDE THE PICTURE").
+- **Hayra's pictures** — the creature's, which the owner's writing introduces ("the first pictures that
+  pop up are so goofy I decided to include them ... Please enjoy this:") — are the owner's to send
+  ("REMIND ME TO INCLUDE THE PICTURE"). The picture uploaded on 2026-12-09 is the bottle, and stands as
+  Hayra's bottle; the dashed line in the writing stays until the creature's arrive.
+- **Anatolia and Indigo Night**: the owner's uploads show PRIN's square bottle, the page the house
+  site's blue one (see *The pictures*).
 - **Comme un Carrousel and Lágrima Sagrada** are filed from Parfumo, not Fragrantica, which refused
   this machine; the owner's hierarchy names Fragrantica second.
 - **Jungle Pepper**: the house names no plant; filed as makhwaen (*Zanthoxylum*), the Thai jungle
