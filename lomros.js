@@ -14,13 +14,17 @@
 //                   until one is chosen. Chosen, its band opens over the
 //                   whole window and the other three are pushed off either
 //                   side and recede (`choose`, OPEN_MS).
-//   THE PUSH        The four houses stand side by side. The two big circled
-//                   arrows at the middle of the left and right, fixed so
-//                   they stay as the page is scrolled, go from one house to
-//                   the next as a presentation's PUSH does: the next slides
-//                   in from one side, pushing this one out of the other —
-//                   the keys and a sideways swipe too (`push`, PUSH_MS). Each
-//                   house keeps where you were in it.
+//   THE MORPH       The two big circled arrows at the middle of the left
+//                   and right, fixed so they stay as the page is scrolled,
+//                   go from one house to the next (the keys and a sideways
+//                   swipe too) — not as a wipe since 2026-12-09 but as a
+//                   MORPH through water: the house left sinks where it
+//                   stands as a sunk paragraph does, blurring, fading and
+//                   swaying, the next surfaces out of the same water, the
+//                   grounds dissolve into each other, and every particle of
+//                   the jungle is carried on a current to its place in the
+//                   next house's (`morph`, MORPH_MS). Each house keeps
+//                   where you were in it.
 //   THE WATER       The description is the same on all four — the head and
 //                   the introduction, copied to the top of each (`copyOfTop`)
 //                   — and on each, its own house's paragraph comes up to the
@@ -29,33 +33,32 @@
 //                   stays up on all of them.
 //   THE JUNGLE      Behind it, each house on a ground of its own — lightest
 //                   Strangers, darker Prissana, darkest PRIN, DeuxTrois a
-//                   blue grey — and in it a jungle drawn entirely in specks
-//                   (`scene`): light coming down through the canopy as
-//                   shafts of floating motes, vines hanging from the top of
-//                   the window, ferns rising from its foot, leaves falling,
-//                   mist along the floor, and each house its own creatures:
-//                   butterflies in Strangers, fireflies in Prissana and more
-//                   of them in PRIN, where now and then a pair of eyes opens
-//                   in the ferns. Lowkey, the owner asked, but there, and
-//                   PART OF THE PLACE: the vines and the ferns swing as a
-//                   house is pushed in or out and give way to the hand, the
-//                   leaves are blown by it and lifted by the scroll, the
-//                   fireflies scatter from it, the butterflies come to it,
-//                   and the eyes close and go when it comes near.
+//                   blue grey — and in it a jungle entirely of particles,
+//                   standing down the WHOLE PAGE at three depths, so that
+//                   scrolling goes down through it. Darker house by house:
+//                   sun, flowers and butterflies in Strangers; bark, moss,
+//                   roots, mud and the first fireflies in Prissana; trunks,
+//                   webs, deep mud, many fireflies and eyes in PRIN. NOTHING
+//                   MOVES OF ITSELF: the hand pushes things aside, lights
+//                   what is dark and opens what can morph (a bud, a
+//                   butterfly's wings, a mushroom, a pair of eyes); the
+//                   scroll trails what hangs. Its shapes are made with
+//                   image-js (tools/prin-lomros/jungle.mjs, lomros-shapes.js)
+//                   and drawn by three.js's particles, or on a plain canvas
+//                   until three.js has come or where it cannot draw.
 //
-// ONE CLOCK. The push and the gate's opening are moved by this file's own
+// ONE CLOCK. The morph and the gate's opening are moved by this file's own
 // frame (`tick`), the same frame that draws the jungle, so the grounds, the
-// writing and the specks always stand exactly together — a transition
-// left to the stylesheet runs on a clock of its own and the drawing behind
-// it trails a frame. The houses travel by transform alone.
+// writing and the particles always stand exactly together. A frame is drawn
+// only when something has changed.
 //
 // house.js counts one house at a time: told by `house:volume` which house
 // is shown, the rank down the side and the reading count only its
 // fragrances. notes.js files each fragrance under its house's `data-notes`.
 //
 // WITH REDUCED MOTION: the gate is there, but a choice opens its house at
-// once; a push is a change; the description simply stands as it is for the
-// house; the jungle is drawn once, still.
+// once; a morph is a change; the description simply stands as it is for the
+// house; the jungle stands still, carried by the scroll and nothing else.
 //
 // WITHOUT THIS SCRIPT the page is the four houses one under the other,
 // every word of them there, the description once at the top.
@@ -83,7 +86,7 @@
   const LABEL_AT = [0.40, 0.47, 0.53, 0.60];   // where down each band its name stands
   const FIT_LEAST = 0.6;           // the smallest a name is drawn, where its band is narrow
   const OPEN_MS = 1250;            // the chosen house opening over the window
-  const PUSH_MS = 900;             // one push
+  const MORPH_MS = 1500;           // one morph, house to house
   const SINK_AFTER = 260;          // ms after landing before the water moves
   const SWIPE = 64;                // px sideways a finger must go to push
 
@@ -181,8 +184,8 @@
   }
 
   // ============================================================
-  // THE GROUNDS AND THE JUNGLE'S CANVAS — behind everything, in the
-  // order the page paints them: the grounds, the specks, the writing.
+  // THE GROUNDS — behind everything, fixed to the window: the grounds,
+  // then the jungle's canvases (THE JUNGLE, below), then the writing.
   // ============================================================
   const groundBox = document.createElement("div");
   groundBox.className = "lom-grounds";
@@ -194,11 +197,7 @@
     groundBox.appendChild(ground);
     return ground;
   });
-  const canvas = document.createElement("canvas");
-  canvas.className = "lom-jungle";
-  canvas.setAttribute("aria-hidden", "true");
-  main.before(groundBox, canvas);
-  const ink = canvas.getContext("2d");
+  main.before(groundBox);
 
   // ============================================================
   // THE GATE
@@ -317,9 +316,8 @@
   // ============================================================
   let on = -1;                     // the house shown; -1 while choosing
   const kept = [0, 0, 0, 0];       // where each house was scrolled to
-  const offset = [0, 0, 0, 0];     // where each house's ground stands across the window
   let opening = null;              // the gate opening: { k, from }
-  let moving = null;               // a push: { from, to, dir, start }
+  let moving = null;               // a morph: { from, to, dir, start }
   let queued = 0;                  // one more push asked for while one runs
 
   const root = document.documentElement;
@@ -340,6 +338,8 @@
       house.classList.toggle("is-on", n === to);
       house.classList.remove("is-moving");
       house.style.transform = "";
+      house.style.filter = "";
+      house.style.opacity = "";
       bodies[n].style.transform = "";
     });
     grounds.forEach((ground, n) => {
@@ -348,7 +348,7 @@
       ground.style.transform = "";
       ground.style.clipPath = "";
       ground.style.opacity = "";
-      offset[n] = 0;
+      ground.style.zIndex = "";
     });
     const was = top.parentNode;
     if (was !== slots[to]) {
@@ -365,6 +365,9 @@
     chrome(to);
     main.style.minHeight = "";
     window.scrollTo(0, kept[to]);
+    lastScroll = window.scrollY || 0;      // a house come to is not a scroll
+    laidAt = -1;
+    placeFloor(true);
     document.dispatchEvent(new CustomEvent("house:volume", { detail: { root: houses[to] } }));
     sayArrows();
     if (REDUCE) surface(top, KEYS[to], true);
@@ -426,58 +429,79 @@
   window.addEventListener("touchmove", hold, { passive: false });
 
   // ============================================================
-  // THE PUSH
+  // THE MORPH — from one house to the next (2026-12-09 — the owner: "no
+  // longer should it be a wipe, but rather a morph, and let it include the
+  // water effect that was done using the text"). Nothing slides: the house
+  // being left SINKS where it stands, as a sunk paragraph does — blurring,
+  // fading, going down a little and swaying — while the next SURFACES in
+  // its place out of the same water; the grounds dissolve one into the
+  // other, and every particle of the jungle seen is carried on a current to
+  // a place in the next house's (`drawMorph`). The keys and a swipe too.
+  // Each house keeps where you were in it.
   // ============================================================
   function step(dir) {
     if (on < 0) return;
-    push((on + dir + 4) % 4, dir);
+    morph((on + dir + 4) % 4, dir);
   }
 
-  function push(to, dir) {
+  function morph(to, dir) {
     if (on < 0 || to === on) return;
     if (moving) { queued = dir; return; }
     const from = on;
     kept[from] = window.scrollY || window.pageYOffset || 0;
     if (REDUCE) { land(to); return; }
-    // THE INCOMING DESCRIPTION STANDS AS THIS ONE DOES, so what arrives
-    // is the same water; it settles for its own house once it has landed.
+    // THE INCOMING DESCRIPTION STANDS AS THIS ONE DOES, so what surfaces is
+    // the same water; it settles for its own house once it has landed.
     const box = slots[to].firstElementChild;
     if (box) surface(box, top.querySelector(".lom-pool").dataset.surface, true);
     // Where the two houses stand on the window, read before either moves.
     const fromTop = houses[from].getBoundingClientRect().top;
     const pageTop = fromTop + kept[from];
     main.style.minHeight = main.offsetHeight + "px";
-    houses[to].classList.add("is-moving");
-    houses[from].classList.add("is-moving");
-    grounds[to].classList.add("is-moving");
-    grounds[from].classList.add("is-moving");
+    [from, to].forEach((n) => { houses[n].classList.add("is-moving"); grounds[n].classList.add("is-moving"); });
     const tall = bodies[to].offsetHeight;
     const most = Math.max(0, pageTop + tall - window.innerHeight);
     const toAt = Math.min(kept[to], most);
     kept[to] = toAt;
     bodies[from].style.transform = "translate3d(0," + fromTop + "px,0)";
     bodies[to].style.transform = "translate3d(0," + (pageTop - toAt) + "px,0)";
+    grounds[to].style.zIndex = "1";
+    // The jungle: what is seen of this house, and what will be of the next,
+    // that one at rest; this one put at rest for when it is come back to.
+    const sa = scenes[KEYS[from]], sb = scenes[KEYS[to]];
+    morphA.n = 0; morphB.n = 0;
+    if (sa) gather(sa, kept[from], morphA, { lit: 1, clip: null, hand: true });
+    rest(sa); rest(sb);
+    if (sb) gather(sb, toAt, morphB, { lit: 1, clip: null, hand: false });
+    pairs = pairUp(morphA, morphB);
     moving = { from: from, to: to, dir: dir, start: performance.now(), swapped: false };
-    page.classList.add("lom-pushing");
-    placePush(0);
+    page.classList.add("lom-morphing");
+    placeMorph(0);
     need();
   }
 
-  function placePush(t) {
-    const w = window.innerWidth;
-    const p = ease(t);
-    const { from, to, dir } = moving;
-    const fx = -dir * p * w;
-    const tx = dir * (1 - p) * w;
-    houses[from].style.transform = "translate3d(" + fx + "px,0,0)";
-    houses[to].style.transform = "translate3d(" + tx + "px,0,0)";
-    grounds[from].style.transform = "translate3d(" + fx + "px,0,0)";
-    grounds[to].style.transform = "translate3d(" + tx + "px,0,0)";
-    offset[from] = fx;
-    offset[to] = tx;
+  /** One house under the water: 0 at the surface, 1 sunk. */
+  function underWater(el, k, T, phase) {
+    if (k <= 0.001) { el.style.opacity = ""; el.style.filter = ""; el.style.transform = ""; return; }
+    const sway = Math.sin(T * Math.PI * 2.3 + phase) * k;
+    el.style.opacity = String(1 - k);
+    el.style.filter = "blur(" + (k * k * 9).toFixed(2) + "px) saturate(" + (1 - 0.45 * k).toFixed(3) + ")";
+    el.style.transform = "translate3d(" + (sway * 7).toFixed(2) + "px," + (k * 30).toFixed(2) + "px,0) skewX(" +
+      (sway * 1.2).toFixed(3) + "deg) scale(" + (1 - 0.014 * k).toFixed(4) + ")";
+  }
+
+  function placeMorph(T) {
+    const { from, to } = moving;
+    // The one left sinks over the first three fifths; the next surfaces
+    // from a third of the way, so for a moment both are under the water.
+    underWater(houses[from], ease(clamp01(T / 0.62)), T, 0);
+    underWater(houses[to], 1 - ease(clamp01((T - 0.32) / 0.68)), T, 1.4);
+    const g = ease(T);
+    grounds[from].style.opacity = String(1 - g * 0.999);
+    grounds[to].style.opacity = String(g);
     // The fixed chrome — the Menu, the reading — takes the new house's
-    // colours half way across.
-    if (!moving.swapped && p >= 0.5) { moving.swapped = true; chrome(to); }
+    // colours half way through.
+    if (!moving.swapped && T >= 0.5) { moving.swapped = true; chrome(to); }
   }
 
   // The keys: left and right, when nothing is being typed into.
@@ -744,189 +768,523 @@
   // ============================================================
   // THE JUNGLE
   //
-  // A SCENE is one house's jungle, built for the window's size (and
-  // rebuilt when it changes) and moved only while its house is on the
-  // window. Everything in it is specks — `fillRect`s of a pixel or two, a
-  // colour set once and the strength varied — and the few soft things
-  // (the mist, a firefly's glow) are one drawn sprite laid down scaled.
+  // 2026-12-09 — the owner: "move less spontaneously ... i want the
+  // movements to be strictly if you hover ... they should change with
+  // scrolling, so it should not be fixed elements on the page as you
+  // scroll. i want it to be continious ... darker and darker elements in
+  // theme going from strangers to prissana to prin; where you start adding
+  // bark for example, and fireflies and mud ... use image.js and other
+  // particle engines you can find. work with particles, and if there will
+  // be particles make them morph ... make sure that when you click on the
+  // tab after being on another the elements dont move."
+  //
+  // A WORLD DOWN THE WHOLE PAGE. Each house's jungle stands in the page
+  // itself, at three depths (LAYERS): the nearest carried by the scroll
+  // exactly as the writing is, the farther ones by less of it, so going
+  // down the page is going down through the jungle, and it goes on as long
+  // as the page does. It is made a TILE at a time as the scroll comes to
+  // it, every tile the same each time it is made (seeded by its house, its
+  // depth and its place), and the floor stands at the foot of the page.
+  //
+  // NOTHING MOVES OF ITSELF: no wind, no falling, no wandering, no clock.
+  // What is drawn stands where it was put until the hand or the scroll
+  // moves it, so a tab left and come back to shows the page as it was —
+  // and if the page was hidden mid-movement, it is put at rest while
+  // hidden (`rest`), never seen settling. THE HAND: what is near it gives
+  // way and springs back (`give`); its light reveals what is dark (LAMP,
+  // more in the darker houses); and what can MORPH does — a bud opens into
+  // its flower, a butterfly opens its wings and beats them while the hand
+  // stays, a mushroom spreads its cap, a pair of eyes opens in the dark and
+  // shuts again if the hand comes too close. THE SCROLL: what hangs —
+  // vines, moss — trails a little behind a quick scroll and settles.
+  //
+  // DARKER HOUSE BY HOUSE (CAST): Strangers in daylight — shafts of sun
+  // full of motes, vines, ferns, flowers, butterflies, a meadow at its
+  // foot; Prissana at dusk — a trunk of bark and a far one, moss, roots,
+  // the first fireflies, mushrooms on banks of mud; PRIN at night — two
+  // trunks and two far ones, webs, roots, deep mud with wet rims, many
+  // fireflies, and eyes.
+  //
+  // THE SHAPES are lomros-shapes.js, made with image-js by
+  // tools/prin-lomros/jungle.mjs. THE DRAWING is three.js's particles
+  // (Points, fetched from the same address as the home page's) on the
+  // graphics card; until it has come, and wherever it cannot draw, the same
+  // particles on a plain canvas (`draw2d`). Each frame what is near enough
+  // to be seen is worked out here (`gather`) and handed to whichever draws
+  // — and a frame is drawn only when something has changed.
+  //
+  // THE CANVASES STAND IN THE PAGE (`.lom-jungle-box`), laid where the page
+  // was scrolled when they were drawn, so between two frames they go with
+  // the page and the nearest depth never trails the writing.
   // ============================================================
-  const PALETTE = {
-    strangers: { ink: [214, 234, 196], warm: [255, 230, 168], blend: "lighter", gain: 1 },
-    prissana: { ink: [198, 212, 162], warm: [240, 196, 118], blend: "lighter", gain: 0.95 },
-    prin: { ink: [150, 186, 140], warm: [236, 170, 88], blend: "lighter", gain: 0.9 },
-    deuxtrois: { ink: [28, 38, 48], warm: [255, 255, 255], blend: "source-over", gain: 0.8 },
-  };
-  // WHAT LIVES IN EACH — the owner's gradient said as weather too: the
-  // lightest house the most sun, the darkest the most night.
-  const CAST = {
-    strangers: { rays: 4, motes: 150, vines: 6, fronds: 6, leaves: 9, flies: 0, butterflies: 3, eyes: 0, mist: 10 },
-    prissana: { rays: 3, motes: 110, vines: 8, fronds: 7, leaves: 7, flies: 12, butterflies: 0, eyes: 0, mist: 16 },
-    prin: { rays: 2, motes: 70, vines: 9, fronds: 8, leaves: 5, flies: 26, butterflies: 0, eyes: 1, mist: 22 },
-    deuxtrois: { rays: 0, motes: 50, vines: 4, fronds: 4, leaves: 3, flies: 0, butterflies: 0, eyes: 0, mist: 6, grid: true },
-  };
-
+  const SHAPES = window.LOMROS_SHAPES || {};
   const COLUMN = 940;              // the writing's measure
   const QUIET = 0.2;               // what is left of a speck over the writing
   const SOFT = 110;                // how far outside the column it eases in over
-  const GRAVITY = 900;             // px/s², the vines
-  const LINK = 13;                 // px between two knots of a vine
-  const HAND = 110;                // px the hand reaches into the vines and ferns
+  const TILE = 900;                // the page a tile covers, at its depth
+  const LAYERS = [0.55, 0.8, 1];   // how much of the scroll each depth is carried by
+  const REACH = 130;               // px the hand pushes things aside
+  const PUSH_MOST = 26;            // px at most
+  const LAMP = 230;                // px the hand's light reaches
+  const SPRING = 70, DAMP = 12;    // the give coming back
   const DT_MOST = 1 / 30;
+  const FLOOR = 200;               // px of floor at the foot of the page
+  const BARK_NEAR = 46, BARK_FAR = 120;   // px² of bark to a speck, near and far
+  const THREE_SRC = "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js";
+
+  // THE COLOURS, by name, for each house: its light falling from day to night.
+  const C = { LEAF: 0, FERN: 1, LIGHT: 2, FLOWER: 3, WING: 4, BARK: 5, MOSS: 6, GLOW: 7, MUD: 8, WET: 9, EYE: 10, WEB: 11, CAP: 12, HEART: 13 };
+  const INKS = {
+    strangers: [[0.80, 0.90, 0.72], [0.70, 0.86, 0.64], [1.0, 0.93, 0.70], [0.99, 0.72, 0.66], [1.0, 0.86, 0.52], [0.66, 0.62, 0.52],
+      [0.70, 0.82, 0.56], [1.0, 0.92, 0.58], [0.54, 0.46, 0.36], [0.80, 0.88, 0.90], [1.0, 0.74, 0.36], [0.88, 0.92, 0.94], [0.82, 0.92, 0.84], [1.0, 0.85, 0.46]],
+    prissana: [[0.72, 0.80, 0.58], [0.62, 0.74, 0.52], [0.98, 0.80, 0.52], [0.92, 0.62, 0.54], [0.95, 0.78, 0.45], [0.62, 0.53, 0.42],
+      [0.62, 0.70, 0.44], [0.86, 0.97, 0.52], [0.48, 0.40, 0.30], [0.68, 0.78, 0.82], [0.98, 0.66, 0.28], [0.80, 0.84, 0.86], [0.62, 0.88, 0.80], [0.96, 0.78, 0.42]],
+    prin: [[0.58, 0.70, 0.52], [0.50, 0.64, 0.46], [0.72, 0.80, 0.88], [0.80, 0.52, 0.52], [0.80, 0.70, 0.50], [0.56, 0.48, 0.39],
+      [0.50, 0.60, 0.40], [0.80, 0.98, 0.50], [0.42, 0.34, 0.26], [0.64, 0.76, 0.84], [1.0, 0.62, 0.22], [0.78, 0.82, 0.86], [0.50, 0.92, 0.82], [0.90, 0.70, 0.40]],
+    deuxtrois: Array.from({ length: 14 }, () => [0.11, 0.15, 0.19]),
+  };
+  // How strongly each is drawn, and how much the hand's light brings up.
+  const HOUSE = {
+    strangers: { gain: 1, lamp: 0.55, dark: false },
+    prissana: { gain: 0.92, lamp: 1.1, dark: false },
+    prin: { gain: 0.86, lamp: 2.1, dark: false },
+    deuxtrois: { gain: 0.9, lamp: 0.9, dark: true },
+  };
+  // WHAT LIVES IN EACH, a tile at a time.
+  const CAST = {
+    strangers: { shafts: 3, motes: 140, vines: 2, branches: 0, moss: 0, ferns: 2, leaves: 6, flowers: 2, butterflies: 1,
+      trunks: 0, far: 0, roots: 0, banks: 0, mushrooms: 0, flies: 0, webs: 0, eyes: 0, floor: "meadow" },
+    prissana: { shafts: 1, motes: 40, vines: 1, branches: 2, moss: 1, ferns: 2, leaves: 4, flowers: 0, butterflies: 0,
+      trunks: 1, far: 1, roots: 1, banks: 0.6, mushrooms: 2, flies: 7, webs: 0, eyes: 0, floor: "mud" },
+    prin: { shafts: 0, motes: 26, vines: 1, branches: 3, moss: 2, ferns: 3, leaves: 2, flowers: 0, butterflies: 0,
+      trunks: 2, far: 2, roots: 2, banks: 1, mushrooms: 3, flies: 18, webs: 1, eyes: 1, floor: "deep" },
+    deuxtrois: { grid: true, motes: 24 },
+  };
+  // What a particle is, for the tests and for how it answers.
+  const K = { MOTE: 0, BARK: 1, BRANCH: 2, VINE: 3, LEAF: 4, MOSS: 5, FERN: 6, FLY: 7, WEB: 8, ROOT: 9, MUD: 10, FLOWER: 11, WING: 12, CAP: 13, EYE: 14, GRID: 15, BLADE: 16 };
+  const KIND_NAMES = Object.keys(K).map((n) => n.toLowerCase());
 
   let seed = 1;
   const random = () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   };
   const between = (a, b) => a + (b - a) * random();
-
-  function sprite(rgb) {
-    const size = 64;
-    const c = document.createElement("canvas");
-    c.width = size; c.height = size;
-    const g = c.getContext("2d");
-    if (!g) return c;
-    const f = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    f.addColorStop(0, "rgba(" + rgb + ",0.9)");
-    f.addColorStop(0.3, "rgba(" + rgb + ",0.32)");
-    f.addColorStop(1, "rgba(" + rgb + ",0)");
-    g.fillStyle = f;
-    g.fillRect(0, 0, size, size);
-    return c;
-  }
-
-  // A LEAF, as a shape of specks: an outline and a midrib, in its own
-  // units (u along it, w across), drawn turned and flipped.
-  const LEAF = (() => {
-    const pts = [];
-    for (let i = 0; i <= 10; i++) {
-      const u = i / 10;
-      const w = Math.sin(u * Math.PI) * 0.36 * (1 - u * 0.25);
-      pts.push([u, w], [u, -w]);
-      if (i % 2 === 0 && i > 0 && i < 10) pts.push([u, 0]);
-    }
-    return pts;
-  })();
-
-  // A FERN'S LEAFLET (a pinna): narrow, pointed, its midrib down it.
-  const PINNA = [[0.18, 0.1], [0.18, -0.1], [0.42, 0.15], [0.42, -0.15], [0.66, 0.13], [0.66, -0.13],
-    [0.86, 0.07], [0.86, -0.07], [1, 0], [0.3, 0], [0.55, 0], [0.78, 0]];
+  const seedFor = (k, L, i) => {
+    seed = (Math.imul(k + 1, 73856093) ^ Math.imul(L + 1, 19349663) ^ Math.imul(i + 7, 83492791)) >>> 0;
+    random(); random();
+  };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   let width = 0, height = 0, ratio = 1;
   const scenes = {};
 
-  function build(key, k) {
-    seed = 7919 * (k + 3);
-    const cast = CAST[key];
-    const W = width, H = height;
-    const small = W < 700 ? 0.6 : 1;
-    const many = (n) => Math.max(0, Math.round(n * small));
-    const pal = PALETTE[key];
-    const scene = {
-      key: key, pal: pal,
-      inkStyle: "rgb(" + pal.ink.join(",") + ")",
-      warmStyle: "rgb(" + pal.warm.join(",") + ")",
-      glowInk: sprite(pal.ink.join(",")),
-      glowWarm: sprite(pal.warm.join(",")),
-      rays: [], motes: [], vines: [], fronds: [], leaves: [], flies: [], butterflies: [], eyes: null, mist: [], grid: !!cast.grid,
-      lastX: 0, vx: 0, ax: 0, clock: between(0, 100),
-    };
-    // THE SHAFTS: light coming down through the canopy, each a slanted
-    // band from a point above the window; seen only by the motes in it.
-    for (let i = 0; i < cast.rays; i++) {
-      const x = W * (0.08 + 0.84 * (i + between(0.15, 0.85)) / cast.rays);
-      scene.rays.push({ x: x, lean: between(-0.42, -0.18), wide: between(50, 120) * (small < 1 ? 0.7 : 1) });
-    }
-    // THE MOTES: most of them in the shafts, the rest anywhere.
-    for (let i = 0; i < many(cast.motes); i++) {
-      const ray = scene.rays.length && random() < 0.75 ? scene.rays[Math.floor(random() * scene.rays.length)] : null;
-      let x, y;
-      if (ray) { y = between(-20, H); x = ray.x + ray.lean * y + (random() + random() - 1) * ray.wide * 0.5; }
-      else { x = between(0, W); y = between(0, H); }
-      scene.motes.push({ x: x, y: y, ray: ray, size: between(0.8, 1.9), base: between(0.12, 0.42),
-        phase: between(0, 6.3), rate: between(0.15, 0.5), drift: between(3, 9) });
-    }
-    // THE VINES: hung from the top of the window, more of them in the
-    // margins than over the writing.
-    const margin = Math.max(0, (W - COLUMN) / 2);
-    for (let i = 0; i < many(cast.vines) || (i < cast.vines && small < 1 && i < 3); i++) {
-      let x;
-      if (margin > 120 && random() < 0.78) x = random() < 0.5 ? between(18, margin - 10) : between(W - margin + 10, W - 18);
-      else x = between(W * 0.04, W * 0.96);
-      const length = between(0.22, 0.62) * H;
-      const n = Math.max(6, Math.round(length / LINK));
-      const knots = [];
-      for (let j = 0; j < n; j++) knots.push({ x: x, y: -6 + j * LINK, px: x, py: -6 + j * LINK });
-      const leaves = [];
-      for (let j = 2; j < n; j += 2 + Math.floor(random() * 2)) {
-        leaves.push({ at: j, side: random() < 0.5 ? -1 : 1, size: between(7, 13), turn: between(0.5, 1.1) });
-      }
-      scene.vines.push({ x: x, knots: knots, leaves: leaves, phase: between(0, 6.3),
-        sway: between(14, 30), alpha: between(0.32, 0.58) });
-    }
-    // THE FERNS: rising from the foot of the window, in its corners.
-    for (let i = 0; i < many(cast.fronds) || (i < 2 && cast.fronds); i++) {
-      const left = i % 2 === 0;
-      const x = left ? between(-W * 0.02, W * 0.16) : between(W * 0.84, W * 1.02);
-      const length = between(0.16, 0.34) * H * (small < 1 ? 0.8 : 1);
-      scene.fronds.push({ x: x, y: H + 8, length: length,
-        angle: (left ? 1 : -1) * between(0.12, 0.62), bend: (left ? 1 : -1) * between(0.2, 0.55),
-        pinnae: Math.round(between(13, 18)), phase: between(0, 6.3), rate: between(0.25, 0.45),
-        alpha: between(0.32, 0.55), give: 0, swing: 0, swingV: 0 });
-    }
-    // THE LEAVES, falling.
-    for (let i = 0; i < many(cast.leaves); i++) {
-      scene.leaves.push(newLeaf(scene, true));
-    }
-    // FIREFLIES.
-    for (let i = 0; i < many(cast.flies); i++) {
-      scene.flies.push({ x: between(0, W), y: between(H * 0.25, H), vx: 0, vy: 0,
-        phase: between(0, 6.3), rate: between(0.25, 0.7), wander: between(0, 6.3) });
-    }
-    // BUTTERFLIES.
-    for (let i = 0; i < cast.butterflies; i++) {
-      scene.butterflies.push({ x: between(W * 0.1, W * 0.9), y: between(H * 0.2, H * 0.8), vx: 0, vy: 0,
-        heading: between(0, 6.3), flap: between(0, 6.3), size: between(7, 10) });
-    }
-    // THE EYES.
-    if (cast.eyes) scene.eyes = { x: 0, y: 0, shown: 0, want: 0, next: between(6, 12), until: 0, blink: 0 };
-    // THE MIST along the floor.
-    for (let i = 0; i < many(cast.mist) + (cast.mist ? 2 : 0); i++) {
-      scene.mist.push({ x: between(-W * 0.1, W * 1.1), y: between(H * 0.78, H * 1.05),
-        r: between(80, 190) * (small < 1 ? 0.7 : 1), drift: between(-6, 6) || 2, alpha: between(0.035, 0.08) });
-    }
-    return scene;
+  // ------------------------------------------------------------
+  // A TILE is its particles, in arrays: where (x, y, in its depth's own
+  // page), how large and strong, its colour and kind, how much it gives
+  // way to the hand, whether it glows, how much it trails the scroll, the
+  // morph it belongs to (g) and where it goes when that is open (ax, ay) —
+  // and how far it has been pushed (ox, oy) and how fast (vx, vy).
+  function Builder() {
+    this.x = []; this.y = []; this.s = []; this.a = []; this.c = []; this.k = [];
+    this.give = []; this.glow = []; this.swing = []; this.g = []; this.ax = []; this.ay = [];
+    this.groups = [];
   }
-
-  function newLeaf(scene, anywhere) {
+  Builder.prototype.add = function (x, y, s, a, c, k, give, glow, swing, g, ax, ay) {
+    this.x.push(x); this.y.push(y); this.s.push(s); this.a.push(a); this.c.push(c); this.k.push(k);
+    this.give.push(give); this.glow.push(glow ? 1 : 0); this.swing.push(swing); this.g.push(g);
+    this.ax.push(ax || 0); this.ay.push(ay || 0);
+  };
+  Builder.prototype.done = function (y0, y1) {
+    const n = this.x.length;
     return {
-      x: between(0, width), y: anywhere ? between(-40, height) : between(-90, -20),
-      vx: 0, vy: between(14, 30), turn: between(0, 6.3), spin: between(-0.9, 0.9),
-      flip: between(0, 6.3), flipRate: between(0.8, 1.9), size: between(9, 16),
-      sway: between(10, 26), phase: between(0, 6.3), alpha: between(0.3, 0.55),
+      n: n, y0: y0, y1: y1,
+      x: Float32Array.from(this.x), y: Float32Array.from(this.y), s: Float32Array.from(this.s), a: Float32Array.from(this.a),
+      c: Uint8Array.from(this.c), k: Uint8Array.from(this.k), give: Float32Array.from(this.give), glow: Uint8Array.from(this.glow),
+      swing: Float32Array.from(this.swing), g: Int16Array.from(this.g), ax: Float32Array.from(this.ax), ay: Float32Array.from(this.ay),
+      ox: new Float32Array(n), oy: new Float32Array(n), vx: new Float32Array(n), vy: new Float32Array(n),
+      groups: this.groups, busy: false,
     };
+  };
+
+  // A SHAPE laid down: its particles turned by `rot`, scaled by `s` (its
+  // 1000 units to px), mirrored by `flip`, at (x, y). `o.keep` thins it.
+  function stamp(b, flat, x, y, s, rot, flip, o) {
+    if (!flat) return;
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    const keep = o.keep || 1;
+    for (let i = 0; i < flat.length; i += 3) {
+      if (keep < 1 && random() > keep) continue;
+      const u = flat[i] * s * flip, v = flat[i + 1] * s, w = flat[i + 2] / 9;
+      const px = x + u * cos - v * sin, py = y + u * sin + v * cos;
+      const col = o.colOf ? o.colOf(w) : o.col;
+      b.add(px, py, o.size * (0.75 + 0.4 * w), o.alpha * (0.3 + 0.7 * w), col, o.kind, o.give || 0, o.glow,
+        typeof o.swing === "function" ? o.swing(py) : (o.swing || 0), -1, 0, 0);
+    }
   }
 
-  function sizeAll() {
-    const w = window.innerWidth, h = window.innerHeight;
-    ratio = Math.min(w < 700 ? 1.5 : 2, window.devicePixelRatio || 1);
-    const same = w === width && Math.abs(h - height) < 80;
-    width = w; height = h;
-    canvas.width = Math.round(w * ratio);
-    canvas.height = Math.round(h * ratio);
-    canvas.style.width = w + "px";
-    canvas.style.height = h + "px";
-    if (!same || !scenes[KEYS[0]]) KEYS.forEach((key, k) => { scenes[key] = build(key, k); });
-    if (on < 0 && !gate.hidden) layGate(opening ? openingE() : 0);
-    need();
+  // A MORPH laid down: the pair's `from` where it stands, its `to` where
+  // each particle goes as the morph opens. One group: it opens together.
+  function bloom(b, pair, x, y, s, rot, flip, o, type, reach) {
+    if (!pair) return;
+    const g = b.groups.length;
+    b.groups.push({ x: x, y: y, type: type, open: 0, want: 0, flap: 0, eff: 0, reach: reach });
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    const from = pair.from, to = pair.to;
+    for (let i = 0; i < from.length; i += 3) {
+      const u0 = from[i] * s * flip, v0 = from[i + 1] * s;
+      const u1 = to[i] * s * flip, v1 = to[i + 1] * s;
+      const w = to[i + 2] / 9;
+      const x0 = x + u0 * cos - v0 * sin, y0 = y + u0 * sin + v0 * cos;
+      const x1 = x + u1 * cos - v1 * sin, y1 = y + u1 * sin + v1 * cos;
+      const col = o.colOf ? o.colOf(w, to[i], to[i + 1], i / 3) : o.col;
+      const glow = o.glowEvery ? (i / 3) % o.glowEvery === 0 : false;
+      b.add(x0, y0, o.size * (0.8 + 0.35 * w), o.alpha * (0.4 + 0.6 * w), col, o.kind, o.give || 0, glow, 0, g, x1 - x0, y1 - y0);
+    }
+    return g;
   }
 
+  // ------------------------------------------------------------
+  // WHERE THINGS STAND ACROSS THE WINDOW, for one house: the margins
+  // either side of the writing, the trunks in them, the shafts of light.
+  function layoutFor(key, W) {
+    const m = Math.max(0, (W - COLUMN) / 2);
+    const wide = m > 150;
+    const cast = CAST[key];
+    const trunks = [];
+    if (cast.trunks >= 1) trunks.push(wide ? { x: m * 0.46, w: clamp(m * (cast.trunks > 1 ? 0.4 : 0.3), 46, 130), L: 2 } : { x: 8, w: 40, L: 2 });
+    if (cast.trunks >= 2) trunks.push(wide ? { x: W - m * 0.42, w: clamp(m * 0.34, 42, 116), L: 2 } : { x: W - 8, w: 36, L: 2 });
+    for (let f = 0; f < (cast.far || 0); f++) {
+      trunks.push(wide ? { x: f === 0 ? m * 0.9 : W - m * 0.92, w: clamp(m * 0.15, 24, 58), L: 0 }
+        : { x: f === 0 ? W * 0.22 : W * 0.8, w: 20, L: 0 });
+    }
+    const shafts = [];
+    seedFor(KEYS.indexOf(key), 7, 7);
+    for (let i = 0; i < (cast.shafts || 0); i++) {
+      shafts.push({ x0: W * (0.12 + 0.76 * (i + between(0.2, 0.8)) / cast.shafts), lean: between(-0.2, -0.1), wide: between(60, 130) * (wide ? 1 : 0.7) });
+    }
+    return { W: W, m: m, wide: wide, z: W < 700 ? 0.7 : 1, trunks: trunks, shafts: shafts };
+  }
+
+  function sceneFor(key, k) {
+    return { key: key, k: k, ink: INKS[key], house: HOUSE[key], cast: CAST[key], lay: layoutFor(key, width),
+      tiles: [new Map(), new Map(), new Map()], floor: null, floorTop: -1, floorBorn: 0, settling: new Map() };
+  }
+
+  // ------------------------------------------------------------
+  // THE THINGS OF THE JUNGLE, each laid into a tile.
+  function vine(b, x, y, len, z, depth) {
+    const wave = between(4, 12) * z, wl = between(70, 150), ph = between(0, 6.3);
+    let side = random() < 0.5 ? -1 : 1;
+    let next = between(10, 18);
+    const dim = depth < 2 ? 0.7 : 1;
+    for (let d = 0; d <= len; d += 5) {
+      const px = x + Math.sin(d / wl + ph) * wave * (d / len), py = y + d;
+      const sw = d / len;
+      b.add(px, py, 1.2, 0.4 * dim * (d > len - 20 ? (len - d) / 20 : 1), C.LEAF, K.VINE, 0.7, false, sw, -1, 0, 0);
+      if (d >= next && SHAPES.leaf) {
+        stamp(b, SHAPES.leaf.pts, px, py, between(11, 17) * z / 1000, Math.PI / 2 + side * between(0.6, 1.1), 1,
+          { size: 1.1, alpha: 0.46 * dim, col: C.LEAF, kind: K.LEAF, give: 0.9, swing: sw, keep: 0.42 });
+        side = -side;
+        next = d + between(22, 34);
+      }
+    }
+  }
+
+  function branch(b, x, y, toward, len, z, sc) {
+    // A bough out from a trunk or the window's edge, drooping a little,
+    // with what hangs from it.
+    const droop = between(0.1, 0.35);
+    const ends = [];
+    for (let d = 0; d <= len; d += 4) {
+      const t = d / len;
+      const px = x + toward * d, py = y + Math.pow(t, 1.6) * len * droop + Math.sin(d * 0.05) * 1.5;
+      b.add(px, py, 1.3 * (1 - t * 0.4), 0.34 * (1 - t * 0.5), C.BARK, K.BRANCH, 0.12, false, 0, -1, 0, 0);
+      if (t > 0.25 && random() < 0.05) ends.push([px, py]);
+    }
+    ends.slice(0, 3).forEach(([px, py]) => {
+      if (sc.cast.moss && random() < 0.5 && SHAPES.moss) {
+        const h = between(90, 170) * z;
+        stamp(b, SHAPES.moss.pts, px, py, h / 1000, 0, 1, { size: 1.1, alpha: 0.4, col: C.MOSS, kind: K.MOSS, give: 0.85, swing: (yy) => (yy - py) / h, keep: 0.8 });
+      } else {
+        vine(b, px, py, between(120, 340) * z, z, 2);
+      }
+    });
+  }
+
+  function fern(b, x, y, left, z, len, alpha) {
+    if (!SHAPES.fern) return;
+    const rot = between(-0.75, 0.15);
+    stamp(b, SHAPES.fern.pts, x, y, len / 1000, left ? rot : -rot, left ? 1 : -1,
+      { size: 1.15, alpha: (alpha || 0.4) * 1.25, col: C.FERN, kind: K.FERN, give: 1 });
+  }
+
+  function mudBank(b, x0, y, bw, left, s, sc) {
+    if (!SHAPES.mud) return y;
+    const flat = SHAPES.mud.pts;
+    const off = between(0, 4000);
+    for (let i = 0; i < flat.length; i += 3) {
+      const lx = (((flat[i] - off) % 4000) + 4000) % 4000 * s;
+      if (lx > bw) continue;
+      const w = flat[i + 2];
+      const fade = clamp((bw - lx) / 46, 0, 1) * clamp(1 - (flat[i + 1] * s) / (1000 * s), 0.15, 1);
+      const wet = w >= 9;
+      b.add(left ? x0 + lx : x0 - lx, y + flat[i + 1] * s, wet ? 1.2 : 1.35, (wet ? 0.62 : 0.16 + 0.05 * w) * fade,
+        wet ? C.WET : C.MUD, K.MUD, 0, false, 0, -1, 0, 0);
+    }
+    return y + 220 * s;               // where its bank's top is, near enough
+  }
+
+  function mushrooms(b, x, y, n, z, sc) {
+    for (let j = 0; j < n; j++) {
+      const s = between(0.045, 0.08) * z;
+      bloom(b, SHAPES.mushroom, x + j * between(14, 26) * z * (random() < 0.5 ? -1 : 1), y + between(-3, 3), s, between(-0.15, 0.15), 1,
+        { size: 1.15, alpha: 0.5, col: C.CAP, kind: K.CAP, give: 0.15, glowEvery: sc.key === "prin" ? 6 : 0 }, "cap", 160);
+    }
+  }
+
+  function eyes(b, x, y, z) {
+    if (!SHAPES.eye) return;
+    const s = between(0.016, 0.024) * z;
+    const apart = 1000 * s * 0.78;
+    const g = b.groups.length;
+    b.groups.push({ x: x, y: y, type: "eye", open: 0, want: 0, flap: 0, eff: 0, reach: 250 });
+    [-1, 1].forEach((side) => {
+      const from = SHAPES.eye.from, to = SHAPES.eye.to;
+      for (let i = 0; i < from.length; i += 3) {
+        const x0 = x + side * apart + from[i] * s, y0 = y + from[i + 1] * s;
+        const x1 = x + side * apart + to[i] * s, y1 = y + to[i + 1] * s;
+        b.add(x0, y0, 1.15, 0.85, C.EYE, K.EYE, 0, false, 0, g, x1 - x0, y1 - y0);
+      }
+      b.add(x + side * apart, y, 1.6, 0.6, C.EYE, K.EYE, 0, true, 0, g, 0, 0);
+    });
+  }
+
+  function flower(b, x, y, z) {
+    const stem = between(24, 60) * z;
+    for (let d = 0; d <= stem; d += 4) b.add(x + Math.sin(d * 0.04) * 3, y + d, 1.1, 0.32, C.LEAF, K.VINE, 0.7, false, 0, -1, 0, 0);
+    if (SHAPES.leaf) stamp(b, SHAPES.leaf.pts, x, y + stem * 0.6, between(10, 14) * z / 1000, between(0.3, 1.0) * (random() < 0.5 ? 1 : -1) + Math.PI / 2, 1,
+      { size: 1.05, alpha: 0.36, col: C.LEAF, kind: K.LEAF, give: 0.8 });
+    bloom(b, SHAPES.flower, x, y, between(0.04, 0.062) * z, between(-0.3, 0.3), 1,
+      { size: 1.2, alpha: 0.62, kind: K.FLOWER, give: 0.25, colOf: (w, tx, ty) => (Math.hypot(tx, ty) < 95 ? C.HEART : C.FLOWER) }, "flower", 150);
+  }
+
+  function butterfly(b, x, y, z) {
+    bloom(b, SHAPES.butterfly, x, y, between(0.034, 0.046) * z, between(-0.4, 0.4), 1,
+      { size: 1.1, alpha: 0.6, col: C.WING, kind: K.WING, give: 0.2 }, "wing", 170);
+  }
+
+  const inMargin = (lay, left) => {
+    if (lay.wide) return left ? between(10, lay.m - 24) : lay.W - between(10, lay.m - 24);
+    return left ? between(2, lay.W * 0.15) : lay.W - between(2, lay.W * 0.15);
+  };
+
+  function fillTile(sc, L, i) {
+    const b = new Builder();
+    const cast = sc.cast, lay = sc.lay, W = lay.W, z = lay.z;
+    const y0 = i * TILE, y1 = y0 + TILE;
+    seedFor(sc.k, L, i);
+    const few = (n) => {
+      const f = (n || 0) * (lay.wide ? 1 : 0.8);
+      return Math.floor(f) + (random() < f % 1 ? 1 : 0);
+    };
+    const anyY = () => between(y0, y1);
+
+    if (cast.grid) {
+      // DeuxTrois, coming soon: a squared ground and a few motes.
+      if (L === 2) {
+        for (let y = Math.ceil(y0 / 46) * 46; y < y1; y += 46) {
+          for (let x = 23; x < W; x += 46) b.add(x, y, 1.3, 0.13, 0, K.GRID, 0, false, 0, -1, 0, 0);
+        }
+      } else if (L === 1) {
+        for (let n = 0; n < few(cast.motes); n++) b.add(between(0, W), anyY(), between(0.9, 1.6), between(0.1, 0.25), 0, K.MOTE, 1, false, 0, -1, 0, 0);
+      }
+      return b.done(y0, y1);
+    }
+
+    // THE BARK of the trunks standing at this depth, continuous down the
+    // page: the bark's tile repeated, thinned to the trunk's width.
+    lay.trunks.forEach((t) => {
+      if (t.L !== L || !SHAPES.bark) return;
+      const s = t.w / 1000, bh = 4000 * s;
+      // Thinned to a density: a speck to every BARK_NEAR (or BARK_FAR) px².
+      const keep = Math.min(1, (t.w * t.w) / (287 * (L === 2 ? BARK_NEAR : BARK_FAR)));
+      const flat = SHAPES.bark.pts;
+      for (let rep = Math.floor(y0 / bh); rep * bh < y1; rep++) {
+        for (let j = 0; j < flat.length; j += 3) {
+          const py = rep * bh + flat[j + 1] * s;
+          if (py < y0 || py >= y1 || random() > keep) continue;
+          const w = flat[j + 2] / 9;
+          b.add(t.x - t.w / 2 + flat[j] * s, py, (L === 2 ? 1.45 : 1.1) * (0.8 + 0.4 * w), (L === 2 ? 0.5 : 0.24) * (0.45 + 0.55 * w),
+            C.BARK, K.BARK, 0, false, 0, -1, 0, 0);
+        }
+      }
+    });
+
+    if (L === 0) {
+      // THE MOTES — in the shafts of light where there are shafts (each a
+      // band leaning down the whole page), and about the room.
+      for (let n = 0; n < few(cast.motes); n++) {
+        const y = anyY();
+        let x, a;
+        if (lay.shafts.length && random() < 0.75) {
+          const sh = lay.shafts[Math.floor(random() * lay.shafts.length)];
+          const off = (random() + random() - 1);
+          const span = W + 400;
+          x = ((sh.x0 + sh.lean * y + off * sh.wide * 0.5) % span + span) % span - 200;
+          a = 0.12 + 0.42 * (1 - Math.abs(off));
+        } else {
+          x = between(0, W);
+          a = between(0.06, 0.2);
+        }
+        b.add(x, y, between(0.9, 1.9), a, C.LIGHT, K.MOTE, 1, false, 0, -1, 0, 0);
+      }
+    } else if (L === 1) {
+      // VINES from the window's edge, LOOSE LEAVES held in the air as if in
+      // water, FERNS at the edges, FIREFLIES.
+      for (let n = 0; n < few(cast.vines); n++) {
+        const left = random() < 0.5;
+        branch(b, left ? -4 : W + 4, anyY(), left ? 1 : -1, lay.wide ? between(0.3, 0.75) * lay.m : between(30, 80), z, sc);
+      }
+      for (let n = 0; n < few(cast.leaves); n++) {
+        if (!SHAPES.leaf) break;
+        const left = random() < 0.5;
+        stamp(b, SHAPES.leaf.pts, inMargin(lay, left), anyY(), between(11, 17) * z / 1000, between(0, 6.3), 1,
+          { size: 1.05, alpha: 0.3, col: C.LEAF, kind: K.LEAF, give: 1 });
+      }
+      for (let n = 0; n < few(cast.ferns); n++) {
+        const left = random() < 0.5;
+        fern(b, left ? between(-10, 6) : W - between(-10, 6), anyY(), left, z, between(120, 230) * z, 0.34);
+      }
+      for (let n = 0; n < few(cast.flies); n++) {
+        const left = random() < 0.5;
+        b.add(random() < 0.8 ? inMargin(lay, left) : between(0, W), anyY(), 1.7, between(0.32, 0.55), C.GLOW, K.FLY, 1.3, true, 0, -1, 0, 0);
+      }
+    } else {
+      // NEAR: what grows on the trunks — boughs with vines and moss, webs,
+      // roots — banks of mud with ferns, mushrooms and eyes; flowers and
+      // butterflies.
+      const near = lay.trunks.filter((t) => t.L === 2);
+      for (let n = 0; n < few(cast.branches); n++) {
+        if (!near.length) break;
+        const t = near[Math.floor(random() * near.length)];
+        const left = t.x < W / 2;
+        const toward = left ? 1 : -1;
+        const reach = lay.wide ? between(0.35, 0.8) * lay.m : between(40, 90);
+        branch(b, t.x + toward * t.w * 0.4, anyY(), toward, reach, z, sc);
+      }
+      for (let n = 0; n < few(cast.webs); n++) {
+        if (!near.length || !SHAPES.web) break;
+        const t = near[Math.floor(random() * near.length)];
+        const toward = t.x < W / 2 ? 1 : -1;
+        const r = between(45, 80) * z;
+        stamp(b, SHAPES.web.pts, t.x + toward * (t.w / 2 + r * 0.85), anyY(), r / 500, between(0, 6.3), 1,
+          { size: 1, alpha: 0.18, col: C.WEB, kind: K.WEB, give: 0.25, keep: 0.8 });
+      }
+      for (let n = 0; n < few(cast.roots); n++) {
+        if (!near.length || !SHAPES.root) break;
+        const t = near[Math.floor(random() * near.length)];
+        const left = t.x < W / 2;
+        const out = random() < 0.7 ? (left ? -1 : 1) : (left ? 1 : -1);
+        const a = between(0.25, 0.9);
+        stamp(b, SHAPES.root.pts, t.x + out * t.w * 0.3, anyY(), between(150, 280) * z / 1000, out < 0 ? -a : a, out,
+          { size: 1.2, alpha: 0.3, col: C.BARK, kind: K.ROOT, give: 0, keep: 0.8 });
+      }
+      for (let n = 0; n < few(cast.banks); n++) {
+        const left = random() < 0.5;
+        const bw = lay.wide ? between(0.6, 1.05) * lay.m : between(0.22, 0.34) * W;
+        const s = between(0.1, 0.14) * z;
+        const y = anyY();
+        const top = mudBank(b, left ? 0 : W, y, bw, left, s, sc);
+        const along = (f) => (left ? bw * f : W - bw * f);
+        for (let f = 0; f < 2; f++) fern(b, along(between(0.1, 0.6)), top + 4, left, z, between(110, 200) * z, 0.36);
+        if (cast.mushrooms) mushrooms(b, along(between(0.25, 0.75)), top + 2, 1 + Math.floor(random() * cast.mushrooms), z, sc);
+        if (cast.eyes && random() < cast.eyes * 0.8) eyes(b, along(between(0.3, 0.7)), top - between(24, 60) * z, z);
+      }
+      for (let n = 0; n < few(cast.flowers); n++) flower(b, inMargin(lay, random() < 0.5), anyY(), z);
+      for (let n = 0; n < few(cast.butterflies); n++) butterfly(b, inMargin(lay, random() < 0.5), anyY(), z);
+    }
+    return b.done(y0, y1);
+  }
+
+  // THE FLOOR at the foot of the page: a meadow in Strangers, mud in
+  // Prissana, deep mud in PRIN — with what grows in it.
+  function buildFloor(sc, top) {
+    const b = new Builder();
+    const lay = sc.lay, W = lay.W, z = lay.z, cast = sc.cast;
+    seedFor(sc.k, 9, 0);
+    if (cast.floor === "meadow") {
+      if (SHAPES.blade) {
+        const n = Math.round(W / (lay.wide ? 9 : 12));
+        for (let j = 0; j < n; j++) {
+          const x = between(0, W);
+          stamp(b, SHAPES.blade.pts, x, top + FLOOR + between(-6, 10), between(26, 64) * z / 1000, -Math.PI / 2 + between(-0.4, 0.4), 1,
+            { size: 1, alpha: 0.32, col: C.FERN, kind: K.BLADE, give: 0.9, keep: 0.7 });
+        }
+      }
+      for (let j = 0; j < (lay.wide ? 5 : 2); j++) flower(b, inMargin(lay, j % 2 === 0), top + between(40, 120), z);
+      for (let j = 0; j < (lay.wide ? 2 : 1); j++) butterfly(b, inMargin(lay, j % 2 === 1), top + between(20, 90), z);
+    } else if (cast.floor) {
+      const s = (cast.floor === "deep" ? 0.15 : 0.09) * z;
+      if (SHAPES.mud) {
+        for (let x0 = -between(0, 4000 * s); x0 < W; x0 += 4000 * s) {
+          const flat = SHAPES.mud.pts;
+          for (let j = 0; j < flat.length; j += 3) {
+            const w = flat[j + 2];
+            const wet = w >= 9;
+            b.add(x0 + flat[j] * s, top + FLOOR - 1000 * s * 0.8 + flat[j + 1] * s, wet ? 1.2 : 1.35, wet ? 0.62 : 0.16 + 0.05 * w,
+              wet ? C.WET : C.MUD, K.MUD, 0, false, 0, -1, 0, 0);
+          }
+        }
+      }
+      const ground = top + FLOOR - 1000 * s * 0.6;
+      for (let j = 0; j < (cast.floor === "deep" ? 3 : 2); j++) {
+        if (!SHAPES.root) break;
+        const left = j % 2 === 0;
+        stamp(b, SHAPES.root.pts, left ? between(0, W * 0.3) : W - between(0, W * 0.3), ground - between(0, 30), between(180, 320) * z / 1000,
+          left ? between(-0.2, 0.2) : Math.PI + between(-0.2, 0.2), 1, { size: 1.2, alpha: 0.3, col: C.BARK, kind: K.ROOT, give: 0, keep: 0.8 });
+      }
+      for (let j = 0; j < (lay.wide ? 5 : 3); j++) fern(b, inMargin(lay, j % 2 === 0), ground, j % 2 === 0, z, between(120, 220) * z, 0.38);
+      for (let j = 0; j < (lay.wide ? 3 : 1); j++) mushrooms(b, inMargin(lay, j % 2 === 1), ground, 2 + Math.floor(random() * 2), z, sc);
+      if (cast.eyes) for (let j = 0; j < (lay.wide ? 2 : 1); j++) eyes(b, inMargin(lay, j % 2 === 0), ground - between(50, 90) * z, z);
+    }
+    return b.done(top - 120, top + FLOOR + 60);
+  }
+
+  function tileAt(sc, L, i) {
+    let t = sc.tiles[L].get(i);
+    if (!t) { t = fillTile(sc, L, i); sc.tiles[L].set(i, t); }
+    return t;
+  }
+
+  // Every tile of a scene the window shows at this scroll (its floor too).
+  function forVisible(sc, scroll, fn) {
+    for (let L = 0; L < 3; L++) {
+      const d = LAYERS[L];
+      const from = scroll * d - 120, to = scroll * d + height + 120;
+      for (let i = Math.max(0, Math.floor(from / TILE)); i <= Math.floor(to / TILE); i++) fn(tileAt(sc, L, i), d);
+    }
+    if (sc.floor && sc.floor.y1 - scroll > -60 && sc.floor.y0 - scroll < height + 60) fn(sc.floor, 1);
+  }
+
+  /** At rest at once: nothing pushed, nothing open — while unseen. */
+  function rest(sc) {
+    if (!sc) return;
+    const one = (t) => {
+      t.ox.fill(0); t.oy.fill(0); t.vx.fill(0); t.vy.fill(0);
+      t.groups.forEach((g) => { g.open = 0; g.want = 0; g.eff = 0; g.flap = 0; });
+      t.busy = false;
+    };
+    sc.tiles.forEach((map) => map.forEach(one));
+    if (sc.floor) one(sc.floor);
+    sc.settling.clear();
+  }
+
+  // ------------------------------------------------------------
   // THE QUIET COMES IN AS THE GATE GOES: on the gate there is no writing to
-  // keep clear, and a speck over the middle of the window is at its whole
-  // strength; once a house is open, over the writing it is QUIET of it.
+  // keep clear; once a house is open, over the writing a speck is QUIET of
+  // itself.
   let calm = 0;
-
-  /** What is left of a speck where it stands, for the writing's sake. */
   function quietAt(x, y) {
     if (calm <= 0.001) return 1;
     const edge = width > COLUMN ? (width - COLUMN) / 2 : 0;
@@ -941,345 +1299,492 @@
     return 1 + (q - 1) * calm;
   }
 
-  // ============================================================
-  // MOVING A SCENE ON
-  // ============================================================
-  let handX = -9999, handY = -9999, handSeen = 0;
-  let scrolled = 0, lastScroll = window.scrollY || 0;
+  // ------------------------------------------------------------
+  // THE HAND. Its place, and how present it is (eased in and out).
+  const hand = { x: -9999, y: -9999, seen: false, in: 0 };
+  let hoverClock = 0;              // runs only while the hand is there
+  let lag = 0, lagV = 0;           // what hangs, trailing the scroll
 
-  function stepScene(s, dt, x0) {
-    s.clock += dt;
-    const t = s.clock;
-    // HOW THE HOUSE IS MOVING across the window — what a push does to
-    // the things hanging and floating in it: they lag behind it, and
-    // swing when it stops.
-    // A scene coming back onto the window starts from rest, not from a
-    // leap across it.
-    if (!s.awake) { s.awake = true; s.lastX = x0; s.vx = 0; }
-    const vx = dt > 0 ? (x0 - s.lastX) / dt : 0;
-    s.ax = dt > 0 ? (vx - s.vx) / dt : 0;
-    s.vx = vx;
-    s.lastX = x0;
-    const hx = handX - x0, hy = handY;
-    const lift = scrolled;
-
-    // Motes drift down their shafts and wander.
-    s.motes.forEach((m) => {
-      m.y += (m.drift * 0.35) * dt - lift * 0.04;
-      m.x += Math.sin(t * m.rate + m.phase) * 4 * dt - s.ax * 0.00003;
-      const dx = m.x - hx, dy = m.y - hy, d2 = dx * dx + dy * dy;
-      if (d2 < 90 * 90) { const d = Math.sqrt(d2) || 1; m.x += dx / d * 20 * dt; m.y += dy / d * 20 * dt; }
-      if (m.y > height + 20) {
-        m.y = -10;
-        if (m.ray) m.x = m.ray.x + m.ray.lean * m.y + (random() + random() - 1) * m.ray.wide * 0.5;
-      }
-      if (m.y < -30) m.y = height + 10;
-    });
-
-    // Vines: a rope of knots under gravity, a slow wind, the hand, the push.
-    s.vines.forEach((vine) => {
-      const knots = vine.knots;
-      const wind = Math.sin(t * 0.32 + vine.phase) * vine.sway + Math.sin(t * 0.81 + vine.phase * 2) * vine.sway * 0.35;
-      for (let j = 1; j < knots.length; j++) {
-        const kn = knots[j];
-        const vxk = (kn.x - kn.px) * 0.985, vyk = (kn.y - kn.py) * 0.985;
-        kn.px = kn.x; kn.py = kn.y;
-        kn.x += vxk + (wind * (j / knots.length) - s.ax * 0.04) * dt * dt;
-        kn.y += vyk + GRAVITY * dt * dt + lift * 0.0025 * (j / knots.length);
-        const dx = kn.x - hx, dy = kn.y - hy, d2 = dx * dx + dy * dy;
-        if (d2 < HAND * HAND) {
-          const d = Math.sqrt(d2) || 1, push = (HAND - d) * 0.08;
-          kn.x += dx / d * push; kn.y += dy / d * push * 0.5;
-        }
-      }
-      knots[0].x = vine.x; knots[0].y = -6;
-      for (let pass = 0; pass < 3; pass++) {
-        for (let j = 1; j < knots.length; j++) {
-          const a = knots[j - 1], b = knots[j];
-          const dx = b.x - a.x, dy = b.y - a.y;
-          const d = Math.sqrt(dx * dx + dy * dy) || 1;
-          const diff = (d - LINK) / d;
-          if (j === 1) { b.x -= dx * diff; b.y -= dy * diff; }
-          else { a.x += dx * diff * 0.5; a.y += dy * diff * 0.5; b.x -= dx * diff * 0.5; b.y -= dy * diff * 0.5; }
-        }
-        knots[0].x = vine.x; knots[0].y = -6;
-      }
-    });
-
-    // Ferns: sway, give way to the hand, swing on a spring as a house is
-    // pushed.
-    s.fronds.forEach((f) => {
-      const tipX = f.x + Math.sin(f.angle) * f.length * 0.7, tipY = f.y - Math.cos(f.angle) * f.length * 0.7;
-      const dx = tipX - hx, dy = tipY - hy;
-      const d = Math.sqrt(dx * dx + dy * dy);
-      const want = d < HAND * 1.6 ? (dx < 0 ? -1 : 1) * (1 - d / (HAND * 1.6)) * 0.45 : 0;
-      f.give += (want - f.give) * Math.min(1, dt * 5);
-      f.swingV += (-f.swing * 26 - f.swingV * 3.2 - s.ax * 0.0005) * dt;
-      f.swing += f.swingV * dt;
-    });
-
-    // Leaves fall, sway, tumble; the hand blows them, the scroll lifts them.
-    s.leaves.forEach((leaf, n) => {
-      leaf.turn += leaf.spin * dt;
-      leaf.flip += leaf.flipRate * dt;
-      leaf.vx += (-s.ax * 0.002 - leaf.vx * 0.8) * dt;
-      const dx = leaf.x - hx, dy = leaf.y - hy, d2 = dx * dx + dy * dy;
-      if (d2 < 130 * 130) { const d = Math.sqrt(d2) || 1; leaf.vx += dx / d * 260 * dt; leaf.vy += dy / d * 90 * dt; }
-      leaf.vy += (between(14, 30) - leaf.vy) * 0.4 * dt;
-      leaf.x += (leaf.vx + Math.sin(t * 0.9 + leaf.phase) * leaf.sway) * dt;
-      leaf.y += leaf.vy * dt - lift * 0.18;
-      if (leaf.y > height + 40 || leaf.x < -120 || leaf.x > width + 120 || leaf.y < -160) s.leaves[n] = newLeaf(s, false);
-    });
-
-    // Fireflies wander, and scatter from the hand.
-    s.flies.forEach((f) => {
-      f.wander += (random() - 0.5) * 2.4 * dt;
-      f.vx += Math.cos(f.wander) * 14 * dt - f.vx * 0.6 * dt - s.ax * 0.0012 * dt;
-      f.vy += Math.sin(f.wander) * 10 * dt - f.vy * 0.6 * dt;
-      const dx = f.x - hx, dy = f.y - hy, d2 = dx * dx + dy * dy;
-      if (d2 < 150 * 150) { const d = Math.sqrt(d2) || 1; f.vx += dx / d * 140 * dt; f.vy += dy / d * 140 * dt; }
-      f.x += f.vx * dt; f.y += f.vy * dt;
-      if (f.x < -20) f.x = width + 20; if (f.x > width + 20) f.x = -20;
-      if (f.y < height * 0.12) f.vy += 12 * dt; if (f.y > height + 10) f.y = height * 0.3;
-    });
-
-    // Butterflies flutter about, and come to the hand.
-    s.butterflies.forEach((b) => {
-      const near = handSeen > 0.5 && Math.hypot(b.x - hx, b.y - hy) < 320;
-      if (near) {
-        const want = Math.atan2(hy - 46 - b.y, hx + 30 - b.x);
-        let turn = want - b.heading;
-        turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-        b.heading += turn * Math.min(1, dt * 2.4);
-      } else {
-        b.heading += (random() - 0.5) * 3 * dt;
-        if (b.x < width * 0.05) b.heading = 0; if (b.x > width * 0.95) b.heading = Math.PI;
-        if (b.y < height * 0.12) b.heading = Math.PI / 2; if (b.y > height * 0.88) b.heading = -Math.PI / 2;
-      }
-      const speed = near && Math.hypot(b.x - hx, b.y - hy) < 70 ? 10 : 46;
-      b.vx += (Math.cos(b.heading) * speed - b.vx) * Math.min(1, dt * 2) - s.ax * 0.0014 * dt;
-      b.vy += (Math.sin(b.heading) * speed - b.vy) * Math.min(1, dt * 2);
-      b.flap += dt * (near ? 9 : 13);
-      b.x += b.vx * dt; b.y += (b.vy + Math.sin(b.flap * 0.5) * 12) * dt;
-    });
-
-    // The eyes, opening now and then in the ferns, gone when the hand comes.
-    const e = s.eyes;
-    if (e) {
-      e.next -= dt;
-      if (e.want === 0 && e.next <= 0 && s.fronds.length) {
-        const f = s.fronds[Math.floor(random() * s.fronds.length)];
-        e.x = Math.max(30, Math.min(width - 30, f.x + Math.sin(f.angle) * f.length * between(0.25, 0.5) + between(-30, 30)));
-        e.y = height - f.length * between(0.18, 0.4);
-        e.want = 1; e.until = between(3.2, 5.5); e.blink = between(0.8, 2);
-      }
-      if (e.want) {
-        e.until -= dt;
-        e.blink -= dt;
-        if (e.blink < -0.16) e.blink = between(1.2, 2.6);
-        if (e.until <= 0 || (handSeen > 0.3 && Math.hypot(e.x - hx, e.y - hy) < 170)) {
-          e.want = 0; e.next = between(9, 20);
-        }
-      }
-      e.shown += (e.want - e.shown) * Math.min(1, dt * (e.want ? 1.6 : 6));
-    }
-
-    s.mist.forEach((m) => {
-      m.x += (m.drift - s.ax * 0.0006) * dt;
-      if (m.x < -m.r * 1.5) m.x = width + m.r; if (m.x > width + m.r * 1.5) m.x = -m.r;
-    });
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  function groupAlpha(g) {
+    if (g.type === "eye") return 0.1 + 0.9 * g.eff;
+    if (g.type === "cap") return 0.7 + 0.3 * g.eff;
+    return 0.8 + 0.2 * Math.min(1, g.open * 1.4);
   }
 
-  // ============================================================
-  // DRAWING A SCENE
-  // ============================================================
-  function drawScene(s, x0, reading, lit, clip) {
-    const pal = s.pal;
-    const gain = pal.gain * lit;
-    ink.save();
-    ink.translate(x0, 0);
-    if (clip) {
-      ink.beginPath();
-      clip.forEach((p, n) => (n ? ink.lineTo(p[0] - x0, p[1]) : ink.moveTo(p[0] - x0, p[1])));
-      ink.closePath();
-      ink.clip();
-    } else {
-      ink.beginPath();
-      ink.rect(0, 0, width, height);
-      ink.clip();
-    }
-    ink.globalCompositeOperation = pal.blend;
-    const t = s.clock;
-    const q = (x, y) => quietAt(x + x0, y);
-
-    // The mist.
-    s.mist.forEach((m) => {
-      const a = m.alpha * gain * (pal.blend === "lighter" ? 1 : 1.4);
-      if (a < 0.004) return;
-      ink.globalAlpha = a * q(m.x, m.y);
-      ink.drawImage(pal.blend === "lighter" ? s.glowInk : s.glowWarm, m.x - m.r, m.y - m.r * 0.55, m.r * 2, m.r * 1.1);
-    });
-
-    // The grid (DeuxTrois' minimal ground).
-    if (s.grid) {
-      ink.fillStyle = s.inkStyle;
-      const cell = 46;
-      for (let y = cell / 2; y < height; y += cell) {
-        for (let x = cell / 2; x < width; x += cell) {
-          const d = Math.hypot(x - (handX - x0), y - handY);
-          const near = d < 180 ? 1 - d / 180 : 0;
-          ink.globalAlpha = (0.1 + near * 0.35) * gain * q(x, y);
-          const sz = 1.2 + near * 1.4;
-          ink.fillRect(x - sz / 2, y - sz / 2, sz, sz);
-        }
-      }
-    }
-
-    // The motes, lit where the shafts are.
-    ink.fillStyle = s.warmStyle;
-    s.motes.forEach((m) => {
-      let light = 0.25;
-      if (m.ray) {
-        const along = m.ray.x + m.ray.lean * m.y;
-        const off = Math.abs(m.x - along) / (m.ray.wide * 0.5);
-        light = Math.max(0.15, 1 - off) * (1 - Math.max(0, m.y) / height * 0.55);
-      }
-      const tw = 0.75 + 0.25 * Math.sin(t * m.rate * 3 + m.phase);
-      const a = m.base * light * tw * gain;
-      if (a < 0.01) return;
-      ink.globalAlpha = Math.min(1, a * q(m.x, m.y));
-      ink.fillRect(m.x, m.y, m.size, m.size);
-    });
-
-    // The vines and their leaves.
-    ink.fillStyle = s.inkStyle;
-    s.vines.forEach((vine) => {
-      const knots = vine.knots;
-      for (let j = 1; j < knots.length; j++) {
-        const a = knots[j - 1], b = knots[j];
-        const fade = j > knots.length - 4 ? (knots.length - j) / 4 : 1;
-        for (let h = 0; h < 2; h++) {
-          const f = h / 2;
-          const x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
-          ink.globalAlpha = vine.alpha * fade * gain * q(x, y);
-          ink.fillRect(x - 0.6, y - 0.6, 1.3, 1.3);
-        }
-      }
-      vine.leaves.forEach((leaf) => {
-        const a = knots[leaf.at - 1], b = knots[leaf.at];
-        if (!a || !b) return;
-        const ang = Math.atan2(b.y - a.y, b.x - a.x) + leaf.side * leaf.turn;
-        const cos = Math.cos(ang), sin = Math.sin(ang);
-        const alpha = vine.alpha * 0.85 * gain * q(b.x, b.y);
-        if (alpha < 0.01) return;
-        ink.globalAlpha = alpha;
-        for (let i = 0; i < LEAF.length; i++) {
-          const u = LEAF[i][0] * leaf.size, w = LEAF[i][1] * leaf.size;
-          ink.fillRect(b.x + u * cos - w * sin - 0.5, b.y + u * sin + w * cos - 0.5, 1.1, 1.1);
-        }
-      });
-    });
-
-    // The ferns: a curved stem, its pinnae either side, longest in its
-    // middle, the whole bending further towards its tip.
-    s.fronds.forEach((f) => {
-      const sway = Math.sin(t * f.rate + f.phase) * 0.05 + f.give + f.swing;
-      let x = f.x, y = f.y;
-      let ang = f.angle;
-      const seg = f.length / f.pinnae;
-      for (let i = 0; i < f.pinnae; i++) {
-        const u = i / f.pinnae;
-        ang += (f.bend + sway * 1.6) / f.pinnae;
-        const nx = x + Math.sin(ang) * seg, ny = y - Math.cos(ang) * seg;
-        const alpha = f.alpha * gain * q(nx, ny) * (u > 0.85 ? (1 - u) / 0.15 : 1);
-        if (alpha > 0.01) {
-          ink.globalAlpha = alpha;
-          ink.fillRect(nx - 0.7, ny - 0.7, 1.5, 1.5);
-          ink.fillRect((x + nx) / 2 - 0.6, (y + ny) / 2 - 0.6, 1.2, 1.2);
-          const reach = seg * 2.6 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.1 + 0.08)), 0.8);
-          ink.globalAlpha = alpha * 0.85;
-          for (let side = -1; side <= 1; side += 2) {
-            // Each leaflet points out and a little up the stem, drooping
-            // the more the further out it is.
-            const pa = ang + side * (1.15 - u * 0.35) - sway * 0.4;
-            const ps = Math.sin(pa), pc = Math.cos(pa);
-            for (let p = 0; p < PINNA.length; p++) {
-              const r = PINNA[p][0] * reach, w = PINNA[p][1] * reach;
-              const droop = r * r * 0.0035;
-              ink.fillRect(nx + ps * r + pc * w - 0.5, ny - pc * r + ps * w + droop - 0.5, 1.1, 1.1);
-            }
+  /** What the hand does to one tile this frame: its springs and its
+      morphs. `there`: the hand is on the window. Returns whether anything
+      in it is still moving. */
+  function stepTile(t, d, scroll, there, dt) {
+    let busy = false;
+    const dy = scroll * d;
+    const near = there && hand.y > t.y0 - dy - REACH - 60 && hand.y < t.y1 - dy + REACH + 60;
+    if (near || t.busy) {
+      let moving = false;
+      const r2 = REACH * REACH;
+      for (let p = 0; p < t.n; p++) {
+        const give = t.give[p];
+        if (give === 0) continue;
+        let tx = 0, ty = 0;
+        if (near) {
+          const dx = t.x[p] - hand.x, ddy = t.y[p] - dy - hand.y;
+          const d2 = dx * dx + ddy * ddy;
+          if (d2 < r2) {
+            const dd = Math.sqrt(d2) || 1;
+            const f = 1 - dd / REACH;
+            const push = f * f * PUSH_MOST * give * hand.in;
+            tx = dx / dd * push; ty = ddy / dd * push;
           }
         }
-        x = nx; y = ny;
-      }
-    });
-
-    // The falling leaves.
-    s.leaves.forEach((leaf) => {
-      const alpha = leaf.alpha * gain * q(leaf.x, leaf.y);
-      if (alpha < 0.01) return;
-      ink.globalAlpha = alpha;
-      const cos = Math.cos(leaf.turn), sin = Math.sin(leaf.turn);
-      const squash = Math.cos(leaf.flip);
-      for (let i = 0; i < LEAF.length; i++) {
-        const u = (LEAF[i][0] - 0.5) * leaf.size, w = LEAF[i][1] * leaf.size * squash;
-        ink.fillRect(leaf.x + u * cos - w * sin - 0.5, leaf.y + u * sin + w * cos - 0.5, 1.1, 1.1);
-      }
-    });
-
-    // The butterflies: two pairs of wings, beating.
-    ink.fillStyle = s.warmStyle;
-    s.butterflies.forEach((b) => {
-      const alpha = 0.7 * gain * q(b.x, b.y);
-      if (alpha < 0.01) return;
-      ink.globalAlpha = alpha;
-      const open = 0.25 + 0.75 * Math.abs(Math.sin(b.flap));
-      const dir = Math.atan2(b.vy, b.vx) + Math.PI / 2;
-      const cos = Math.cos(dir), sin = Math.sin(dir);
-      for (let side = -1; side <= 1; side += 2) {
-        for (let i = 0; i < 9; i++) {
-          const ring = i / 9 * Math.PI * 2;
-          const fore = Math.sin(ring) > -0.2;
-          const r = b.size * (fore ? 1 : 0.7);
-          const wx = side * (0.2 + Math.abs(Math.cos(ring))) * r * open;
-          const wy = Math.sin(ring) * r * 0.75 - (fore ? 1 : -2);
-          ink.fillRect(b.x + wx * cos - wy * sin - 0.6, b.y + wx * sin + wy * cos - 0.6, 1.3, 1.3);
+        let ox = t.ox[p], oy = t.oy[p], vx = t.vx[p], vy = t.vy[p];
+        if (tx === 0 && ty === 0 && ox * ox + oy * oy < 0.004 && vx * vx + vy * vy < 0.004) {
+          if (ox !== 0 || oy !== 0 || vx !== 0 || vy !== 0) { t.ox[p] = 0; t.oy[p] = 0; t.vx[p] = 0; t.vy[p] = 0; }
+          continue;
         }
+        vx += ((tx - ox) * SPRING - vx * DAMP) * dt;
+        vy += ((ty - oy) * SPRING - vy * DAMP) * dt;
+        t.ox[p] = ox + vx * dt; t.oy[p] = oy + vy * dt; t.vx[p] = vx; t.vy[p] = vy;
+        moving = true;
       }
-      ink.fillRect(b.x - 0.6, b.y - 0.6, 1.3, 1.3);
-    });
-
-    // The fireflies, each a point and a glow, blinking.
-    s.flies.forEach((f) => {
-      const blink = Math.pow(Math.max(0, Math.sin(t * f.rate * 2 + f.phase)), 3);
-      const alpha = (0.18 + blink * 0.82) * gain * q(f.x, f.y);
-      if (alpha < 0.02) return;
-      ink.globalAlpha = alpha * 0.55;
-      ink.drawImage(s.glowWarm, f.x - 9, f.y - 9, 18, 18);
-      ink.globalAlpha = alpha;
-      ink.fillRect(f.x - 0.8, f.y - 0.8, 1.6, 1.6);
-    });
-
-    // The eyes.
-    const e = s.eyes;
-    if (e && e.shown > 0.02) {
-      const shut = e.blink < 0 ? 0.15 : 1;
-      const alpha = e.shown * gain * q(e.x, e.y);
-      ink.globalAlpha = alpha * 0.5;
-      ink.drawImage(s.glowWarm, e.x - 12, e.y - 8, 14, 14);
-      ink.drawImage(s.glowWarm, e.x - 2, e.y - 8, 14, 14);
-      ink.globalAlpha = alpha;
-      ink.fillRect(e.x - 6, e.y - 1 * shut, 2.2, 2 * shut);
-      ink.fillRect(e.x + 4, e.y - 1 * shut, 2.2, 2 * shut);
+      t.busy = moving;
+      if (moving) busy = true;
     }
-
-    ink.restore();
+    for (let n = 0; n < t.groups.length; n++) {
+      const g = t.groups[n];
+      let want = 0;
+      if (there) {
+        const dist = Math.hypot(g.x - hand.x, g.y - dy - hand.y);
+        want = g.type === "eye" ? (dist < g.reach && dist > 74 ? 1 : 0) : (dist < g.reach ? 1 : 0);
+        want *= hand.in > 0.4 ? 1 : 0;
+      }
+      g.want = want;
+      if (Math.abs(want - g.open) > 0.002) {
+        const rate = want > g.open ? (g.type === "eye" ? 1.4 : 2.6) : (g.type === "eye" ? 4 : 1.3);
+        g.open += (want - g.open) * Math.min(1, dt * rate * 2);
+        busy = true;
+      } else g.open = want;
+      if (g.type === "wing") {
+        if (g.open > 0.01) { g.flap += dt * (want ? 11 : 6); busy = true; } else g.flap = 0;
+        g.eff = g.open * (0.45 + 0.55 * Math.abs(Math.cos(g.flap)));
+      } else g.eff = easeOut(g.open);
+    }
+    return busy;
   }
 
+  /** What the hand does to a scene this frame — and what it set moving
+      that has since gone off the window goes on coming to rest there, so
+      nothing is found still moving when it is scrolled back to. */
+  function stepHand(sc, scroll, dt) {
+    let busy = false;
+    const there = hand.in > 0.01 && !REDUCE;
+    const seen = new Set();
+    forVisible(sc, scroll, (t, d) => {
+      seen.add(t);
+      if (stepTile(t, d, scroll, there, dt)) { busy = true; sc.settling.set(t, d); } else sc.settling.delete(t);
+    });
+    sc.settling.forEach((d, t) => {
+      if (seen.has(t)) return;
+      if (stepTile(t, d, scroll, false, dt)) busy = true; else sc.settling.delete(t);
+    });
+    return busy;
+  }
+
+  // ------------------------------------------------------------
+  // A SINK: the particles to draw this frame, worked out — on the window,
+  // their size, colour and strength, and whether they glow.
+  function Sink() { this.n = 0; this.cap = 0; this.grow(4096); }
+  Sink.prototype.grow = function (cap) {
+    const keep = this.n ? this : null;
+    const f = (old) => { const a = new Float32Array(cap); if (old) a.set(old.subarray(0, this.n)); return a; };
+    this.x = f(keep && keep.x); this.y = f(keep && keep.y); this.s = f(keep && keep.s);
+    this.r = f(keep && keep.r); this.g = f(keep && keep.g); this.b = f(keep && keep.b); this.a = f(keep && keep.a);
+    const gl = new Uint8Array(cap);
+    if (keep) gl.set(this.glow.subarray(0, this.n));
+    this.glow = gl;
+    this.cap = cap;
+  };
+  Sink.prototype.push = function (x, y, s, r, g, b, a, glow) {
+    if (this.n === this.cap) this.grow(this.cap * 2);
+    const n = this.n++;
+    this.x[n] = x; this.y[n] = y; this.s[n] = s; this.r[n] = r; this.g[n] = g; this.b[n] = b; this.a[n] = a; this.glow[n] = glow;
+  };
+
+  // Is (x, y) inside a band's outline? (convex; its edges worked out once)
+  function edgesOf(poly) {
+    if (!poly || poly.length < 3) return null;
+    let area = 0;
+    poly.forEach((p, n) => { const q = poly[(n + 1) % poly.length]; area += p[0] * q[1] - q[0] * p[1]; });
+    const sign = area >= 0 ? 1 : -1;
+    return poly.map((p, n) => {
+      const q = poly[(n + 1) % poly.length];
+      return [p[0], p[1], (q[0] - p[0]) * sign, (q[1] - p[1]) * sign];
+    });
+  }
+  function inside(edges, x, y) {
+    for (let n = 0; n < edges.length; n++) {
+      const e = edges[n];
+      if (e[2] * (y - e[1]) - e[3] * (x - e[0]) < 0) return false;
+    }
+    return true;
+  }
+
+  /** The particles of a scene the window shows at `scroll`, into `sink`. */
+  function gather(sc, scroll, sink, o) {
+    const ink = sc.ink, hs = sc.house;
+    const lamp = o.hand && hand.in > 0.01 && !REDUCE;
+    const floorFade = sc.floor ? clamp((performance.now() - sc.floorBorn) / 700, 0, 1) : 1;
+    forVisible(sc, scroll, (t, d) => {
+      const dy = scroll * d;
+      const fade = t === sc.floor ? floorFade : 1;
+      for (let p = 0; p < t.n; p++) {
+        let sx = t.x[p] + t.ox[p], sy = t.y[p] - dy + t.oy[p];
+        const sw = t.swing[p];
+        if (sw !== 0) { sy += lag * sw; sx += lag * sw * 0.35 * ((p % 7) - 3) / 3; }
+        let af = fade;
+        const gi = t.g[p];
+        if (gi >= 0) {
+          const g = t.groups[gi];
+          sx += t.ax[p] * g.eff; sy += t.ay[p] * g.eff;
+          af *= groupAlpha(g);
+        }
+        if (sy < -30 || sy > height + 30 || sx < -30 || sx > width + 30) continue;
+        if (o.clip && !inside(o.clip, sx, sy)) continue;
+        let a = t.a[p] * hs.gain * af * o.lit * quietAt(sx, sy);
+        let s = t.s[p];
+        if (lamp) {
+          const ddx = sx - hand.x, ddy = sy - hand.y, d2 = ddx * ddx + ddy * ddy;
+          if (d2 < LAMP * LAMP) {
+            const f = 1 - Math.sqrt(d2) / LAMP;
+            const lit = f * f * hand.in;
+            a *= 1 + hs.lamp * lit * (t.c[p] === C.WEB ? 2.4 : 1);
+            s *= 1 + 0.3 * lit;
+            if (t.glow[p]) a *= 1 + 0.55 * lit * Math.sin(hoverClock * 6 + p * 1.7);
+          }
+        }
+        if (a < 0.008) continue;
+        const col = ink[t.c[p]];
+        sink.push(sx, sy, s, col[0], col[1], col[2], a > 1 ? 1 : a, t.glow[p]);
+      }
+    });
+  }
+
+  // ------------------------------------------------------------
+  // THE MORPH'S PARTICLES: what was seen of the house being left, and what
+  // will be seen of the one arriving, paired near to near (both put in the
+  // order of a curve that keeps neighbours together, a Morton order), each
+  // carried from the one to the other on a current, as if under water.
+  const morphA = new Sink(), morphB = new Sink();
+  let pairs = null;
+  const MORPH_SPREAD = 0.38;       // how far apart in time the particles set off
+
+  function mortonOrder(sink) {
+    const n = sink.n;
+    const key = new Uint32Array(n);
+    for (let i = 0; i < n; i++) {
+      let x = clamp(Math.round(sink.x[i] / 20) + 64, 0, 1023), y = clamp(Math.round(sink.y[i] / 20) + 64, 0, 1023);
+      let k = 0;
+      for (let bit = 0; bit < 10; bit++) k |= ((x >> bit) & 1) << (2 * bit) | ((y >> bit) & 1) << (2 * bit + 1);
+      key[i] = k;
+    }
+    const order = Array.from({ length: n }, (_, i) => i);
+    order.sort((p, q) => key[p] - key[q]);
+    return order;
+  }
+  function pairUp(A, B) {
+    const oa = mortonOrder(A), ob = mortonOrder(B);
+    const n = Math.max(A.n, B.n);
+    const ia = new Int32Array(n), ib = new Int32Array(n), delay = new Float32Array(n), turn = new Float32Array(n);
+    for (let k = 0; k < n; k++) {
+      ia[k] = A.n ? oa[Math.floor(k * A.n / n)] : -1;
+      ib[k] = B.n ? ob[Math.floor(k * B.n / n)] : -1;
+      const h = Math.sin(k * 12.9898) * 43758.5453;
+      delay[k] = (h - Math.floor(h)) * MORPH_SPREAD;
+      turn[k] = Math.sin(k * 0.37) * 3.1;
+    }
+    return { n: n, ia: ia, ib: ib, delay: delay, turn: turn, kA: A.n / Math.max(1, n), kB: B.n / Math.max(1, n) };
+  }
+  function drawMorph(T, sink) {
+    const P = pairs, A = morphA, B = morphB;
+    if (!P) return;
+    for (let k = 0; k < P.n; k++) {
+      let u = clamp((T - P.delay[k]) / (1 - MORPH_SPREAD), 0, 1);
+      u = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      const a = P.ia[k], b = P.ib[k];
+      const wave = Math.sin(Math.PI * u);
+      if (a < 0) {
+        sink.push(B.x[b], B.y[b] + (1 - u) * 14, B.s[b], B.r[b], B.g[b], B.b[b], B.a[b] * u, B.glow[b]);
+        continue;
+      }
+      if (b < 0) {
+        sink.push(A.x[a], A.y[a] + u * 14, A.s[a], A.r[a], A.g[a], A.b[a], A.a[a] * (1 - u), A.glow[a]);
+        continue;
+      }
+      const th = Math.sin(A.x[a] * 0.0047 + A.y[a] * 0.0031) * 2.4 + P.turn[k];
+      const x = A.x[a] + (B.x[b] - A.x[a]) * u + Math.cos(th) * wave * 30;
+      const y = A.y[a] + (B.y[b] - A.y[a]) * u + Math.sin(th) * wave * 22 + wave * 12;
+      const v = 1 - u;
+      const alpha = (A.a[a] * P.kA * v + B.a[b] * P.kB * u) * (1 - 0.3 * wave);
+      sink.push(x, y, A.s[a] * v + B.s[b] * u, A.r[a] * v + B.r[b] * u, A.g[a] * v + B.g[b] * u, A.b[a] * v + B.b[b] * u,
+        alpha, u < 0.5 ? A.glow[a] : B.glow[b]);
+    }
+  }
+
+  // ------------------------------------------------------------
+  // THE DRAWING. Two canvases in a box laid over the whole page; whichever
+  // draws is shown (`data-engine` on the box: three or canvas).
+  const jungleBox = document.createElement("div");
+  jungleBox.className = "lom-jungle-box";
+  jungleBox.setAttribute("aria-hidden", "true");
+  const canvas = document.createElement("canvas");
+  canvas.className = "lom-jungle";
+  const glCanvas = document.createElement("canvas");
+  glCanvas.className = "lom-jungle lom-jungle-gl";
+  glCanvas.hidden = true;
+  jungleBox.append(canvas, glCanvas);
+  main.before(jungleBox);
+  const ink = canvas.getContext("2d");
+  const sink = new Sink();
+  let gfx = null;                  // three.js, once it has come
+  let laidAt = -1;                 // where the canvases were laid on the page
+
+  // ON A PLAIN CANVAS: a speck is a square, a glow a soft sprite; colours
+  // cached as strings, a few dozen of them.
+  const styles = new Map(), sprites = new Map();
+  const keyOf = (r, g, b) => ((r * 31 + 0.5) | 0) << 10 | ((g * 31 + 0.5) | 0) << 5 | ((b * 31 + 0.5) | 0);
+  function styleOf(key) {
+    let s = styles.get(key);
+    if (!s) {
+      s = "rgb(" + Math.round(((key >> 10) & 31) / 31 * 255) + "," + Math.round(((key >> 5) & 31) / 31 * 255) + "," + Math.round((key & 31) / 31 * 255) + ")";
+      styles.set(key, s);
+    }
+    return s;
+  }
+  function spriteOf(key) {
+    let c = sprites.get(key);
+    if (!c) {
+      c = document.createElement("canvas");
+      c.width = c.height = 48;
+      const g = c.getContext("2d");
+      const rgb = styleOf(key).slice(4, -1);
+      const f = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+      f.addColorStop(0, "rgba(" + rgb + ",0.9)");
+      f.addColorStop(0.25, "rgba(" + rgb + ",0.3)");
+      f.addColorStop(1, "rgba(" + rgb + ",0)");
+      g.fillStyle = f;
+      g.fillRect(0, 0, 48, 48);
+      sprites.set(key, c);
+    }
+    return c;
+  }
+  function draw2d(S, dark) {
+    if (!ink) return;
+    ink.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ink.globalCompositeOperation = "source-over";
+    ink.globalAlpha = 1;
+    ink.clearRect(0, 0, width, height);
+    let last = -1;
+    for (let i = 0; i < S.n; i++) {
+      if (S.glow[i]) continue;
+      const key = keyOf(S.r[i], S.g[i], S.b[i]);
+      if (key !== last) { ink.fillStyle = styleOf(key); last = key; }
+      ink.globalAlpha = S.a[i];
+      const s = S.s[i];
+      ink.fillRect(S.x[i] - s / 2, S.y[i] - s / 2, s, s);
+    }
+    ink.globalCompositeOperation = dark ? "source-over" : "lighter";
+    for (let i = 0; i < S.n; i++) {
+      if (!S.glow[i]) continue;
+      const key = keyOf(S.r[i], S.g[i], S.b[i]);
+      const s = S.s[i] * 7;
+      ink.globalAlpha = S.a[i] * 0.6;
+      ink.drawImage(spriteOf(key), S.x[i] - s, S.y[i] - s, s * 2, s * 2);
+      ink.globalAlpha = S.a[i];
+      ink.fillStyle = styleOf(key);
+      ink.fillRect(S.x[i] - 0.8, S.y[i] - 0.8, 1.6, 1.6);
+    }
+  }
+
+  // ON THE GRAPHICS CARD, with three.js: two clouds of points, the specks
+  // (laid over what is behind them) and the glows (added to it), their
+  // buffers rewritten with what this frame shows.
+  const VERT = "attribute float aSize; attribute vec4 aColor; uniform float uRatio; uniform float uGrow; varying vec4 vColor;" +
+    "void main(){ vColor = aColor; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);" +
+    " gl_PointSize = max(1.0, aSize * uRatio * uGrow); }";
+  const FRAG = "varying vec4 vColor; void main(){ gl_FragColor = vec4(vColor.rgb * vColor.a, vColor.a); }";
+  const FRAG_GLOW = "varying vec4 vColor; void main(){ vec2 c = gl_PointCoord - 0.5; float r = length(c) * 2.0;" +
+    " float f = exp(-r * r * 6.0) * 0.55 + smoothstep(0.16, 0.0, r); gl_FragColor = vec4(vColor.rgb * vColor.a * f, 0.0); }";
+  function makeGL(T) {
+    let renderer;
+    try {
+      renderer = new T.WebGLRenderer({ canvas: glCanvas, alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
+    } catch (e) { return null; }
+    const gl = renderer.getContext();
+    if (!gl) return null;
+    renderer.setClearColor(0x000000, 0);
+    const scene = new T.Scene();
+    const camera = new T.OrthographicCamera(0, 1, 0, 1, -10, 10);
+    const cloud = (glow) => {
+      const geo = new T.BufferGeometry();
+      const mat = new T.ShaderMaterial({
+        uniforms: { uRatio: { value: 1 }, uGrow: { value: glow ? 14 : 1 } },
+        vertexShader: VERT, fragmentShader: glow ? FRAG_GLOW : FRAG,
+        transparent: true, depthTest: false, depthWrite: false,
+        blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: glow ? T.OneFactor : T.OneMinusSrcAlphaFactor,
+      });
+      const pts = new T.Points(geo, mat);
+      pts.frustumCulled = false;
+      scene.add(pts);
+      return { geo: geo, mat: mat, cap: 0, pos: null, col: null, size: null };
+    };
+    const base = cloud(false), glows = cloud(true);
+    const room = (c, n) => {
+      if (n <= c.cap) return;
+      let cap = 1024;
+      while (cap < n) cap *= 2;
+      c.cap = cap;
+      c.pos = new Float32Array(cap * 3); c.col = new Float32Array(cap * 4); c.size = new Float32Array(cap);
+      ["position", "aColor", "aSize"].forEach((name, j) => {
+        const attr = new T.BufferAttribute([c.pos, c.col, c.size][j], [3, 4, 1][j]);
+        attr.setUsage(T.DynamicDrawUsage);
+        c.geo.setAttribute(name, attr);
+      });
+    };
+    let compiled = false;
+    return {
+      size(W, H, r) {
+        renderer.setPixelRatio(r);
+        renderer.setSize(W, H, false);
+        camera.right = W; camera.bottom = H; camera.updateProjectionMatrix();
+        base.mat.uniforms.uRatio.value = r; glows.mat.uniforms.uRatio.value = r;
+      },
+      draw(S, dark) {
+        let nb = 0, ng = 0;
+        for (let i = 0; i < S.n; i++) if (S.glow[i]) ng++; else nb++;
+        room(base, nb); room(glows, ng);
+        let jb = 0, jg = 0;
+        for (let i = 0; i < S.n; i++) {
+          const c = S.glow[i] ? glows : base;
+          const j = S.glow[i] ? jg++ : jb++;
+          c.pos[j * 3] = S.x[i]; c.pos[j * 3 + 1] = S.y[i]; c.pos[j * 3 + 2] = 0;
+          c.col[j * 4] = S.r[i]; c.col[j * 4 + 1] = S.g[i]; c.col[j * 4 + 2] = S.b[i]; c.col[j * 4 + 3] = S.glow[i] ? S.a[i] * (dark ? 0.5 : 1) : S.a[i];
+          c.size[j] = S.s[i];
+        }
+        [[base, nb], [glows, ng]].forEach(([c, n]) => {
+          c.geo.setDrawRange(0, n);
+          if (!c.cap) return;
+          c.geo.attributes.position.needsUpdate = true;
+          c.geo.attributes.aColor.needsUpdate = true;
+          c.geo.attributes.aSize.needsUpdate = true;
+        });
+        renderer.render(scene, camera);
+        if (!compiled) {
+          compiled = true;
+          // A shader that would not compile leaves nothing drawn: step aside.
+          const programs = renderer.info.programs || [];
+          if (programs.some((p) => p.diagnostics && !p.diagnostics.runnable)) return false;
+        }
+        return true;
+      },
+      lost: () => gl.isContextLost(),
+    };
+  }
+  function upgrade() {
+    if (gfx || !window.THREE || new URLSearchParams(window.location.search).get("gl") === "off") return;
+    const made = makeGL(window.THREE);
+    if (!made) return;
+    gfx = made;
+    gfx.size(width, height, ratio);
+    jungleBox.dataset.engine = "three";
+    need();
+  }
+  glCanvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    gfx = null;
+    jungleBox.dataset.engine = "canvas";
+    canvas.hidden = false; glCanvas.hidden = true;
+    need();
+  });
+  glCanvas.addEventListener("webglcontextrestored", () => { upgrade(); });
+  function loadThree() {
+    jungleBox.dataset.engine = "canvas";
+    if (window.THREE) { upgrade(); return; }
+    const script = document.createElement("script");
+    script.src = THREE_SRC;
+    script.async = true;
+    script.onload = upgrade;
+    document.head.appendChild(script);
+  }
+
+  let drawnFrames = 0, signature = 0;
+  function render(scroll) {
+    const dark = sceneShown() ? sceneShown().house.dark : false;
+    // Laid where the page is scrolled now, so it goes with the page.
+    if (scroll !== laidAt) {
+      laidAt = scroll;
+      const t = "translate3d(0," + scroll + "px,0)";
+      canvas.style.transform = t;
+      glCanvas.style.transform = t;
+    }
+    let ok = false;
+    if (gfx) {
+      ok = gfx.draw(sink, dark);
+      if (!ok) gfx = null;
+    }
+    canvas.hidden = ok;
+    glCanvas.hidden = !ok;
+    if (!ok) draw2d(sink, dark);
+    jungleBox.dataset.engine = ok ? "three" : "canvas";
+    drawnFrames++;
+    let sum = 0;
+    for (let i = 0; i < sink.n; i += 7) sum += sink.x[i] * 0.31 + sink.y[i] * 0.17 + sink.a[i];
+    signature = Math.round(sum * 100) / 100;
+  }
+  const sceneShown = () => (on >= 0 ? scenes[KEYS[on]] : null);
+
+  // ------------------------------------------------------------
+  function sizeAll() {
+    const w = window.innerWidth, h = window.innerHeight;
+    ratio = Math.min(w < 700 ? 1.5 : 2, window.devicePixelRatio || 1);
+    const same = w === width;
+    width = w; height = h;
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    glCanvas.style.width = w + "px";
+    glCanvas.style.height = h + "px";
+    if (gfx) gfx.size(w, h, ratio);
+    if (!same || !scenes[KEYS[0]]) {
+      KEYS.forEach((key, k) => { scenes[key] = sceneFor(key, k); });
+      placeFloor(true);
+    }
+    if (on < 0 && !gate.hidden) layGate(opening ? openingE() : 0);
+    laidAt = -1;
+    need();
+  }
+
+  // THE FLOOR stands at the foot of the page shown, and moves when the page
+  // grows or shrinks (a fragrance opened, a fold).
+  function placeFloor(force) {
+    if (on < 0 || moving) return;
+    const sc = scenes[KEYS[on]];
+    if (!sc) return;
+    const top = document.documentElement.scrollHeight - FLOOR;
+    if (!force && Math.abs(sc.floorTop - top) < 24) return;
+    const visible = sc.floor && sc.floor.y1 - window.scrollY > 0 && sc.floor.y0 - window.scrollY < height;
+    sc.floor = buildFloor(sc, top);
+    sc.floorTop = top;
+    sc.floorBorn = visible || !sc.floor ? 0 : performance.now();
+    need();
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => placeFloor(false)).observe(main);
+
   // ============================================================
-  // THE FRAME
+  // THE FRAME — drawn only when something has changed: the hand, the
+  // scroll, a morph, the gate, something still settling.
   // ============================================================
   let frame = 0, lastNow = 0;
+  let lastScroll = window.scrollY || 0;
   const lit = [1, 1, 1, 1];        // each band's light on the gate, eased
   function need() {
     if (!frame) frame = requestAnimationFrame(tick);
@@ -1291,25 +1796,26 @@
 
   function tick(now) {
     frame = 0;
-    const dt = Math.min(DT_MOST, lastNow ? (now - lastNow) / 1000 : 0.016);
+    const dt = Math.min(DT_MOST, lastNow ? (now - lastNow) / 1000 : 1 / 60);
     lastNow = now;
-    const y = window.scrollY || 0;
-    scrolled = REDUCE ? 0 : y - lastScroll;
-    lastScroll = y;
-    handSeen += ((handX > -9000 ? 1 : 0) - handSeen) * Math.min(1, dt * 4);
+    let busy = false;
+    const handWant = hand.seen && !REDUCE ? 1 : 0;
+    if (Math.abs(handWant - hand.in) > 0.003) {
+      hand.in += (handWant - hand.in) * Math.min(1, dt * 5);
+      busy = true;
+    } else hand.in = handWant;
+    if (hand.seen) hoverClock += dt;
 
     // THE GATE OPENING.
     let gating = on < 0 && !gate.hidden;
     if (opening) {
       const raw = openingE();
-      const e = ease(raw);
-      layGate(e);
+      layGate(ease(raw));
       if (raw > 0.42 && !opening.shown) {
         opening.shown = true;
         page.classList.add("lom-chosen");
-        // The water moves once the gate has gone, so it is seen.
         land(opening.k, OPEN_MS * 0.58 + 520);
-        gating = true;           // the gate still stands over it, going
+        gating = true;
       }
       if (raw >= 1) {
         const k = opening.k;
@@ -1320,70 +1826,99 @@
       }
     }
 
-    // A PUSH.
+    // A MORPH from one house to the next.
+    let morphT = -1;
     if (moving) {
-      const raw = clamp01((now - moving.start) / PUSH_MS);
-      placePush(raw);
+      const raw = clamp01((now - moving.start) / MORPH_MS);
+      placeMorph(raw);
+      morphT = raw;
       if (raw >= 1) {
         const to = moving.to;
         moving = null;
-        page.classList.remove("lom-pushing");
+        pairs = null;
+        page.classList.remove("lom-morphing");
         land(to);
+        morphT = -1;
         if (queued) { const dir = queued; queued = 0; window.setTimeout(() => step(dir), 40); }
       }
     }
 
+    const wasCalm = calm;
     calm = REDUCE ? (gating ? 0 : 1) : calm + ((gating ? 0 : 1) - calm) * Math.min(1, dt * 1.6);
+    if (Math.abs(calm - wasCalm) > 0.0005) busy = true;
 
-    // THE JUNGLE.
-    if (ink) {
-      ink.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ink.globalCompositeOperation = "source-over";
-      ink.globalAlpha = 1;
-      ink.clearRect(0, 0, width, height);
-      const go = REDUCE ? 0 : dt;
-      const drawn = new Set();
-      if (gating && gateShapes) {
-        for (let n = 0; n < 4; n++) {
-          const want = opening ? (n === opening.k ? 1.15 : 1 - ease(openingE())) : (hover < 0 ? 1 : hover === n ? 1.45 : 0.78);
-          lit[n] += (want - lit[n]) * Math.min(1, dt * 6);
-          const s = scenes[KEYS[n]];
-          if (!s || lit[n] < 0.02) continue;
-          stepScene(s, go, 0);
-          drawn.add(s);
-          drawScene(s, 0, false, lit[n], gateShapes[n]);
-        }
-      } else {
-        for (let n = 0; n < 4; n++) {
-          const showing = n === on || (moving && (n === moving.from || n === moving.to));
-          if (!showing) continue;
-          const s = scenes[KEYS[n]];
-          if (!s) continue;
-          const x0 = moving ? offset[n] : 0;
-          stepScene(s, go, x0);
-          drawn.add(s);
-          drawScene(s, x0, true, 1, null);
-        }
-      }
-      KEYS.forEach((key) => { if (scenes[key] && !drawn.has(scenes[key])) scenes[key].awake = false; });
+    // WHAT HANGS TRAILS A QUICK SCROLL, and settles.
+    const y = window.scrollY || 0;
+    const v = dt > 0 ? (y - lastScroll) / dt : 0;
+    const scrolled = y !== lastScroll;
+    lastScroll = y;
+    if (!REDUCE && morphT < 0) {
+      const want = clamp(-v * 0.01, -12, 12);
+      lagV += ((want - lag) * 38 - lagV * 8.5) * dt;
+      lag += lagV * dt;
+      if (Math.abs(lag) > 0.03 || Math.abs(lagV) > 0.03) busy = true;
+      else { lag = 0; lagV = 0; }
     }
 
-    // Again — unless nothing moves: with reduced motion only what has
-    // changed is drawn, and a hidden tab draws nothing.
-    if (!REDUCE && !document.hidden) need();
-    else if (opening || moving) need();
+    // THE JUNGLE.
+    sink.n = 0;
+    if (morphT >= 0) {
+      drawMorph(morphT, sink);
+    } else if (gating && gateShapes) {
+      for (let n = 0; n < 4; n++) {
+        const want = opening ? (n === opening.k ? 1.15 : 1 - ease(openingE())) : (hover < 0 ? 1 : hover === n ? 1.45 : 0.78);
+        if (Math.abs(want - lit[n]) > 0.003) { lit[n] += (want - lit[n]) * Math.min(1, dt * 6); busy = true; }
+        const sc = scenes[KEYS[n]];
+        if (!sc || lit[n] < 0.02) continue;
+        if (stepHand(sc, 0, dt)) busy = true;
+        gather(sc, 0, sink, { lit: lit[n], clip: edgesOf(gateShapes[n]), hand: true });
+      }
+    } else if (on >= 0) {
+      const sc = scenes[KEYS[on]];
+      if (sc) {
+        if (stepHand(sc, y, dt)) busy = true;
+        gather(sc, y, sink, { lit: 1, clip: null, hand: true });
+        if (sc.floor && sc.floorBorn && performance.now() - sc.floorBorn < 760) busy = true;
+      }
+    }
+    render(y);
+
+    if (busy || opening || moving || scrolled) need();
   }
 
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastNow = 0; need(); } });
+  // NOTHING MOVES WHILE THE PAGE IS AWAY, AND NOTHING WHEN IT COMES BACK:
+  // hidden, everything is put at rest at once, unseen, and the clock starts
+  // again from nothing.
+  document.addEventListener("visibilitychange", () => {
+    lastNow = 0;
+    if (document.hidden) {
+      hand.seen = false; hand.in = 0;
+      lag = 0; lagV = 0;
+      KEYS.forEach((key) => rest(scenes[key]));
+    }
+    lastScroll = window.scrollY || 0;
+    need();
+  });
 
-  // The hand, wherever it is on the window.
-  window.addEventListener("pointermove", (event) => { handX = event.clientX; handY = event.clientY; if (REDUCE) need(); }, { passive: true });
-  window.addEventListener("pointerdown", (event) => { handX = event.clientX; handY = event.clientY; }, { passive: true });
-  document.addEventListener("pointerleave", () => { handX = -9999; handY = -9999; });
-  window.addEventListener("blur", () => { handX = -9999; handY = -9999; });
+  // The hand, wherever it is on the window. A finger is a hand for a moment.
+  let letGo = 0;
+  const handAt = (event) => {
+    hand.x = event.clientX; hand.y = event.clientY; hand.seen = true;
+    window.clearTimeout(letGo);
+    need();
+  };
+  window.addEventListener("pointermove", (event) => { if (event.pointerType !== "touch") handAt(event); }, { passive: true });
+  window.addEventListener("pointerdown", handAt, { passive: true });
+  window.addEventListener("pointerup", (event) => {
+    if (event.pointerType === "touch") letGo = window.setTimeout(() => { hand.seen = false; need(); }, 1100);
+  }, { passive: true });
+  window.addEventListener("pointercancel", () => { hand.seen = false; need(); }, { passive: true });
+  document.addEventListener("pointerleave", () => { hand.seen = false; need(); });
+  window.addEventListener("blur", () => { hand.seen = false; need(); });
+  window.addEventListener("scroll", need, { passive: true });
   window.addEventListener("resize", () => {
     sizeAll();
-    if (moving) placePush(clamp01((performance.now() - moving.start) / PUSH_MS));
+    if (moving) placeMorph(clamp01((performance.now() - moving.start) / MORPH_MS));
   });
 
   // ============================================================
@@ -1412,6 +1947,7 @@
     document.dispatchEvent(new CustomEvent("house:volume", { detail: { root: null } }));
   }
   root.classList.remove("js-coming");
+  loadThree();
   need();
 
   // For the tests: where the page stands.
@@ -1421,11 +1957,24 @@
     moving: () => !!(moving || opening),
     choose: (key) => choose(KEYS.indexOf(key)),
     push: (dir) => step(dir),
+    morph: (dir) => step(dir),
+    // What lives in each house's jungle: its particles by kind, over its
+    // first two windows of page at every depth (made if not made yet).
     scenes: () => KEYS.map((key) => {
-      const s = scenes[key];
-      return s ? { key: key, vines: s.vines.length, fronds: s.fronds.length, leaves: s.leaves.length,
-        flies: s.flies.length, butterflies: s.butterflies.length, motes: s.motes.length, eyes: !!s.eyes } : null;
+      const sc = scenes[key];
+      if (!sc) return null;
+      const kinds = {};
+      KIND_NAMES.forEach((name) => { kinds[name] = 0; });
+      const count = (t) => { for (let p = 0; p < t.n; p++) kinds[KIND_NAMES[t.k[p]]]++; };
+      for (let L = 0; L < 3; L++) for (let i = 0; i < 2; i++) count(tileAt(sc, L, i));
+      let groups = 0;
+      sc.tiles.forEach((map) => map.forEach((t) => { groups += t.groups.length; }));
+      return { key: key, kinds: kinds, trunks: sc.lay.trunks.length, morphs: groups, floor: sc.cast.floor || null };
     }),
+    // How the jungle is drawn, how many frames so far, and a sum of where
+    // what was last drawn stands — the same while nothing moves.
+    jungle: () => ({ engine: jungleBox.dataset.engine, frames: drawnFrames, drawn: sink.n, still: signature, hand: hand.seen,
+      open: (() => { let o = 0; const sc = sceneShown(); if (sc) sc.tiles.forEach((m) => m.forEach((t) => t.groups.forEach((g) => { o = Math.max(o, g.open); }))); return o; })() }),
     surface: () => top.querySelector(".lom-pool").dataset.surface,
     // Each band's share of the window, its outline cut to the window.
     areas: () => {

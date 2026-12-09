@@ -6,10 +6,12 @@
 // It opens on THE GATE — the window cut in four by diagonals at 30° from
 // the upright, each house's name written out in its band, nothing
 // scrolling until one is chosen — and goes from house to house by THE
-// PUSH, the big circled arrows at the middle of either side. The
+// MORPH (a push until 2026-12-09), the big circled arrows at the middle of
+// either side: the house left sinking under water, the next surfacing. The
 // description is the same on all four, its own house's paragraph coming
-// up to THE WATER's surface while the others sink. Behind it, THE JUNGLE
-// in specks. See docs/features/2026-12-08-prin-lomros.md.
+// up to THE WATER's surface while the others sink. Behind it, THE JUNGLE,
+// particles down the whole page that move only for the hand and the
+// scroll. See docs/features/2026-12-08-prin-lomros.md.
 //
 // WHAT IS NOT CHECKED HERE is what any of it looks like. The suite checks
 // that things work, not that they look right.
@@ -109,7 +111,7 @@ test("the gate is four equal parts on every screen, each name inside its own", a
 /* CHOOSING A HOUSE opens it, the gate goes, the page scrolls; the arrows
    push to the next house and round the four; and on every house its own
    paragraph of the description is the one at the surface. */
-test("a house chosen opens; the arrows push round all four; its own paragraph surfaces", async ({ page }) => {
+test("a house chosen opens; the arrows morph round all four; its own paragraph surfaces", async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto(LOM);
@@ -200,7 +202,7 @@ test("every fragrance's pictures are on disk, the bottles square", () => {
     if (kind === "VP8L") { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
     return null;
   };
-  srcs.filter((s) => !/-scene|Haxan/.test(s)).forEach((s) => {
+  srcs.filter((s) => !/-scene|Haxan|hayra-creature|eshu-mcqueen/.test(s)).forEach((s) => {
     const wh = size(s);
     expect(wh, s).not.toBeNull();
     expect(wh[0], s + " is square").toBe(wh[1]);
@@ -247,7 +249,7 @@ test("a fragrance from each house opens its notes, filed under its own house", a
 /* THE JUNGLE is drawn on every house — vines, fronds, leaves, motes — and
    each house has its own creatures: butterflies in Strangers, fireflies
    in Prissana and PRIN, the eyes in PRIN. */
-test("the jungle stands behind every house, each with its own creatures", async ({ page }) => {
+test("the jungle stands behind every house, darker house by house", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto(LOM);
   await page.waitForTimeout(500);
@@ -255,22 +257,214 @@ test("the jungle stands behind every house, each with its own creatures", async 
   await expect.poll(() => P(page, "moving")).toBe(false);
   await page.waitForTimeout(600);
   const scenes = await P(page, "scenes");
-  const of = (k) => scenes.find((s) => s && s.key === k);
+  const of = (k) => scenes.find((s) => s && s.key === k).kinds;
   for (const k of ["strangers", "prissana", "prin"]) {
-    const s = of(k);
-    expect(s, k).toBeTruthy();
-    expect(s.vines, k + " vines").toBeGreaterThan(0);
-    expect(s.fronds, k + " fronds").toBeGreaterThan(0);
-    expect(s.motes, k + " motes").toBeGreaterThan(0);
+    expect(of(k).fern, k + " ferns").toBeGreaterThan(0);
+    expect(of(k).mote, k + " motes").toBeGreaterThan(0);
+    expect(of(k).leaf + of(k).vine, k + " vines and leaves").toBeGreaterThan(0);
   }
-  expect(of("strangers").butterflies).toBeGreaterThan(0);
-  expect(of("prissana").flies).toBeGreaterThan(0);
-  expect(of("prin").flies).toBeGreaterThan(of("prissana").flies);
-  expect(of("prin").eyes).toBe(true);
+  // Strangers in daylight: flowers and butterflies, no bark, no fireflies.
+  expect(of("strangers").flower).toBeGreaterThan(0);
+  expect(of("strangers").wing).toBeGreaterThan(0);
+  expect(of("strangers").bark).toBe(0);
+  expect(of("strangers").fly).toBe(0);
+  // Darker: bark comes in with Prissana and thickens in PRIN; fireflies
+  // too; mud and roots; and only PRIN has webs and eyes.
+  expect(of("prissana").bark).toBeGreaterThan(0);
+  expect(of("prin").bark).toBeGreaterThan(of("prissana").bark);
+  expect(of("prissana").fly).toBeGreaterThan(0);
+  expect(of("prin").fly).toBeGreaterThan(of("prissana").fly);
+  expect(of("prissana").root).toBeGreaterThan(0);
+  expect(of("prin").mud).toBeGreaterThan(0);
+  expect(of("prin").web).toBeGreaterThan(0);
+  expect(of("prin").eye).toBeGreaterThan(0);
+  expect(of("prissana").web + of("prissana").eye).toBe(0);
+  // Drawn by three.js's particles once they have come.
+  await expect.poll(async () => (await P(page, "jungle")).engine).toBe("three");
+});
+
+/* NOTHING MOVES OF ITSELF — the owner, 2026-12-09: "i want the movements
+   to be strictly if you hover", and "make sure that when you click on the
+   tab after being on another the elements dont move". Left alone, no frame
+   is drawn at all; the hand opens what can morph and it closes when the
+   hand goes; and a tab hidden and shown again finds it exactly as it was. */
+test("the jungle moves only for the hand, and a tab come back to finds it still", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto(LOM + "#strangers");
+  await page.waitForTimeout(1500);
+  const J = () => P(page, "jungle");
+  const a = await J();
+  await page.waitForTimeout(1500);
+  const b = await J();
+  expect(b.frames, "no frame drawn while nothing happens").toBe(a.frames);
+  expect(b.still).toBe(a.still);
+  // The hand over the margins opens what can morph.
+  for (let y = 120; y < 860; y += 60) {
+    for (let x = 1390; x > 1130; x -= 40) await page.mouse.move(x, y);
+  }
+  for (let y = 120; y < 860; y += 60) {
+    for (let x = 10; x < 260; x += 40) await page.mouse.move(x, y);
+  }
+  await page.waitForTimeout(300);
+  // (Where the flowers stand is the page's own; the floor's are certain.)
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(500);
+  for (let x = 1390; x > 1100; x -= 20) await page.mouse.move(x, 800);
+  for (let x = 10; x < 300; x += 20) await page.mouse.move(x, 800);
+  await expect.poll(async () => (await J()).open).toBeGreaterThan(0.3);
+  // The hand gone, it closes, and then nothing is drawn again.
+  await page.evaluate(() => document.dispatchEvent(new PointerEvent("pointerleave")));
+  await expect.poll(async () => (await J()).open, { timeout: 8000 }).toBe(0);
+  await page.waitForTimeout(400);
+  const c = await J();
+  await page.waitForTimeout(1000);
+  expect((await J()).frames).toBe(c.frames);
+  // Hidden behind another tab and come back to: nothing has moved, and
+  // nothing moves after.
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.waitForTimeout(150);
+  const d = await J();
+  await page.waitForTimeout(1200);
+  const e = await J();
+  expect(e.still).toBe(c.still);
+  expect(e.frames).toBe(d.frames);
+});
+
+/* THE JUNGLE GOES DOWN THE PAGE — "it should not be fixed elements on the
+   page as you scroll. i want it to be continious": its canvases are laid
+   where the page is scrolled, and what they show changes with the scroll
+   (the nearest depth with the page, the farther ones slower). */
+test("the jungle is carried by the scroll, all the way down the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto(LOM + "#prin");
+  await page.waitForTimeout(1500);
+  const before = await P(page, "jungle");
+  await page.evaluate(() => window.scrollTo(0, 2400));
+  await page.waitForTimeout(500);
+  const after = await P(page, "jungle");
+  expect(after.still).not.toBe(before.still);
+  expect(after.drawn).toBeGreaterThan(200);
+  const laid = await page.evaluate(() => {
+    const c = [...document.querySelectorAll(".lom-jungle")].find((el) => !el.hidden);
+    return { y: new DOMMatrix(getComputedStyle(c).transform).m42, at: window.scrollY, top: c.getBoundingClientRect().top };
+  });
+  expect(laid.y).toBe(laid.at);
+  expect(Math.abs(laid.top)).toBeLessThan(1);
+  // And at the foot of the page, its floor: PRIN's deep mud.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(900);
+  expect((await P(page, "jungle")).drawn).toBeGreaterThan(200);
+});
+
+/* THE MORPH, not a wipe: the house left sinks where it stands — blurred,
+   faded, a little lower — and nothing slides across the window. */
+test("going from house to house is a morph under water, not a slide", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto(LOM + "#strangers");
+  await page.waitForTimeout(1200);
+  await P(page, "morph", 1);
+  await page.waitForTimeout(520);
+  const mid = await page.evaluate(() => {
+    const left = document.querySelector('.lom-house[data-house="strangers"]');
+    const st = getComputedStyle(left);
+    return { filter: st.filter, opacity: +st.opacity, x: new DOMMatrix(st.transform).m41 };
+  });
+  expect(mid.filter).toContain("blur");
+  expect(mid.opacity).toBeLessThan(0.9);
+  expect(Math.abs(mid.x)).toBeLessThan(12);
+  await expect.poll(() => P(page, "on")).toBe("prissana");
+  await expect.poll(() => P(page, "moving")).toBe(false);
+  const done = await page.evaluate(() => {
+    const on = document.querySelector('.lom-house[data-house="prissana"]');
+    return { filter: on.style.filter, opacity: on.style.opacity, transform: on.style.transform };
+  });
+  expect(done).toEqual({ filter: "", opacity: "", transform: "" });
+});
+
+/* THE SHAPES are image-js's: drawn and processed as images by
+   tools/prin-lomros/jungle.mjs, the morphs in pairs of the same count. */
+test("the jungle's shapes are written by the image-js tool, the morphs in pairs", () => {
+  const src = read("lomros-shapes.js");
+  expect(src).toContain("written by tools/prin-lomros/jungle.mjs");
+  const tool = read("tools/prin-lomros/jungle.mjs");
+  expect(tool).toMatch(/from "image-js"/);
+  expect(tool).toMatch(/cannyEdgeDetector|derivativeFilter/);
+  expect(JSON.parse(read("package.json")).devDependencies["image-js"]).toBeTruthy();
+  const window = {};
+  new Function("window", src)(window);
+  const S = window.LOMROS_SHAPES;
+  for (const k of ["bark", "mud", "root", "leaf", "fern", "moss", "web"]) expect(S[k].pts.length, k).toBeGreaterThan(90);
+  for (const k of ["flower", "butterfly", "mushroom", "eye"]) {
+    expect(S[k].from.length, k).toBeGreaterThan(90);
+    expect(S[k].to.length, k).toBe(S[k].from.length);
+  }
+  expect(read("houses/prin-lomros.html")).toMatch(/lomros-shapes\.js[^"]*"><\/script>\s*<script src="\.\.\/lomros\.js/);
+});
+
+/* WITHOUT THREE.JS the same particles are drawn on a plain canvas. */
+test("without three.js the jungle is drawn on a plain canvas", async ({ page }) => {
+  await page.route(/three(\.min)?\.js/, (route) => route.abort());
+  const errors = collectPageErrors(page);
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto(LOM + "#prissana");
+  await page.waitForTimeout(1500);
+  const j = await P(page, "jungle");
+  expect(j.engine).toBe("canvas");
+  expect(j.drawn).toBeGreaterThan(200);
+  expect(errors.filter((e) => !/three|Failed to load resource/i.test(e))).toEqual([]);
+});
+
+/* THE PICTURES IN THE WRITING — the Hayra's and McQueen's Eshu (2026-12-09),
+   each credited under itself, made bigger when pressed: the viewer, its
+   arrows through the row, Escape putting it back. */
+test("the Hayra's and Eshu's pictures are credited and open large when pressed", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto(LOM + "#part-29");
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => { document.getElementById("part-29").open = true; });
+  const shots = page.locator("#part-29 .human-gallery-open");
+  await expect(shots).toHaveCount(5);
+  await expect(page.locator("#part-29 .human-gallery figcaption", { hasText: "firstVIEW" })).toHaveCount(3);
+  await expect(page.locator("#part-29 .human-gallery figcaption", { hasText: "Wikipedia" })).toHaveCount(2);
+  await expect(page.locator("#part-19 .human-gallery-open")).toHaveCount(2);
+  await expect(page.locator("#part-19 .human-gallery figcaption", { hasText: "Wikimedia Commons" })).toHaveCount(1);
+  await expect(page.locator("#part-19 .human-gallery figcaption", { hasText: "The People" })).toHaveCount(1);
+  await expect(page.locator("#part-19 .human-waiting")).toHaveCount(0);
+  for (const href of await page.locator(".human-gallery-open").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
+    expect(fs.existsSync(path.join(REPO, "houses", href)), href).toBe(true);
+  }
+  await shots.nth(1).scrollIntoViewIfNeeded();
+  await shots.nth(1).click();
+  const viewer = page.locator(".house-viewer");
+  await expect(viewer).toHaveClass(/is-open/);
+  await expect(viewer.locator("img")).toHaveAttribute("src", /eshu-mcqueen-2-large\.webp$/);
+  await expect(viewer.locator(".house-viewer-credit")).toContainText("firstVIEW");
+  // Bigger than it stood in the row, once it has grown out of it.
+  await page.waitForTimeout(700);
+  const big = await viewer.locator("img").boundingBox();
+  expect(big.height).toBeGreaterThan(400);
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.locator("img")).toHaveAttribute("src", /eshu-mcqueen-3-large\.webp$/);
+  // A key on the viewer is the viewer's: the house did not change.
+  expect(await P(page, "on")).toBe("prin");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  // Built on the <body>, so it is kept out of the Menu's dimming.
+  const css = read("style.css");
+  expect(css).toMatch(/body > \*:not\(\.menu-trigger\)[^{]*:not\(\.house-viewer\) \{/);
+  expect(css).toMatch(/body\.menu-open > \*:not\(\.menu-trigger\)[^{]*:not\(\.house-viewer\) \{/);
 });
 
 /* WITH REDUCED MOTION the gate is still there, but a choice opens its
-   house at once and a push is a change. */
+   house at once and a morph is a change. */
 test("with reduced motion a house opens at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(LOM);

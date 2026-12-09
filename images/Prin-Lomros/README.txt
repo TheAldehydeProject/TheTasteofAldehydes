@@ -26,6 +26,18 @@ names it, prinlomros.com):
   <name>-scene.webp   the house's scene, where it has one, 1200px at most:
                       under the bottle in the part.
 
+And the pictures in the owner's writing (2026-12-09), each a 520px copy for
+the row in the writing and a -large copy (1800px at most, never larger than
+it came) that the viewer opens when it is pressed:
+
+  Prissana/hayra-creature-1, -2   the Hayra: a red statue (Wikimedia
+                      Commons) and two gold ones on a temple's steps (The
+                      People), from the owner's images/Prin lomros/Prissana/Hayra/
+  PRIN/eshu-mcqueen-1 to -5       Alexander McQueen's Eshu: three from the
+                      runway (firstVIEW), the mouthpiece (Dazed, via
+                      Wikipedia) and the moss-and-hair dress (Elli, via
+                      Wikipedia), from the owner's images/Prin lomros/PRIN/Eshu/
+
 All of them are made by tools/prin-lomros/pictures.py, from the pictures as
 downloaded from prinlomros.com — never by hand. Hayra's bottle is the owner's
 own upload (images/Prin lomros/Prissana/Hayra.jpg, 2026-12-09), centred the

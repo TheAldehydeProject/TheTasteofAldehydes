@@ -1613,3 +1613,20 @@ Prin Lomros' page ([Prin Lomros](2026-12-08-prin-lomros.md)) holds four houses s
 the page is choosing), and the rank down the side, the reading and the parts coming up then count that
 house alone (`adopt`). Every part on the page is still opened on a measured height. No other house sends
 the event, and nothing about them changed.
+
+## 2026-12-09 — the viewer: a picture in a house's writing made bigger when pressed
+
+`house.js` gained **the viewer**, for any house, first used by Prin Lomros' Hayra and Eshu (the owner:
+"allow it to be made bigger if you click on it"). A row of pictures in the writing is a
+`<div class="human-gallery">` of `<figure class="human-gallery-item">`s, each an
+`<a class="human-gallery-open">` round its small picture (its `href` the large one) and a `<figcaption>`
+crediting it. Pressed, the large picture grows out of where the small one stood (a scale and a move taken
+off over 420ms) to as large as the window lets it, never more than 2.4 times its own size (`GROW_MOST`),
+over a dark veil; its credit and its place in the row stand under it, an arrow either side steps through
+the row (the keys and a swipe too), and Escape, its close or the veil put it back where it came from.
+A key or a swipe on it is its own (`stopImmediatePropagation` in the capture phase), so Prin Lomros'
+arrow keys and swipes do not change house behind it. It is built on the `<body>`, so it is excluded from
+the Menu's dimming in both selectors (`.house-viewer`). With reduced motion it opens and steps without
+moving. Without the script the link opens the picture. `window.HouseViewer` for the tests; tested in
+`tests/prin-lomros.spec.js`. See [Prin Lomros](2026-12-08-prin-lomros.md#the-pictures).
+

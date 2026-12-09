@@ -99,6 +99,34 @@ NAME = {"caffeine-honey-2": "caffeine-honey"}
 # make sure its centered"), centred as every other bottle is.
 OWNER = {"hayra": os.path.join(ROOT, "images", "Prin lomros", "Prissana", "Hayra.jpg")}
 
+# THE PICTURES IN THE OWNER'S WRITING (2026-12-09): the Hayra, the creature
+# the writing introduces ("Please enjoy this:"), and Alexander McQueen's Eshu
+# collection ("You just go, have a look."). Each a small copy for the row in
+# the writing and a large one the viewer opens it to (house.js), never larger
+# than the picture is. In the order they stand in the writing.
+_HAYRA = os.path.join(ROOT, "images", "Prin lomros", "Prissana", "Hayra")
+_ESHU = os.path.join(ROOT, "images", "Prin lomros", "PRIN", "Eshu")
+WRITING = [
+    (os.path.join(_HAYRA, "\u0e40\u0e2b\u0e23\u0e32.jpg"), ("Prissana", "hayra-creature-1")),
+    (os.path.join(_HAYRA, "\u0e40\u0e2b\u0e23\u0e32Website_1200x628.jpg"), ("Prissana", "hayra-creature-2")),
+    (os.path.join(_ESHU, "photo_mid_def_4482924.jpg"), ("PRIN", "eshu-mcqueen-1")),
+    (os.path.join(_ESHU, "photo_mid_def_4482936.jpg"), ("PRIN", "eshu-mcqueen-2")),
+    (os.path.join(_ESHU, "photo_mid_def_4483024.jpg"), ("PRIN", "eshu-mcqueen-3")),
+    (os.path.join(_ESHU, "Mcqueen_mouthpiece.jpg"), ("PRIN", "eshu-mcqueen-4")),
+    (os.path.join(_ESHU, "Lee_Alexander_McQueen_&_Ann_Ray_-_Rendez-Vous_18.jpg"), ("PRIN", "eshu-mcqueen-5")),
+]
+ROW = 520            # the row's copy, its longer side
+LARGE = 1800         # the viewer's, at most
+
+
+def writing():
+    for src, (house, name) in WRITING:
+        im = Image.open(src).convert("RGB")
+        save(im, os.path.join(OUT, house, name + ".webp"), ROW, 82)
+        big = save(im, os.path.join(OUT, house, name + "-large.webp"), min(LARGE, max(im.size)), 86)
+        print("made", house, name, im.size, "->", big.size)
+
+
 # THE HOUSES VIEW'S PICTURE is the owner's cover — the house's wordmark on
 # white, uploaded as "Cover photo (MAKE SURE ITS CENTERED).png" — the wordmark
 # found by its ink and stood in the exact middle of a frame's shape.
@@ -240,6 +268,7 @@ def main():
                 bottle(slug, house, OWNER[slug])
                 print("made", house, NAME.get(slug, slug), "from the owner's picture")
         cover()
+        writing()
         return
     if len(args) != 1:
         sys.exit(__doc__ or "usage: pictures.py <folder> [--sheet out.png]")

@@ -435,6 +435,173 @@
     });
   });
 
+  // ============================================================
+  // THE VIEWER — a picture in the writing made bigger when it is pressed
+  // (2026-12-09, Prin Lomros: the Hayra, and Eshu — "allow it to be made
+  // bigger if you click on it"). A row of them is a <div class="human-
+  // gallery">, each an <a class="human-gallery-open"> round its small
+  // picture, its href the large one, its credit in the figcaption beside
+  // it. Pressed, the picture grows out of where it stood to the middle of
+  // the window over a dark veil, its credit under it, an arrow either side
+  // through the rest of its row; Escape, the close or the veil put it
+  // back where it came from. Without this script the link opens the large
+  // picture on its own. A key or a swipe while it is open goes to it and
+  // to nothing behind it (Prin Lomros' page has its own keys and swipes).
+  // ============================================================
+  const shots = Array.from(document.querySelectorAll(".human-gallery-open"));
+  if (shots.length) {
+    const box = document.createElement("div");
+    box.className = "house-viewer dark-surface";
+    box.hidden = true;
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Picture");
+    box.innerHTML =
+      '<div class="house-viewer-veil"></div>' +
+      '<figure class="house-viewer-figure"><img alt=""><figcaption>' +
+      '<span class="house-viewer-count"></span><span class="house-viewer-credit"></span>' +
+      '</figcaption></figure>' +
+      '<button class="house-viewer-step house-viewer-prev" type="button" aria-label="The picture before">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>' +
+      '<button class="house-viewer-step house-viewer-next" type="button" aria-label="The next picture">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>' +
+      '<button class="house-viewer-close" type="button" aria-label="Close the picture">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+    document.body.appendChild(box);
+    const img = box.querySelector("img");
+    const figure = box.querySelector(".house-viewer-figure");
+    const count = box.querySelector(".house-viewer-count");
+    const credit = box.querySelector(".house-viewer-credit");
+    const GROW_MS = REDUCE_MOTION ? 0 : 420;
+    let row = [];
+    let at = 0;
+    let from = null;          // the link it was opened from, to go back to
+    let shutting = 0;
+
+    const rowOf = (a) => Array.from((a.closest(".human-gallery") || document).querySelectorAll(".human-gallery-open"));
+
+    // From the small picture's box to where the large one stands: a scale
+    // and a move laid on the figure, then taken off over GROW_MS.
+    function grow(a, back) {
+      if (!GROW_MS || !a) return;
+      const small = (a.querySelector("img") || a).getBoundingClientRect();
+      const big = img.getBoundingClientRect();
+      if (!big.width || !small.width) return;
+      const k = small.width / big.width;
+      const dx = small.left + small.width / 2 - (big.left + big.width / 2);
+      const dy = small.top + small.height / 2 - (big.top + big.height / 2);
+      const there = "translate(" + dx + "px," + dy + "px) scale(" + k + ")";
+      img.animate(back ? [{ transform: "none" }, { transform: there }] : [{ transform: there }, { transform: "none" }],
+        { duration: GROW_MS, easing: "cubic-bezier(.22,.7,.2,1)", fill: back ? "forwards" : "none" });
+    }
+
+    // As large as the window lets it, a small picture made up to GROW_MOST
+    // times its own size and no more, so it is bigger without going soft.
+    const GROW_MOST = 2.4;
+    let natural = [0, 0];
+    function fit() {
+      const [nw, nh] = natural;
+      if (!nw) return;
+      const phone = innerWidth <= 700;
+      const aw = Math.min(innerWidth * (phone ? 0.94 : 0.86), 1400);
+      const ah = innerHeight - (phone ? 190 : 150);
+      const k = Math.min(aw / nw, ah / nh, GROW_MOST);
+      img.style.width = Math.round(nw * k) + "px";
+      img.style.height = Math.round(nh * k) + "px";
+    }
+    window.addEventListener("resize", () => { if (!box.hidden) fit(); });
+
+    function show(i, a) {
+      at = (i + row.length) % row.length;
+      const n = at;
+      const link = row[at];
+      const want = link.getAttribute("href");
+      const pre = new Image();
+      const put = () => {
+        if (n !== at || box.hidden) return;
+        const small = link.querySelector("img");
+        natural = [pre.naturalWidth, pre.naturalHeight];
+        img.src = want;
+        img.alt = small ? small.alt : "";
+        const cap = link.closest("figure") && link.closest("figure").querySelector("figcaption");
+        credit.innerHTML = cap ? cap.innerHTML : "";
+        count.textContent = row.length > 1 ? String(at + 1).padStart(2, "0") + " / " + String(row.length).padStart(2, "0") : "";
+        fit();
+        if (a) grow(a, false);
+        else if (GROW_MS) figure.animate([{ opacity: 0.2, transform: "scale(0.985)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" });
+      };
+      box.classList.toggle("is-single", row.length < 2);
+      pre.onload = put;
+      pre.onerror = put;
+      pre.src = want;
+      if (pre.complete && pre.naturalWidth) { pre.onload = null; put(); }
+    }
+
+    function open(a) {
+      clearTimeout(shutting);
+      img.getAnimations().forEach((x) => x.cancel());
+      from = a;
+      row = rowOf(a);
+      box.hidden = false;
+      document.documentElement.classList.add("viewer-open");
+      show(row.indexOf(a), a);
+      requestAnimationFrame(() => box.classList.add("is-open"));
+      box.querySelector(".house-viewer-close").focus({ preventScroll: true });
+    }
+
+    function shut() {
+      if (box.hidden || !box.classList.contains("is-open")) return;
+      box.classList.remove("is-open");
+      grow(row[at], true);
+      document.documentElement.classList.remove("viewer-open");
+      const back = row[at] || from;
+      shutting = setTimeout(() => {
+        box.hidden = true;
+        img.getAnimations().forEach((x) => x.cancel());
+        img.removeAttribute("src");
+      }, GROW_MS + 60);
+      if (back) back.focus({ preventScroll: true });
+    }
+
+    shots.forEach((a) => a.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+      event.preventDefault();
+      open(a);
+    }));
+    box.querySelector(".house-viewer-veil").addEventListener("click", shut);
+    box.querySelector(".house-viewer-close").addEventListener("click", shut);
+    box.querySelector(".house-viewer-prev").addEventListener("click", () => show(at - 1));
+    box.querySelector(".house-viewer-next").addEventListener("click", () => show(at + 1));
+    window.addEventListener("keydown", (event) => {
+      if (box.hidden || !box.classList.contains("is-open")) return;
+      if (event.key === "Escape") shut();
+      else if (event.key === "ArrowLeft" && row.length > 1) show(at - 1);
+      else if (event.key === "ArrowRight" && row.length > 1) show(at + 1);
+      else if (event.key === "Tab") {
+        const keys = Array.from(box.querySelectorAll("button, a[href]")).filter((b) => b.offsetParent);
+        const i = keys.indexOf(document.activeElement);
+        if (event.shiftKey && i <= 0) { event.preventDefault(); keys[keys.length - 1].focus(); }
+        else if (!event.shiftKey && i === keys.length - 1) { event.preventDefault(); keys[0].focus(); }
+        return;
+      } else return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    // A swipe on it steps through the row and never reaches the page.
+    let swipeX = null;
+    box.addEventListener("touchstart", (event) => { swipeX = event.touches[0].clientX; event.stopPropagation(); }, { passive: true });
+    box.addEventListener("touchmove", (event) => { event.stopPropagation(); }, { passive: true });
+    box.addEventListener("touchend", (event) => {
+      event.stopPropagation();
+      if (swipeX === null || row.length < 2) return;
+      const dx = event.changedTouches[0].clientX - swipeX;
+      swipeX = null;
+      if (Math.abs(dx) > 48) show(at + (dx < 0 ? 1 : -1));
+    });
+    box.addEventListener("wheel", (event) => { event.preventDefault(); event.stopPropagation(); }, { passive: false });
+    window.HouseViewer = { open: (i) => open(shots[i] || shots[0]), shut, at: () => (box.hidden ? -1 : at), shown: () => !box.hidden && box.classList.contains("is-open") };
+  }
+
   // A result on the search page links straight at one fragrance, and
   // being shown a closed list with it somewhere inside is not an
   // answer. `SiteSearch` is only on the pages that load it; without it
