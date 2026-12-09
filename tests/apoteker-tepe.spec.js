@@ -467,5 +467,11 @@ test("none of Apoteker Tepe's 3D mountain, nor its frosted glass, is left in the
   const motifs = read("motifs.js");
   for (const gone of ["TepeGL", "RIDGE_", "function ridge(", "ridges()"]) expect(motifs, gone).not.toContain(gone);
   const pkg = JSON.parse(read("package.json"));
-  expect(Object.keys(pkg.devDependencies), "image-js and geotiff, for its tools only").toEqual(["@playwright/test", "three"]);
+  // geotiff went with the mountain's tools, and image-js with them; image-js
+  // is back since 2026-12-09 for another house's tool alone — Prin Lomros'
+  // jungle (tools/prin-lomros/jungle.mjs) — and nothing of Apoteker Tepe's.
+  expect(Object.keys(pkg.devDependencies).sort(), "geotiff gone; image-js for Prin Lomros' jungle alone")
+    .toEqual(["@playwright/test", "image-js", "three"]);
+  expect(read("tools/prin-lomros/jungle.mjs")).toMatch(/from "image-js"/);
+  expect(read("tools/apoteker/hill.py")).not.toMatch(/image-js|geotiff/);
 });

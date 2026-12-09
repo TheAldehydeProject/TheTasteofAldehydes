@@ -15,7 +15,8 @@ and the Houses view's cover (`images/Prin-Lomros/house-web/prin-lomros-cover.web
 `lomros-shapes.js` (new, written by `tools/prin-lomros/jungle.mjs`, new, with image-js — `package.json`),
 `style.css`, `house.js` (the viewer) — and **the pictures in the writing** (the Hayra's and Eshu's,
 `images/Prin-Lomros/Prissana/hayra-creature-*`, `images/Prin-Lomros/PRIN/eshu-mcqueen-*`, made by
-`pictures.py --owner`), `tests/prin-lomros.spec.js`.
+`pictures.py --owner`), `tests/prin-lomros.spec.js`, and `tests/apoteker-tepe.spec.js` (image-js is in
+`package.json` again, for this tool alone; that test had kept it out since Apoteker Tepe's mountain went).
 
 ## What changed
 
