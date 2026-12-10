@@ -502,3 +502,12 @@ a still window (a `ResizeObserver` on the body — a footnote opened, the face a
 only what has changed. It reads exactly as it did. (The drawing behind still draws every frame; it is
 a canvas, and costs no layout.) Part of the round's smoothness pass — see [the site on a
 phone](2026-09-21-the-site-on-a-phone.md#2026-10-01--every-page-measured-on-a-phone-and-made-smoother).
+
+## 2026-12-10 — Explorations 008, a rant about oscilloscopes and perfumes
+
+A ninth essay page, **works/a-rant-about-oscilloscopes-and-perfumes.html**, the owner's exploration
+with its spelling fixed, nine diagrams of spectra drawn by `tools/oscilloscope/diagrams.py`, and
+sounds played under five of them by a script of its own, `spectrum.js` — the first essay page that
+plays anything. Its diagrams use the shared figure (`.essay-figure`, a numbered caption) and the
+`ed-spec*` classes. See [its report](2026-12-10-a-rant-about-oscilloscopes-and-perfumes.md).
+

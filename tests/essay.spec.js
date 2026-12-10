@@ -665,3 +665,135 @@ test("Cold vs Warm Incense has no page: its row stays, lighter and not a link", 
   expect(await shade(row.locator(".index-what")), "lighter than a written row").not.toBe(await shade(written));
   expect((await request.get("/works/cold-vs-warm-incense.html")).status(), "the page is gone").toBe(404);
 });
+
+/* EXPLORATIONS 008, A RANT ABOUT OSCILLOSCOPES AND PERFUMES (2026-12-10 — "add
+   this to the researches and explorations ... The date should be today. assign
+   it an appropriate number. then add diagrams where possible ... they should be
+   simple, and cover the ranges of 0-20k hz ... for the areas that require a
+   sound, add a playable sound ... also fix any spelling mistakes"). The row is
+   008, the first of the empty rows, dated that day, and the numbers still run
+   000 to 009; the page is the owner's writing with its spelling fixed and
+   nothing else, nine diagrams numbered in their format, each a spectrum drawn
+   by tools/oscilloscope/diagrams.py between its markers, and the footnote. */
+const RANT = "/works/a-rant-about-oscilloscopes-and-perfumes.html";
+test("Explorations 008 is A rant about oscilloscopes and perfumes: the owner's words, spelling fixed, nine diagrams",
+  async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.goto("/explorations-and-researches/");
+  const row = page.locator('.index-table tbody tr[data-no="8"]');
+  await expect(row.locator(".index-no")).toHaveText("008");
+  await expect(row.locator(".index-kind")).toHaveText("Exploration");
+  await expect(row.locator(".index-date")).toHaveText("10.12.2026");
+  await expect(row).toHaveAttribute("data-date", "2026-12-10");
+  await expect(row.locator("a")).toHaveText("A rant about oscilloscopes and perfumes");
+  await expect(row.locator("a")).toHaveAttribute("href", "../works/a-rant-about-oscilloscopes-and-perfumes.html");
+  const nos = await page.$$eval(".index-table tbody tr", (all) => all.map((r) => r.dataset.no));
+  expect(nos).toEqual(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+
+  await page.goto(RANT);
+  await expect(page.locator(".essay-kicker")).toHaveText("Explorations · 008");
+  await expect(page.locator(".essay-head h1")).toHaveText("A rant about oscilloscopes and perfumes");
+  await expect(page.locator(".essay-facts")).toContainText("10.12.2026");
+  await expect(page.locator(".essay-section h2")).toHaveText([
+    "01Introduction", "02The oscilloscope", "03Perfumes", "04Two concepts", "05Peaks", "06Bands", "07Gaps",
+    "08Conclusion", "09Footnotes",
+  ]);
+  await expect(page.locator(".essay-rule")).toBeVisible();
+  const text = await page.locator(".essay-body").textContent();
+  for (const words of ["This is going to be a bit of a rant.", "here I am.", "the 440 Hz mark", "white noise",
+    "someone else talks", "when conveying all my thoughts", "I have experienced or lived through",
+    "Next thing is that", "visual descriptors", "built heavily on spices", "Amalfi lemon", "western oud",
+    "myrrh or labdanum", "is just silly, isn’t it?", "Final note:", "NMR spectroscopy"]) {
+    expect(text, words).toContain(words);
+  }
+  for (const typo of ["soemeone", "coveying", "discriptors", "build heavily", "Next this is", "experiences or lived"]) {
+    expect(text, typo).not.toContain(typo);
+  }
+  // Nine diagrams, numbered in page order, each a drawn spectrum.
+  const captions = await page.$$eval(".essay-figure figcaption .essay-figure-no", (all) => all.map((e) => e.textContent));
+  expect(captions).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => "Diagram " + k));
+  const drawn = await page.$$eval(".essay-figure svg", (all) => all.map((s) => s.querySelectorAll("path").length));
+  expect(drawn.length).toBe(9);
+  drawn.forEach((count) => expect(count).toBeGreaterThan(4));
+  for (const fig of await page.locator(".essay-figure").all()) {
+    expect((await fig.getAttribute("aria-label")).length, "each diagram says what it shows").toBeGreaterThan(40);
+  }
+  // Every one written by the tool, between its markers.
+  const html = await (await page.request.get(RANT)).text();
+  expect((html.match(/<!-- SPECTRUM [\w-]+ --><svg/g) || []).length).toBe(9);
+  // The footnote, down and back.
+  await expect(page.locator(".essay-fn")).toHaveAttribute("href", "#footnote-1");
+  await expect(page.locator("#footnote-1 .essay-fn-back")).toHaveAttribute("href", "#footnote-1-from");
+  expect(errors).toEqual([]);
+});
+
+/* ITS SOUNDS: a button under each diagram of a sound, made in the browser as
+   it plays — a sine at 440 Hz, a band round 6000 Hz, white noise, two sounds
+   and both together, a sweep from deep to bright. One at a time, a press again
+   stops it; while it plays, the diagram draws what is actually heard, and the
+   sweep moves its line along the axis. With reduced motion the sound plays and
+   nothing is drawn moving; without the script the buttons are not there and
+   every diagram is. */
+test("the rant's sounds play, one at a time, and the diagram draws what is heard", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.goto(RANT);
+  const plays = page.locator(".spec-play");
+  await expect(plays).toHaveCount(7);
+  await expect(plays.first()).toBeVisible();
+  const sine = page.locator('.spec-play[data-play="sine:440"]');
+  await sine.click();
+  await expect(sine).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => window.Spectrum.playing())).toBe("sine:440");
+  await expect.poll(() => page.evaluate(() => window.Spectrum.traced())).toBeGreaterThan(100);
+  // Another sound stops the first.
+  const together = page.locator('.spec-play[data-row="2"]');
+  await together.click();
+  await expect(sine).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => window.Spectrum.playing())).toBe("tones:220,660,660,1980");
+  await expect.poll(() => page.evaluate(() => {
+    const d = document.querySelector('.essay-figure .spec-live[data-row="2"]').getAttribute("d");
+    return d ? d.length : 0;
+  })).toBeGreaterThan(200);
+  // A press again stops it, and what was drawn goes.
+  await together.click();
+  expect(await page.evaluate(() => window.Spectrum.playing())).toBe(null);
+  await expect(together).toHaveText("Play them together");
+  expect(await page.locator('.spec-live[data-row="2"]').first().getAttribute("d")).toBe("");
+  // The sweep moves its line along the axis.
+  const sweep = page.locator('.spec-play[data-play^="sweep"]');
+  await sweep.click();
+  await page.waitForTimeout(1500);
+  const at = await page.locator(".spec-head").evaluate((e) => e.style.transform);
+  expect(at).toMatch(/translateX\((\d+(\.\d+)?)px\)/);
+  expect(parseFloat(at.match(/\(([\d.]+)px/)[1])).toBeGreaterThan(20);
+  await sweep.click();
+  // Hidden behind another tab, it stops.
+  await sine.click();
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect(await page.evaluate(() => window.Spectrum.playing())).toBe(null);
+  expect(errors).toEqual([]);
+});
+
+test("with motion reduced the rant's sounds play and nothing is drawn moving; without the script, no buttons",
+  async ({ browser }) => {
+  const still = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await still.newPage();
+  await serveDependenciesLocally(page);
+  await page.goto(RANT);
+  await page.locator('.spec-play[data-play="noise"]').click();
+  expect(await page.evaluate(() => window.Spectrum.playing())).toBe("noise");
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => window.Spectrum.traced())).toBeLessThan(2);
+  await still.close();
+
+  const bare = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await bare.newPage();
+  await serveDependenciesLocally(plain);
+  await plain.goto(RANT);
+  await expect(plain.locator(".spec-play").first()).toBeHidden();
+  await expect(plain.locator(".essay-figure svg")).toHaveCount(9);
+  await bare.close();
+});

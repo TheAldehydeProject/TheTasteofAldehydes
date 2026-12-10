@@ -1,0 +1,91 @@
+# A rant about oscilloscopes and perfumes — Explorations 008
+Date: 2026-12-10
+Files touched: `works/a-rant-about-oscilloscopes-and-perfumes.html` (new), `spectrum.js` (new),
+`tools/oscilloscope/diagrams.py` (new), `explorations-and-researches/index.html` (row 008),
+`style.css` (A SPECTRUM, AND ITS SOUND), `tools/seo.py`, `sitemap.xml`, `search-page.js`,
+`tests/essay.spec.js`, `tests/mobile.spec.js`, every page's script versions.
+
+What changed: The owner's exploration *A rant about oscilloscopes and perfumes* is on the site as
+**Explorations 008**, dated 10.12.2026: an essay page like the other explorations, in their words with
+the spelling fixed, cut into sections, with **nine diagrams**. Each diagram is a spectrum, the
+frequencies of a sound from 20 to 20,000 Hz, deep on the left and bright on the right, louder going
+up. They show a sine at 440 Hz, a band round 6000 Hz, white noise, two sounds added together, the
+axis going from deep to bright, Amalfi lemon as a peak, lemon and oud as two peaks, vanilla as a band
+between them, and a dark oud perfume heaped on the left with a gap on the right. The five diagrams of
+sounds have **buttons that play the sound**. While a sound plays, the diagram draws what is actually
+heard over itself.
+
+## Why / key decisions
+
+- **008, the first of the two empty rows.** The owner said "assign it an appropriate number". Rows 000
+  to 004 are written and 005 to 007 are named but unwritten, so 008 is the next free number. Taking it
+  moved nothing, so every row and link keeps its number. The table still runs 000 to 009.
+- **The spelling, and nothing else.** "also fix any spelling mistakes", so: *soemeone* → someone,
+  *coveying* → conveying, *discriptors* → descriptors, *experiences or lived through* → experienced,
+  *build heavily* → built, *Next this is* → Next thing is, a missing *is* ("What an oscilloscope is, is
+  essentially …"), *hz* → Hz, and capitals at the start of a sentence (*To begin*, *First*). The
+  fragment "Basically, if you choose a note like Amalfi lemon." and every other turn of phrase are
+  the owner's voice and stay. Their "** note" is the footnote.
+- **The section headings are not the owner's.** The writing came as one piece, and an essay page's
+  rule needs sections. The headings are its own words for each part: Introduction, The oscilloscope,
+  Perfumes, Two concepts, Peaks, Bands, Gaps, Conclusion, Footnotes.
+- **The bottom of every diagram is the scale a spectrum analyser uses**: every doubling of the
+  frequency is the same width, from 20 Hz to 20 kHz. The owner asked for "0-20k hz". On a straight
+  0-to-20,000 scale, 440 Hz would stand in the first fiftieth of the width, and the oud, the vanilla
+  and a whole dark perfume would be squeezed against the left edge. The ticks are labelled 20, 50,
+  100 … 20k Hz, with *← deep* and *bright →* under them.
+- **A diagram says only what the writing says.** Where a note stands on the bottom is the owner's
+  idea of it ("upper ranges", "significantly lower and deeper", "somewhere in between"), not a
+  measurement. The lemon stands taller than the oud because the writing makes it the more dominant.
+  Speech's band is "round the 6000 Hz mark" because that is where the writing puts it (see Known
+  issues).
+- **The diagrams are written by a tool**, `tools/oscilloscope/diagrams.py`, into the page between
+  `<!-- SPECTRUM name -->` markers. They are SVG in the essay pages' hairlines and steel blue (`ed-spec*`
+  in `style.css`), the accent only on what each is about. They are the page's own markup, so they are
+  all there without the script.
+- **The sounds are made in the browser as they play** (`spectrum.js`, Web Audio), with no files: a
+  sine at 440 Hz; white noise through three band-passes round 6000 Hz (one alone left the deep end
+  half as loud, and the band measured far wider than drawn); white noise; sines together (the
+  together button names 660 twice, so it is twice as loud, as the diagram's *in both: louder* says);
+  and one sine swept from 30 Hz to 16 kHz in 7 seconds, quieter as it climbs. They are quiet on
+  purpose (`LOUD`), faded in and out, one at a time, a press again stops them, and they stop when the
+  tab is hidden. An iPhone is told the sound is meant (`audioSession`), as on Qimu & Musicians.
+- **What is heard is drawn over the diagram while it plays** (`.spec-live`): an AnalyserNode
+  measures the sound, read at every 3px of the diagram's own scale and drawn as a white line. So the
+  drawing and the sound can be checked against each other, and the 440 Hz line, the shared 660 Hz
+  and the band round 6000 Hz each show up where they are drawn. The sum diagram has a place to draw
+  for each of its three rows (`data-row`). The sweep moves a line along its axis to the pitch it is
+  at (`.spec-head`).
+- **Reduced motion**: the sounds play, and nothing is drawn moving (no live line, no moving head).
+  **Without the script** the buttons stay hidden (`hidden`, with a `[hidden]` rule over their own
+  style), and the writing and every diagram are there.
+
+## How to test it
+
+- `npm test -- tests/essay.spec.js`:
+  - **Explorations 008 is A rant about oscilloscopes and perfumes**: the row (008, Exploration,
+    10.12.2026, its link) with the numbers still 000 to 009; the page's kicker, title, date and
+    sections; the owner's words there and the typos gone; nine diagrams numbered *Diagram 1* to *9*,
+    each drawn, each described, each between its tool's markers; the footnote down and back.
+  - **the rant's sounds play**: seven buttons; the sine plays and its live line is drawn; another
+    button stops the first; the together row draws; a press again stops it and clears the line; the
+    sweep's line moves along the axis; a hidden tab stops the sound.
+  - **with motion reduced** a sound plays and no line is drawn; **without the script** no buttons
+    and nine diagrams.
+- `tests/mobile.spec.js`: the page does not scroll sideways on a phone.
+- `python3 tools/oscilloscope/diagrams.py` rewrites the diagrams (then `python3 tools/versions.py`
+  if the stylesheet changed).
+- By hand: open the page, press each button and listen; watch the white line come up over the
+  diagram, and the sweep's line run from deep to bright.
+
+## Known issues / TODO
+
+- **What the owner calls an oscilloscope is, strictly, a spectrum analyser**: an oscilloscope draws a
+  sound's wave over time, and a spectrum analyser draws how loud each frequency is, which is what
+  the writing describes. The owner says as much at its end ("I also need to coin new terms"), so the
+  writing and the captions keep their word.
+- **Speech is drawn round 6000 Hz because the writing says so.** Most of speech's loudness is lower
+  (roughly 300 to 3,400 Hz, its hiss and sibilance up round 4,000 to 8,000). The button under that
+  diagram says what it plays, *a band round 6000 Hz*, and does not pretend to be a voice.
+- **The writing says hearing runs from 0 Hz**; it is usually given as 20 Hz to 20 kHz, which is
+  where the diagrams start. The writing is left as it is.
