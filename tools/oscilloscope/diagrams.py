@@ -18,7 +18,9 @@ perfume is compared with here would be squeezed against the left edge.
 What each diagram shows is only what the writing beside it says:
 
   sine      a single frequency, a sine at 440 Hz: one line
-  band      something wider: a band round the 6000 Hz mark
+  band      something wider: human speech, a band between 90 and 240 Hz,
+            with the voices' typical ranges from the footnote (adult men
+            ~93-135 Hz, women ~162-238 Hz) marked in it
   noise     white noise, the whole spectrum from 20 to 20000 Hz
   sum       two sounds, and the two recorded together: additive
   axis      the X axis, from deep to high and bright
@@ -127,10 +129,26 @@ def sine():
                + label(x_of(440) + 8, BASE - 0.72 * (BASE - TOP) - 8, "440 Hz", anchor="start"), (TOP, BASE))
 
 
+VOICES = [("men", 93, 135, 116, 0.24), ("women", 162, 238, 205, 0.42)]
+
+
 def band():
-    fn = peak(6000, 0.62, 0.3)
-    return svg(H1, frame(TOP, BASE) + area(fn, TOP, BASE, "ed-spec")
-               + label(x_of(6000), BASE - 0.62 * (BASE - TOP) - 12, "a band round 6000 Hz"), (TOP, BASE))
+    """Speech: a flat-topped hill from 90 to 240 Hz, bleeding a little either
+    side; inside it a bracket for each voice's typical range, a dot at its
+    mean, named off to the right."""
+    lo, hi, h = 90, 240, 0.62
+    fn = peak(math.sqrt(lo * hi), h, 0.15, flat=4)
+    out = frame(TOP, BASE) + area(fn, TOP, BASE, "ed-spec")
+    out += label(x_of(math.sqrt(lo * hi)), BASE - h * (BASE - TOP) - 12, "speech: a band from 90 to 240 Hz")
+    for name, f0, f1, mean, at in VOICES:
+        y = BASE - at * (BASE - TOP)
+        x0, x1 = x_of(f0), x_of(f1)
+        out += '<path class="ed-voice" d="M%s %s v-5 H%s v5"/>' % (n(x0), n(y + 2.5), n(x1))
+        out += '<circle class="ed-voice-dot" cx="%s" cy="%s" r="2.2"/>' % (n(x_of(mean)), n(y - 2.5))
+        lx = x_of(330)
+        out += '<path class="ed-lead" d="M%s %s H%s" stroke-dasharray="2 3"/>' % (n(x1 + 4), n(y - 2.5), n(lx - 6))
+        out += label(lx, y + 1, "%s ~%d–%d Hz" % (name, f0, f1), "ed-small", "start")
+    return svg(H1, out, (TOP, BASE))
 
 
 def noise():

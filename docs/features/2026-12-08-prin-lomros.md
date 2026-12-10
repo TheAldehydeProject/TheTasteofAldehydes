@@ -20,7 +20,10 @@ and the Houses view's cover (`images/Prin-Lomros/house-web/prin-lomros-cover.web
 and later still on 2026-12-09 **a jungle that makes sense** — `lomros.js` (the canopy, the trees and
 the floor; each thing answering the hand in its own way, the hand pushing nothing; the title still
 through a house change), `lomros-shapes.js` and `tools/prin-lomros/jungle.mjs` (the eye out, water in),
-`style.css` (the floor's room; the head not rising again), `tests/prin-lomros.spec.js`.
+`style.css` (the floor's room; the head not rising again), `tests/prin-lomros.spec.js`; and on 2026-12-10
+**the jungle's own movement, ferns with their fronds, the flowers on the floor, yellow fireflies, the
+boughs and limbs, the moon, the water** — `lomros.js`, `nav.js` (`window.Writing.sampler`, and a cheaper
+`lay`), `tests/prin-lomros.spec.js`.
 
 ## What changed
 
@@ -39,8 +42,9 @@ particles, standing **down the whole page** at three depths so that scrolling go
 **the canopy and its sky** at the head of the page, **the trees** down it with everything that hangs
 hung from something, **the floor** at its foot with its ferns, mushrooms, mud and water — **darker
 house by house** (day and flowers; moss, webs and the first fireflies; two trunks, many fireflies and
-deep mud), **still but for the fireflies**, the hand a light that pushes nothing and **each thing it is
-on answering in its own way**.
+deep mud), **moving of itself only gently** — yellow fireflies, a breeze, leaves falling, a butterfly
+opening its wings now and then (since 2026-12-10; it was still but for the fireflies) — the hand a light
+that pushes nothing and **each thing it is on answering in its own way**.
 
 The owner's 31 reviews are in, verbatim, with only Prin Lomros' name corrected to *Lomros* (everywhere on the site), each with the
 house's own pictures; Haxan has moved here from the individual fragrances. The perfumes not yet written
@@ -143,6 +147,69 @@ morph and for two seconds after, on a laptop and a phone, at the top and scrolle
 
 ### The jungle
 
+**Its own movement, and the graphics fixed (2026-12-10).** The owner: "fix the graphics please, make
+sure that the flowers are on the floor, and that the ferns have their own fronds and all. also add
+fireflies (yellow). i also want some spontaneous movements. please make the transition into the branches
+more smooth. also move the moon from behind a tree. make the ripples in the water less regular and more
+like actual water please. otherwise keep them."
+
+- **The flowers on the floor, and nowhere else.** None on a vine or at a bough's end any more (`vine`
+  takes no flower; `fillTile` puts none on the trees); on the floor they grow **in twos and threes, each
+  on its stem down to the soil** (`buildFloor`: `flower(b, x, ground − h, z, h)` — the stems stopped
+  short of the ground before), among the grass, **half open** at rest and opening all the way under the
+  hand (`0.4 + 0.6 × eff`), their heads nodding in the air. Strangers eleven, Prissana three at dusk
+  (`CAST[].floor.flowers`), PRIN none; Strangers' butterfly settles **on a flower**.
+- **Ferns with their own fronds** (`fern`, `fiddlehead`, built here, no longer a stamp of image-js's fern
+  shape): a clump of five to eight fronds out of one crown, each **a stem (the rachis) arching up and
+  over**, its **leaflets in pairs** — small at its foot, longest a third of the way up, tapering to the
+  tip, swept forward and drooping a little — each leaflet **notched into lobes**; in most clumps one frond
+  still curled, **a fiddlehead**, a short stem rolled into a spiral. 80 to 165px (×0.7 on a phone), a
+  little over a thousand specks each; they shake under the hand, the tips most, and nod in the air.
+- **Yellow fireflies, in every house**: their colour (`INKS[].GLOW`) a warm yellow in all three — it
+  was a pale lime in Prissana and PRIN — a little larger; **a few in Strangers** now (`CAST.flies` 1.2 a
+  stretch of page), more in Prissana, most in PRIN, and **low over every floor** (`floor.flies`).
+- **Movement of its own** — gentle, and **on the air's own clock** (`airClock`, with `gust`, how strong
+  the breeze is, rising and falling of itself), which runs only while the page is seen: **a breeze**
+  through the vines, lianas and moss (a slow sway from where each hangs), the canopy's and the boughs'
+  leaves (a flutter), the ferns (a nod, the tips most) and the grass (a wave across it); a web breathing
+  in it; the stars and the moon twinkling; **leaves falling** of themselves (`fallingLeaf`, a group
+  `R.FALL` the hand does not stop: let go high up, drifting down two to five hundred pixels, swinging and
+  turning over, coming and going at either end — Strangers the most, PRIN the fewest); **a butterfly
+  opening its wings** every nine to fifteen seconds for two (`selfFlap`); PRIN's glowing caps breathing;
+  the water's slow swell and its glints drifting. Every one of these is worked out from `airClock` alone,
+  so **a tab come back to finds everything where it was** — hidden, the clock stops and nothing is
+  drawn — and with reduced motion none of it moves (the falling leaves are not drawn). While only the air
+  moves (no hand, no scroll, no morph) a frame is drawn **about thirty times a second** (`airOnly` in
+  `tick`), smooth for what moves that slowly and half the work. `PrinLomros.freeze(true)` holds both
+  clocks still, for the tests.
+- **A smoother join into the branches.** **A bough** (`bough`) now leaves its trunk **in a collar** — as
+  wide as a quarter of the trunk where it leaves (`collar`), flaring into the bark and narrowing over the
+  first twenty-odd pixels — heading **up out of the trunk and levelling**, then thinning and drooping to
+  its tip; both its edges a line of specks, its upper edge brighter, its inside filled thinly. It was
+  three straight lines of specks pushed out of the trunk's side. And **at the head of the page each trunk
+  parts into limbs** (`limb`): under the canopy, at its **crown**, the trunk's body thins out over 70px
+  and two or three limbs (two on a far tree) go up and out from it into the leaves in a gentle S, each a
+  third as wide as the trunk where it parts and thinning to a twig, leaves at the near ones' tips. The
+  trunks ran straight up into the sky until then.
+- **The moon out from behind the tree**: it stood in the right margin, where PRIN's right-hand trunk
+  stands. It is **high in the open sky over the right of the writing's column** now (`moonOf`: 84px in
+  from the column's edge on a wide window, three fifths across on a narrow one), clear of every tree and
+  limb, in its gap in the canopy, and **never quieted** by the writing (its specks a kind of their own,
+  `K.MOON`) — it stands over no words. **The two far trees stood in one place** in PRIN (both at the
+  left, the one drawn over the other); one stands each side now (`layoutFor`).
+- **The water like water** (`R.RIPPLE`): where the hand is on it **a ring is let fall**, and another each
+  time it has moved on a little or lingered (`drops`, up to eight); each **spreads** (58px a second, its
+  own speed), **wobbles out of round** (three waves round its rim, turning as it goes), carries **a short
+  train of ripples** and **dies away by itself** over three seconds — rings crossing where the hand has
+  moved. It was one perfect ring round the hand, always the same, while the hand was there.
+- **On a phone, cheaper**: a speck's quiet behind the words was asked of `window.Writing.under` for
+  every speck, which read the window's size and scroll and made a string each time — 15 to 30ms a frame on
+  a phone's width. `Writing.sampler()` (new in `nav.js`) lays the squares once a frame and hands back a
+  function that reads them; 2 to 4ms now. (`Writing.lay` keeps what it was laid for as numbers, not a
+  string, for every page.)
+- **Kept as they were**, at the owner's "otherwise keep them": the colours, the canopy, the trees' bark,
+  vines, moss, webs, mushrooms, roots, grass and mud, and every answer to the hand.
+
 **A jungle that makes sense (2026-12-09, later).** The owner: "the colours are good but they dont
 really make sense. I want you to connect the vines to something, (side of page, tree bark etc). feel
 free to also add water, some moving fireflies, etc. the flowers were a nice touch in the first, the eyes
@@ -169,7 +236,8 @@ etc." The colours (`INKS`) are kept; what changed is where things stand and how 
   from a branch, a web strung in the fork of a bough and its trunk, a flower on a vine or a bough's end, a
   butterfly settled on a bough. Nothing floats: the loose leaves held in the air, the mid-page banks of
   mud and ferns, the mushrooms on the trees and **the eyes** are gone (the eye's shape out of
-  `jungle.mjs` and `lomros-shapes.js`). **The floor** at the foot (`buildFloor`): a meadow, mud or deep
+  `jungle.mjs` and `lomros-shapes.js`). (A flower on a vine or a bough's end, until 2026-12-10.)
+  **The floor** at the foot (`buildFloor`): a meadow, mud or deep
   mud, its wet rims glinting; **its water** — a stream in Strangers, a pond in Prissana, a black pool in
   PRIN, an oval of image-js's water tile (`water()` in `jungle.mjs`: sine bands bent by noise, blurred,
   their edges found by Canny); **roots** off the near trunks' feet, moss at them, grass, **the ferns** —
@@ -180,7 +248,7 @@ etc." The colours (`INKS`) are kept; what changed is where things stand and how 
   `.human-foot`'s margin while laid out), and the floor stands in it; the quiet over the writing stops
   where the writing stops (`writingEnd`, `quietAt`), so the floor is at full strength under the last
   line. It stood behind the credit and the foot's links, quieted to a fifth, until then.
-- **Only the fireflies move of themselves** — "some moving fireflies" — slowly, each on a path of its own
+- **Only the fireflies move of themselves** (until 2026-12-10, above) — "some moving fireflies" — slowly, each on a path of its own
   (`flyX`, `flyY`, Lissajous-like drift about where it was put, blinking), on **their own time**
   (`flyClock`), which runs only while the page is seen: hidden behind another tab it stops, and come back
   to they go on from where they were. The page draws frames only while one is on the window; Strangers,
@@ -383,9 +451,12 @@ sure that when you click on the tab after being on another the elements dont mov
   hand lights without pushing** (a speck's place the same with the hand there and without, faint ones
   counted, while the light changes what is drawn) **and each thing answers in its own way** (shake, sway,
   cap, ripple and rustle in Strangers; shimmer and the fireflies going out in PRIN); **the fireflies
-  drift while the page is seen and stop while it is hidden**, going on without a jump; **the jungle moves
-  only for the hand** in Strangers (no frame drawn while nothing happens, a morph opened by the hand and
-  closed when it goes, and a tab hidden and shown again finding it exactly as it was); **the title and
+  drift while the page is seen and stop while it is hidden**, going on without a jump; and since
+  2026-12-10 **the jungle moves gently of itself** in Strangers (the air's clock running and frames drawn
+  left alone, nothing opened without the hand; a morph opened by the hand and closed when it goes; hidden,
+  the clock and the frames stopped, and shown again everything where it stood, with no jump), **the
+  flowers on the floor** and none on the trees, **fireflies in every house**, more house by house,
+  **PRIN's moon clear of every tree**, and with reduced motion **the air's clock never running**; **the title and
   the description still through a house change** (laptop and phone, scrolled, both ways, landed and for
   1.5s after); **the jungle carried by the scroll** (what it shows changes, its canvases laid
   where the page is scrolled, its floor at the foot); **the morph under water** (the house left blurred
@@ -396,9 +467,12 @@ sure that when you click on the tab after being on another the elements dont mov
   at; run without it to remake `lomros-shapes.js` (then `python3 tools/versions.py`).
 - `node tools/note-library/rulebook.js --check` and `python3 tools/note-library/catalogue.py --check`.
 - By hand: open `/houses/prin-lomros.html`, choose a house, morph round with the arrows (the title does
-  not move), run the hand along the margins (a fern shakes, a vine sways, a flower opens in Strangers, a
+  not move), leave the hand still and watch the breeze, a leaf fall, the fireflies, run the hand along
+  the margins (a fern shakes, a vine sways, a flower opens in Strangers, a
   web shimmers and a firefly goes out in PRIN, the bark comes up under the light — and nothing is pushed
-  aside), scroll down to the floor (the mushrooms open, the water ripples, the grass rustles), leave the tab and come back; open a
+  aside), scroll down to the floor (the mushrooms open, rings spread on the water where the hand moves,
+  the grass rustles, the ferns' fronds and fiddleheads), see PRIN's moon in the open sky, leave the tab
+  and come back (nothing has moved); open a
   fragrance and View notes; open Hayra or Eshu and press a picture; open the Note Library and press
   Jungle Pepper or Gunpowder.
 
@@ -411,8 +485,10 @@ sure that when you click on the tab after being on another the elements dont mov
   Elli's, given to the public domain.
 - **The jungle is the page's first use of image-js and of three.js's particles on a house**; on a machine
   with no graphics card it is the plain canvas, which draws the same particles more slowly — a phone
-  draws a few thousand, a laptop up to about twenty-five thousand in PRIN since the trunks have their
-  outlines and furrows.
+  draws about ten to fifteen thousand, a laptop twenty to thirty-five thousand in PRIN since the trunks
+  have their outlines and furrows and the ferns their fronds; with the air moving it draws about thirty
+  frames a second all the while a house is seen (2026-12-10), each worked out in about 4ms on this
+  machine, a phone's width included.
 - **Webs are a matter of chance** in Prissana (about one bough in three), so a stretch of its page can
   have none; PRIN has them on most boughs.
 - **Anatolia and Indigo Night**: the owner's uploads show PRIN's square bottle, the page the house

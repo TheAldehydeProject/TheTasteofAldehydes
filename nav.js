@@ -265,12 +265,15 @@ window.Writing = (function () {
 
   // THE SQUARES `at` reads, made again whenever the page has moved under
   // the window or been measured again.
-  let grid = null, cols = 0, rows = 0, gridFor = "";
+  // (What it was laid for is kept as numbers, not a string made on every
+  // call: a drawing asks for every speck, and the string was most of the
+  // cost — 2026-12-10.)
+  let grid = null, cols = 0, rows = 0;
+  let forW = -1, forH = -1, forX = NaN, forY = NaN, forV = -1;
   function lay() {
     const W = window.innerWidth, H = window.innerHeight, sx = window.scrollX, sy = window.scrollY;
-    const key = sx + "," + sy + "," + W + "x" + H + "," + version;
-    if (key === gridFor) return;
-    gridFor = key;
+    if (W === forW && H === forH && sx === forX && sy === forY && version === forV) return;
+    forW = W; forH = H; forX = sx; forY = sy; forV = version;
     cols = Math.ceil(W / CELL); rows = Math.ceil(H / CELL);
     if (!grid || grid.length !== cols * rows) grid = new Float32Array(cols * rows);
     else grid.fill(0);
@@ -304,6 +307,19 @@ window.Writing = (function () {
     /** What is left of a speck at (x, y): 1 clear of the writing, `keep` behind it. */
     under(x, y, keep = KEEP) {
       return 1 - (1 - keep) * this.at(x, y);
+    },
+    /** `under` for a drawing that asks for thousands of specks in one frame
+        (Prin Lomros' jungle, 2026-12-10): the squares laid once, for where
+        the page stands now, and a function reading them that asks nothing
+        of the window — use it for that frame only. */
+    sampler(keep = KEEP) {
+      watch();
+      lay();
+      const g = grid, c = cols, r = rows, k = 1 - keep;
+      return (x, y) => {
+        const i = Math.floor(x / CELL), j = Math.floor(y / CELL);
+        return i < 0 || j < 0 || i >= c || j >= r ? 1 : 1 - k * g[j * c + i];
+      };
     },
     /** Take back what `ctx` has drawn behind the writing, inside `regions`
         (boxes on the window: {l, t, r, b}), to `keep` of itself. The

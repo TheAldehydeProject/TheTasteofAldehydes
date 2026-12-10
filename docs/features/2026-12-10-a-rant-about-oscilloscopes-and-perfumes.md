@@ -3,13 +3,16 @@ Date: 2026-12-10
 Files touched: `works/a-rant-about-oscilloscopes-and-perfumes.html` (new), `spectrum.js` (new),
 `tools/oscilloscope/diagrams.py` (new), `explorations-and-researches/index.html` (row 008),
 `style.css` (A SPECTRUM, AND ITS SOUND), `tools/seo.py`, `sitemap.xml`, `search-page.js`,
-`tests/essay.spec.js`, `tests/mobile.spec.js`, every page's script versions.
+`tests/essay.spec.js`, `tests/mobile.spec.js`, every page's script versions. Later on 2026-12-10, the
+owner's revised text: the page, `tools/oscilloscope/diagrams.py` (Diagram 2), `spectrum.js` (its sound),
+`style.css` (the voices' brackets, a footnote that is a table), `tests/essay.spec.js`.
 
 What changed: The owner's exploration *A rant about oscilloscopes and perfumes* is on the site as
 **Explorations 008**, dated 10.12.2026: an essay page like the other explorations, in their words with
 the spelling fixed, cut into sections, with **nine diagrams**. Each diagram is a spectrum, the
 frequencies of a sound from 20 to 20,000 Hz, deep on the left and bright on the right, louder going
-up. They show a sine at 440 Hz, a band round 6000 Hz, white noise, two sounds added together, the
+up. They show a sine at 440 Hz, speech as a band from 90 to 240 Hz (round 6000 Hz until the owner's
+revised text), white noise, two sounds added together, the
 axis going from deep to bright, Amalfi lemon as a peak, lemon and oud as two peaks, vanilla as a band
 between them, and a dark oud perfume heaped on the left with a gap on the right. The five diagrams of
 sounds have **buttons that play the sound**. While a sound plays, the diagram draws what is actually
@@ -37,15 +40,30 @@ heard over itself.
 - **A diagram says only what the writing says.** Where a note stands on the bottom is the owner's
   idea of it ("upper ranges", "significantly lower and deeper", "somewhere in between"), not a
   measurement. The lemon stands taller than the oud because the writing makes it the more dominant.
-  Speech's band is "round the 6000 Hz mark" because that is where the writing puts it (see Known
-  issues).
+  Speech's band is **between 90 and 240 Hz** because that is where the writing puts it since the
+  owner's revised text (see below).
+- **The owner's revised text (later on 2026-12-10)** — "change the text (and images accordingly)":
+  word for word the first but for two things. **Speech** is "a wide band somewhere between 90 and 240
+  hz" (it was "somewhere around the 6000 hz mark"), and **a footnote** gives the voices' typical ranges,
+  *Adult male typical range ~93–135 Hz (mean ~116 Hz)* and *Adult female typical range ~162–238 Hz (mean
+  ~205 Hz*. That footnote is **footnote 1**, marked at the end of the speech sentence and set out as
+  they set it out, two rows of a small table (`.essay-fn-table`), its missing closing bracket put back;
+  the NMR note is **footnote 2**. The rest of the text came with the same slips as the first, already put
+  right. **Diagram 2 follows it**: a flat-topped band from 90 to 240 Hz, bleeding a little either side,
+  named *speech: a band from 90 to 240 Hz*, and inside it **a bracket for each voice's range**, a dot at
+  its mean, named off to the right (*men ~93–135 Hz*, *women ~162–238 Hz*, `VOICES` in the tool,
+  `.ed-voice` in the stylesheet); its caption and description say the same. **Its sound** is noise kept
+  only from 90 to 240 Hz (`pass:90:240`: eight high-passes and eight low-passes one after another, each a
+  little outside its edge — two of each left it heard from 30 Hz to 1 kHz), brought up because so narrow
+  and deep a slice is quiet; the button says *Play the band from 90 to 240 Hz*. (`band:6000:1.1`, the
+  three band-passes round 6000 Hz, is out of `spectrum.js`.)
 - **The diagrams are written by a tool**, `tools/oscilloscope/diagrams.py`, into the page between
   `<!-- SPECTRUM name -->` markers. They are SVG in the essay pages' hairlines and steel blue (`ed-spec*`
   in `style.css`), the accent only on what each is about. They are the page's own markup, so they are
   all there without the script.
 - **The sounds are made in the browser as they play** (`spectrum.js`, Web Audio), with no files: a
-  sine at 440 Hz; white noise through three band-passes round 6000 Hz (one alone left the deep end
-  half as loud, and the band measured far wider than drawn); white noise; sines together (the
+  sine at 440 Hz; white noise kept only from 90 to 240 Hz (above; three band-passes round 6000 Hz
+  until the revised text); white noise; sines together (the
   together button names 660 twice, so it is twice as loud, as the diagram's *in both: louder* says);
   and one sine swept from 30 Hz to 16 kHz in 7 seconds, quieter as it climbs. They are quiet on
   purpose (`LOUD`), faded in and out, one at a time, a press again stops them, and they stop when the
@@ -53,7 +71,8 @@ heard over itself.
 - **What is heard is drawn over the diagram while it plays** (`.spec-live`): an AnalyserNode
   measures the sound, read at every 3px of the diagram's own scale and drawn as a white line. So the
   drawing and the sound can be checked against each other, and the 440 Hz line, the shared 660 Hz
-  and the band round 6000 Hz each show up where they are drawn. The sum diagram has a place to draw
+  and speech's band each show up where they are drawn (the band's line a little wider than the drawn
+  band, as the line is drawn on a scale of loudness that shows even very quiet frequencies). The sum diagram has a place to draw
   for each of its three rows (`data-row`). The sweep moves a line along its axis to the pitch it is
   at (`.spec-head`).
 - **Reduced motion**: the sounds play, and nothing is drawn moving (no live line, no moving head).
@@ -66,8 +85,11 @@ heard over itself.
   - **Explorations 008 is A rant about oscilloscopes and perfumes**: the row (008, Exploration,
     10.12.2026, its link) with the numbers still 000 to 009; the page's kicker, title, date and
     sections; the owner's words there and the typos gone; nine diagrams numbered *Diagram 1* to *9*,
-    each drawn, each described, each between its tool's markers; the footnote down and back.
-  - **the rant's sounds play**: seven buttons; the sine plays and its live line is drawn; another
+    each drawn, each described, each between its tool's markers; speech *between 90 and 240 Hz* and
+    *6000* nowhere; both footnotes down and back, the first the voices' two rows, the second NMR;
+    Diagram 2 naming the band and both voices, its two brackets, its sound `pass:90:240`.
+  - **the rant's sounds play**: seven buttons; the sine plays and its live line is drawn; speech's
+    band plays and is drawn; another
     button stops the first; the together row draws; a press again stops it and clears the line; the
     sweep's line moves along the axis; a hidden tab stops the sound.
   - **with motion reduced** a sound plays and no line is drawn; **without the script** no buttons
@@ -84,8 +106,10 @@ heard over itself.
   sound's wave over time, and a spectrum analyser draws how loud each frequency is, which is what
   the writing describes. The owner says as much at its end ("I also need to coin new terms"), so the
   writing and the captions keep their word.
-- **Speech is drawn round 6000 Hz because the writing says so.** Most of speech's loudness is lower
-  (roughly 300 to 3,400 Hz, its hiss and sibilance up round 4,000 to 8,000). The button under that
-  diagram says what it plays, *a band round 6000 Hz*, and does not pretend to be a voice.
+- **Speech's band is played as noise, not a voice**: the button says what it plays, *the band from 90 to
+  240 Hz*. A laptop's or a phone's own speakers give little below about 200 Hz, so on them it is heard
+  faintly, a low hum; headphones play it as drawn. (The 90 to 240 Hz of the writing and the footnote are
+  the pitch of the voice, its lowest tone; most of speech's loudness lies higher, roughly 300 to 3,400
+  Hz. The writing is left as it is.)
 - **The writing says hearing runs from 0 Hz**; it is usually given as 20 Hz to 20 kHz, which is
   where the diagrams start. The writing is left as it is.

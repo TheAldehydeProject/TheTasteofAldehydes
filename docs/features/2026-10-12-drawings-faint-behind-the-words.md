@@ -161,3 +161,19 @@ phone the veil is made from `Writing.boxes()` once a frame (asking `Writing.unde
 since 2026-10-27 its ground is a still photograph behind frosted glass, pale everywhere but a window on
 the right-ish middle; the words carry a soft halo of the paper there instead of the drawing going
 quiet behind them.)
+
+## 2026-12-10 — asked for thousands of specks a frame, cheaply
+
+Prin Lomros' jungle asks for the quiet behind the words for every speck it draws on a phone's width, ten
+to fifteen thousand a frame, and since 2026-12-10 it draws about thirty frames a second all the while a
+house is seen (its breeze and falling leaves). Each `Writing.under` read the window's size and scroll and
+made a string of them, to see whether its squares wanted laying again, which came to 15 to 30ms a frame.
+Two changes in `nav.js`, nothing they return changed:
+
+- **`lay` keeps what it was laid for as numbers** (`forW`, `forH`, `forX`, `forY`, `forV`), not a string
+  made on every call — every page that asks `under` or `at` is a little quicker.
+- **`Writing.sampler(keep)`**, new: lays the squares once, for where the page stands now, and hands back
+  a function reading them that asks nothing of the window — `under` without its checks, for one frame.
+  `lomros.js` takes one at the head of every frame (`wordsAt`); 2 to 4ms a frame now.
+
+`tests/writing.spec.js` passes unchanged.

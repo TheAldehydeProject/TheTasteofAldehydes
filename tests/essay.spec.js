@@ -674,7 +674,10 @@ test("Cold vs Warm Incense has no page: its row stays, lighter and not a link", 
    008, the first of the empty rows, dated that day, and the numbers still run
    000 to 009; the page is the owner's writing with its spelling fixed and
    nothing else, nine diagrams numbered in their format, each a spectrum drawn
-   by tools/oscilloscope/diagrams.py between its markers, and the footnote. */
+   by tools/oscilloscope/diagrams.py between its markers, and the footnotes —
+   since the owner's revised text (2026-12-10, later) speech is a band
+   "between 90 and 240 hz" (it was "around the 6000 hz mark"), its footnote
+   the voices' ranges as they set them out, and the NMR note the second. */
 const RANT = "/works/a-rant-about-oscilloscopes-and-perfumes.html";
 test("Explorations 008 is A rant about oscilloscopes and perfumes: the owner's words, spelling fixed, nine diagrams",
   async ({ page }) => {
@@ -703,9 +706,11 @@ test("Explorations 008 is A rant about oscilloscopes and perfumes: the owner's w
   for (const words of ["This is going to be a bit of a rant.", "here I am.", "the 440 Hz mark", "white noise",
     "someone else talks", "when conveying all my thoughts", "I have experienced or lived through",
     "Next thing is that", "visual descriptors", "built heavily on spices", "Amalfi lemon", "western oud",
-    "myrrh or labdanum", "is just silly, isn’t it?", "Final note:", "NMR spectroscopy"]) {
+    "myrrh or labdanum", "is just silly, isn’t it?", "Final note:", "NMR spectroscopy",
+    "a wide band somewhere between 90 and 240 Hz."]) {
     expect(text, words).toContain(words);
   }
+  expect(text, "speech is no longer round 6000 Hz").not.toContain("6000");
   for (const typo of ["soemeone", "coveying", "discriptors", "build heavily", "Next this is", "experiences or lived"]) {
     expect(text, typo).not.toContain(typo);
   }
@@ -721,14 +726,28 @@ test("Explorations 008 is A rant about oscilloscopes and perfumes: the owner's w
   // Every one written by the tool, between its markers.
   const html = await (await page.request.get(RANT)).text();
   expect((html.match(/<!-- SPECTRUM [\w-]+ --><svg/g) || []).length).toBe(9);
-  // The footnote, down and back.
-  await expect(page.locator(".essay-fn")).toHaveAttribute("href", "#footnote-1");
-  await expect(page.locator("#footnote-1 .essay-fn-back")).toHaveAttribute("href", "#footnote-1-from");
+  // The footnotes, down and back: the voices' ranges from speech, as a small
+  // table, its closing bracket put back; NMR from the gap.
+  await expect(page.locator(".essay-fn")).toHaveCount(2);
+  for (const k of [1, 2]) {
+    await expect(page.locator(`#footnote-${k}-from`)).toHaveAttribute("href", `#footnote-${k}`);
+    await expect(page.locator(`#footnote-${k} .essay-fn-back`)).toHaveAttribute("href", `#footnote-${k}-from`);
+  }
+  await expect(page.locator("#footnote-1 tr")).toHaveText([
+    "Adult male typical range~93–135 Hz (mean ~116 Hz)", "Adult female typical range~162–238 Hz (mean ~205 Hz)"]);
+  await expect(page.locator("#footnote-2")).toContainText("NMR spectroscopy");
+  await expect(page.locator("#footnote-1-from")).toHaveText("1");
+  expect(await page.locator("#footnote-1-from").evaluate((a) => a.parentElement.textContent)).toContain("between 90 and 240 Hz");
+  // Diagram 2 is that band, with the voices marked in it, and its sound.
+  const two = page.locator(".essay-figure").nth(1);
+  await expect(two.locator("svg text")).toContainText(["speech: a band from 90 to 240 Hz", "men ~93–135 Hz", "women ~162–238 Hz"]);
+  await expect(two.locator(".ed-voice")).toHaveCount(2);
+  await expect(two.locator(".spec-play")).toHaveAttribute("data-play", "pass:90:240");
   expect(errors).toEqual([]);
 });
 
 /* ITS SOUNDS: a button under each diagram of a sound, made in the browser as
-   it plays — a sine at 440 Hz, a band round 6000 Hz, white noise, two sounds
+   it plays — a sine at 440 Hz, speech's band from 90 to 240 Hz, white noise, two sounds
    and both together, a sweep from deep to bright. One at a time, a press again
    stops it; while it plays, the diagram draws what is actually heard, and the
    sweep moves its line along the axis. With reduced motion the sound plays and
@@ -744,6 +763,11 @@ test("the rant's sounds play, one at a time, and the diagram draws what is heard
   await sine.click();
   await expect(sine).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => window.Spectrum.playing())).toBe("sine:440");
+  await expect.poll(() => page.evaluate(() => window.Spectrum.traced())).toBeGreaterThan(100);
+  // Speech's band plays, and is drawn heard most between 90 and 240 Hz.
+  const band = page.locator('.spec-play[data-play="pass:90:240"]');
+  await band.click();
+  expect(await page.evaluate(() => window.Spectrum.playing())).toBe("pass:90:240");
   await expect.poll(() => page.evaluate(() => window.Spectrum.traced())).toBeGreaterThan(100);
   // Another sound stops the first.
   const together = page.locator('.spec-play[data-row="2"]');

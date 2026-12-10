@@ -818,11 +818,19 @@
   // them and off the page's edges, and everything that hangs hung from
   // something — a vine from a bough, a liana between two, moss from a
   // branch, a web strung in the fork of a bough and its trunk, a flower on
-  // a vine, a butterfly settled on a leaf. THE FLOOR at the foot
-  // (`buildFloor`): a meadow, mud, deep mud, its water (a stream, a pond, a
-  // black pool), roots off the trunks' feet, moss, grass, ferns and the
-  // mushrooms. Only the fireflies move of themselves, slowly, each on a
-  // path of its own, and only while the page is seen (`flyClock`).
+  // a vine (until 2026-12-10), a butterfly settled on a leaf. THE FLOOR at
+  // the foot (`buildFloor`): a meadow, mud, deep mud, its water (a stream, a
+  // pond, a black pool), roots off the trunks' feet, moss, grass, ferns with
+  // their own fronds, the flowers (on the floor alone since 2026-12-10) and
+  // the mushrooms. The trunks part into limbs under the canopy (`limb`), and
+  // their boughs leave them in a collar (`bough`).
+  //
+  // IT MOVES OF ITSELF ONLY GENTLY (2026-12-10 — "i also want some
+  // spontaneous movements"; until then only the fireflies did): the yellow
+  // fireflies, each on a path of its own (`flyClock`); a breeze through the
+  // vines, leaves, ferns and grass, leaves falling, a butterfly opening its
+  // wings now and then, the water's glints (`airClock`) — both clocks
+  // running only while the page is seen.
   //
   // THE HAND IS A LIGHT AND PUSHES NOTHING: what is near it is lit (LAMP,
   // more in the darker houses), and the thing it is on ANSWERS IN ITS OWN
@@ -831,7 +839,9 @@
   // moss sways, a web shimmers, a firefly goes out and comes back once the
   // hand has gone, water ripples out from it, wet mud and moss glint with
   // dew, a root's light runs along it, grass rustles, the stars and the moon
-  // twinkle, the canopy's leaves tremble. THE SCROLL: what hangs trails a
+  // twinkle, the canopy's leaves tremble — and on the water rings spread out
+  // where the hand has been, each wobbling and dying away by itself (as
+  // water does, since 2026-12-10). THE SCROLL: what hangs trails a
   // little behind a quick scroll and settles. A tab left and come back to
   // shows the page as it was (`rest`).
   //
@@ -871,13 +881,13 @@
   const C = { LEAF: 0, FERN: 1, LIGHT: 2, FLOWER: 3, WING: 4, BARK: 5, MOSS: 6, GLOW: 7, MUD: 8, WET: 9, STAR: 10, WEB: 11, CAP: 12, HEART: 13, WATER: 14, SKY: 15 };
   const INKS = {
     strangers: [[0.80, 0.90, 0.72], [0.70, 0.86, 0.64], [1.0, 0.93, 0.70], [0.99, 0.72, 0.66], [1.0, 0.86, 0.52], [0.66, 0.62, 0.52],
-      [0.70, 0.82, 0.56], [1.0, 0.92, 0.58], [0.54, 0.46, 0.36], [0.80, 0.88, 0.90], [1.0, 0.97, 0.86], [0.88, 0.92, 0.94], [0.82, 0.92, 0.84], [1.0, 0.85, 0.46],
+      [0.70, 0.82, 0.56], [1.0, 0.88, 0.34], [0.54, 0.46, 0.36], [0.80, 0.88, 0.90], [1.0, 0.97, 0.86], [0.88, 0.92, 0.94], [0.82, 0.92, 0.84], [1.0, 0.85, 0.46],
       [0.74, 0.90, 0.94], [1.0, 0.95, 0.80]],
     prissana: [[0.72, 0.80, 0.58], [0.62, 0.74, 0.52], [0.98, 0.80, 0.52], [0.92, 0.62, 0.54], [0.95, 0.78, 0.45], [0.62, 0.53, 0.42],
-      [0.62, 0.70, 0.44], [0.86, 0.97, 0.52], [0.48, 0.40, 0.30], [0.68, 0.78, 0.82], [0.96, 0.92, 0.82], [0.80, 0.84, 0.86], [0.62, 0.88, 0.80], [0.96, 0.78, 0.42],
+      [0.62, 0.70, 0.44], [1.0, 0.86, 0.30], [0.48, 0.40, 0.30], [0.68, 0.78, 0.82], [0.96, 0.92, 0.82], [0.80, 0.84, 0.86], [0.62, 0.88, 0.80], [0.96, 0.78, 0.42],
       [0.62, 0.78, 0.82], [0.98, 0.72, 0.46]],
     prin: [[0.58, 0.70, 0.52], [0.50, 0.64, 0.46], [0.72, 0.80, 0.88], [0.80, 0.52, 0.52], [0.80, 0.70, 0.50], [0.56, 0.48, 0.39],
-      [0.50, 0.60, 0.40], [0.80, 0.98, 0.50], [0.42, 0.34, 0.26], [0.64, 0.76, 0.84], [0.86, 0.90, 1.0], [0.78, 0.82, 0.86], [0.50, 0.92, 0.82], [0.90, 0.70, 0.40],
+      [0.50, 0.60, 0.40], [1.0, 0.84, 0.28], [0.42, 0.34, 0.26], [0.64, 0.76, 0.84], [0.86, 0.90, 1.0], [0.78, 0.82, 0.86], [0.50, 0.92, 0.82], [0.90, 0.70, 0.40],
       [0.52, 0.68, 0.80], [0.70, 0.76, 0.92]],
     deuxtrois: Array.from({ length: 16 }, () => [0.11, 0.15, 0.19]),
   };
@@ -892,18 +902,18 @@
   // (a tile at a time), and its floor.
   const CAST = {
     strangers: { sky: "day", shafts: 3, motes: 120, trunks: 1, far: 1, slim: 0.55, branches: 1.4, edge: 1.2, lianas: 0.6,
-      moss: 0, mossBark: 0, webs: 0, flowers: 1.6, butterflies: 0.7, flies: 0,
-      floor: { ground: "meadow", water: "stream", ferns: 4, mushrooms: 1, roots: 1, grass: 1, flowers: 5 } },
+      moss: 0, mossBark: 0, webs: 0, butterflies: 0.7, flies: 1.2, falls: 2.4,
+      floor: { ground: "meadow", water: "stream", ferns: 4, mushrooms: 1, roots: 1, grass: 1, flowers: 11, flies: 3 } },
     prissana: { sky: "dusk", shafts: 1, motes: 44, trunks: 1, far: 1, slim: 0.8, branches: 1.8, edge: 0.8, lianas: 0.5,
-      moss: 0.6, mossBark: 1.5, webs: 0.35, flowers: 0, butterflies: 0, flies: 5,
-      floor: { ground: "mud", water: "pond", ferns: 7, mushrooms: 3, roots: 1, grass: 0.5, flowers: 0 } },
+      moss: 0.6, mossBark: 1.5, webs: 0.35, butterflies: 0, flies: 5, falls: 1.4,
+      floor: { ground: "mud", water: "pond", ferns: 6, mushrooms: 3, roots: 1, grass: 0.5, flowers: 3, flies: 5 } },
     prin: { sky: "night", shafts: 0, motes: 24, trunks: 2, far: 2, slim: 1, branches: 2.4, edge: 0.5, lianas: 0.4,
-      moss: 1, mossBark: 2.5, webs: 0.8, flowers: 0, butterflies: 0, flies: 12,
-      floor: { ground: "deep", water: "black", ferns: 9, mushrooms: 5, roots: 2, grass: 0.25, flowers: 0 } },
+      moss: 1, mossBark: 2.5, webs: 0.8, butterflies: 0, flies: 12, falls: 0.8,
+      floor: { ground: "deep", water: "black", ferns: 7, mushrooms: 5, roots: 2, grass: 0.25, flowers: 0, flies: 8 } },
     deuxtrois: { grid: true, motes: 24 },
   };
   // What a particle is, for the tests and for how it answers.
-  const K = { MOTE: 0, BARK: 1, BRANCH: 2, VINE: 3, LEAF: 4, MOSS: 5, FERN: 6, FLY: 7, WEB: 8, ROOT: 9, MUD: 10, FLOWER: 11, WING: 12, CAP: 13, WATER: 14, GRID: 15, BLADE: 16, STAR: 17, CANOPY: 18 };
+  const K = { MOTE: 0, BARK: 1, BRANCH: 2, VINE: 3, LEAF: 4, MOSS: 5, FERN: 6, FLY: 7, WEB: 8, ROOT: 9, MUD: 10, FLOWER: 11, WING: 12, CAP: 13, WATER: 14, GRID: 15, BLADE: 16, STAR: 17, CANOPY: 18, MOON: 19 };
   const KIND_NAMES = Object.keys(K).map((n) => n.toLowerCase());
   // HOW EACH THING ANSWERS THE HAND (2026-12-09 — the owner: "it shouldnt
   // move the particles away from it. the way the mushrooms reacted was the
@@ -912,10 +922,11 @@
   // shake, the spider web it can shimmer or something, hovering the
   // fireflies turns them off"). Each thing is a group; the hand on it brings
   // its reaction up (`act`), and it dies away when the hand leaves.
-  const R = { BLOOM: 1, CAP: 2, FLAP: 3, SHAKE: 4, SWAY: 5, SHIMMER: 6, FLY: 7, RIPPLE: 8, DEW: 9, PULSE: 10, RUSTLE: 11, TWINKLE: 12 };
-  const R_NAMES = ["", "bloom", "cap", "flap", "shake", "sway", "shimmer", "fly", "ripple", "dew", "pulse", "rustle", "twinkle"];
+  // (FALL is a leaf falling of itself, which the hand does not stop.)
+  const R = { BLOOM: 1, CAP: 2, FLAP: 3, SHAKE: 4, SWAY: 5, SHIMMER: 6, FLY: 7, RIPPLE: 8, DEW: 9, PULSE: 10, RUSTLE: 11, TWINKLE: 12, FALL: 13 };
+  const R_NAMES = ["", "bloom", "cap", "flap", "shake", "sway", "shimmer", "fly", "ripple", "dew", "pulse", "rustle", "twinkle", "fall"];
   // How quickly each comes up under the hand, and how slowly it goes.
-  const R_RATE = [[0, 0], [2.6, 1.3], [2.6, 1.3], [2.6, 1.3], [5, 1.1], [2.4, 0.8], [3, 1], [6, 0.4], [3.4, 0.7], [3, 1], [3, 0.9], [3.4, 1.1], [3, 1]];
+  const R_RATE = [[0, 0], [2.6, 1.3], [2.6, 1.3], [2.6, 1.3], [5, 1.1], [2.4, 0.8], [3, 1], [6, 0.4], [3.4, 0.7], [3, 1], [3, 0.9], [3.4, 1.1], [3, 1], [1, 1]];
   // Those that go on moving while they are up.
   const R_LIVES = new Set([R.FLAP, R.SHAKE, R.SWAY, R.SHIMMER, R.RIPPLE, R.DEW, R.PULSE, R.RUSTLE, R.TWINKLE]);
 
@@ -959,7 +970,9 @@
   };
   /** A thing that answers the hand, as one: `type` from R. */
   Builder.prototype.group = function (type, extra) {
-    const g = { type: type, x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, act: 0, want: 0, clock: 0, eff: 0, flap: 0, amp: 1, hx: 0, hy: 0 };
+    // `ph`: its own phase in the air's slow movements, so no two move together.
+    const g = { type: type, x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, act: 0, want: 0, clock: 0, eff: 0, flap: 0, amp: 1, hx: 0, hy: 0, ph: random() * 6.2832 };
+    if (type === R.RIPPLE) g.drops = [];
     if (extra) Object.assign(g, extra);
     this.groups.push(g);
     return this.groups.length - 1;
@@ -1033,7 +1046,10 @@
     }
     if (cast.trunks >= 2) trunks.push(wide ? { x: W - m * 0.42, w: clamp(m * 0.34, 42, 116), L: 2 } : { x: W - 8, w: 36, L: 2 });
     for (let f = 0; f < (cast.far || 0); f++) {
-      const left = f === 0 ? !firstLeft || cast.trunks > 1 : firstLeft;
+      // the first far tree on the side the first near one is not, the next
+      // on the other side (they stood both on the left in PRIN until
+      // 2026-12-10)
+      const left = f % 2 === 0 ? !firstLeft : firstLeft;
       trunks.push(wide ? { x: left ? m * 0.9 : W - m * 0.92, w: clamp(m * 0.15 * slim, 18, 58), L: 0 }
         : { x: left ? W * 0.22 : W * 0.8, w: 18, L: 0 });
     }
@@ -1059,7 +1075,7 @@
   // THE THINGS OF THE JUNGLE.
   /** A vine let down from (x, y) — a bough, the canopy, a branch — its
       leaves along it, swaying from where it hangs when the hand is on it. */
-  function vine(b, x, y, len, z, sc, flowerAt) {
+  function vine(b, x, y, len, z) {
     const g = b.group(R.SWAY, { amp: 11 * z });
     const wave = between(4, 12) * z, wl = between(70, 150), ph = between(0, 6.3);
     let side = random() < 0.5 ? -1 : 1;
@@ -1076,7 +1092,6 @@
         next = d + between(22, 34);
       }
     }
-    if (flowerAt && random() < flowerAt) flower(b, px, py + 6 * z, z, 0);
     return [px, py];
   }
 
@@ -1121,26 +1136,47 @@
     }
   }
 
-  /** A bough out of a trunk or the window's edge, thick where it leaves and
-      thinning, drooping a little; leaves at its tip that tremble under the
-      hand; what hangs from it. Returns where along it things can hang. */
+  /** A bough out of a trunk or the window's edge, as a bough grows: it
+      leaves the trunk wide, in a collar that flares into the bark (`collar`,
+      2026-12-10 — the owner: "make the transition into the branches more
+      smooth"), heading up out of it and levelling, then thinning and
+      drooping to its tip — both its edges a line of specks and its inside
+      filled thinly, a ridge of light along its upper side; leaves at its tip
+      that tremble under the hand; what hangs from it. Returns where along it
+      things can hang. */
   function bough(b, x, y, toward, len, z, sc, o) {
-    const droop = between(0.08, 0.3);
+    const droop = between(0.05, 0.22);
     const thick = (o && o.thick) || between(3, 6) * z;
+    const collar = (o && o.collar) || thick * 0.9;
+    const rise = between(0.45, 0.85);
     const along = [];
-    for (let d = 0; d <= len; d += 3) {
+    const step = 2.4;
+    let px = x, py = y;
+    for (let d = 0; d <= len; d += step) {
       const t = d / len;
-      const px = x + toward * d, py = y + Math.pow(t, 1.6) * len * droop + Math.sin(d * 0.05) * 1.5;
-      const w = thick * (1 - t * 0.8);
-      for (let k = -1; k <= 1; k++) {
-        if (k !== 0 && w < 1.6) continue;
-        b.add(px, py + k * w * 0.5, 1.3 * (1 - t * 0.3), (k === 0 ? 0.42 : 0.26) * (1 - t * 0.4), C.BARK, K.BRANCH, false, 0, -1, 0, 0, 0);
+      // Its heading: up out of the trunk, levelling, drooping towards the tip.
+      const head = -rise * Math.exp(-t * 4.5) + droop * t * 1.5;
+      const dx = toward * Math.cos(head), dy = Math.sin(head);
+      px += dx * step; py += dy * step;
+      // As wide as it is, with the collar flaring where it leaves.
+      const w = thick * (1 - t * 0.8) + collar * Math.exp(-d / (16 * z));
+      const nx = -dy, ny = dx;                     // across it
+      const up = ny < 0 ? 1 : -1;                  // which edge is the upper
+      const fade = 1 - t * 0.35;
+      for (let e = -1; e <= 1; e += 2) {
+        const ox = nx * e * w * 0.5 + Math.sin(d * 0.21 + e) * 0.4, oy = ny * e * w * 0.5;
+        b.add(px + ox, py + oy, 1.25 * (1 - t * 0.3), (e === up ? 0.46 : 0.3) * fade, C.BARK, K.BRANCH, false, 0, -1, 0, 0, 0);
+      }
+      const fill = Math.max(0, Math.round(w / 2.6) - 1);
+      for (let f = 0; f < fill; f++) {
+        const q = random() - 0.5;
+        b.add(px + nx * q * w, py + ny * q * w, 1.1, between(0.12, 0.26) * fade, C.BARK, K.BRANCH, false, 0, -1, 0, 0, 0);
       }
       if (t > 0.2) along.push([px, py + w * 0.4]);
     }
     // Leaves at its end, trembling together.
     if (SHAPES.leaf) {
-      const tip = along.length ? along[along.length - 1] : [x, y];
+      const tip = along.length ? along[along.length - 1] : [px, py];
       const g = b.group(R.SHAKE, { amp: 1.6 });
       const nl = Math.round(between(4, 8));
       for (let j = 0; j < nl; j++) {
@@ -1151,11 +1187,44 @@
     return along;
   }
 
+  /** A limb at the top of a trunk, where it parts into the canopy: from the
+      trunk's crown up and out into the leaves, as wide as a third of the
+      trunk where it parts and thinning to a twig, both its edges a line,
+      its inside filled, its furrows running up it — and leaves at its tip. */
+  function limb(b, x0, y0, x1, y1, w0, near, z) {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    const step = near ? 2.4 : 3.2;
+    const bow = between(-0.18, 0.18) * len;
+    for (let d = 0; d <= len; d += step) {
+      const t = d / len;
+      // A gentle S: up out of the crown, bending out, and up again.
+      const bx = x0 + (x1 - x0) * Math.pow(t, 0.8) + Math.sin(Math.PI * t) * bow;
+      const by = y0 + (y1 - y0) * t;
+      const w = w0 * (1 - t * 0.85);
+      for (let e = -1; e <= 1; e += 2) {
+        b.add(bx + e * w * 0.5 + Math.sin(d * 0.17 + e * 2) * 0.6, by, near ? 1.3 : 1.05, (near ? 0.44 : 0.22) * (e < 0 ? 1 : 0.72) * (1 - t * 0.3),
+          C.BARK, K.BARK, false, 0, -1, 0, 0, 0);
+      }
+      const fill = Math.max(0, Math.round(w / (near ? 3 : 4.5)) - 1);
+      for (let f = 0; f < fill; f++) {
+        const q = random() - 0.5;
+        b.add(bx + q * w, by + between(-1, 1), near ? 1.1 : 0.95, between(0.1, 0.24) * (near ? 1 : 0.6), C.BARK, K.BARK, false, 0, -1, 0, 0, 0);
+      }
+    }
+    if (SHAPES.leaf && near) {
+      const g = b.group(R.SHAKE, { amp: 1.4 });
+      for (let j = 0; j < 7; j++) {
+        stamp(b, SHAPES.leaf.pts, x1 + between(-22, 22) * z, y1 + between(-14, 16) * z, between(12, 20) * z / 1000, Math.PI / 2 + between(-1.4, 1.4), 1,
+          { size: 1.1, alpha: 0.42, col: C.LEAF, kind: K.CANOPY, keep: 0.55, g: g, u: 1 });
+      }
+    }
+  }
+
   function hangFrom(b, along, z, sc, count) {
     for (let j = 0; j < count && along.length; j++) {
       const at = along[Math.floor(between(0.15, 1) * (along.length - 1))];
       if (sc.cast.moss && random() < sc.cast.moss * 0.5) mossHang(b, at[0], at[1], z);
-      else vine(b, at[0], at[1], between(110, 320) * z, z, sc, sc.cast.flowers ? 0.4 : 0);
+      else vine(b, at[0], at[1], between(110, 320) * z, z);
     }
   }
 
@@ -1185,18 +1254,113 @@
       r1: between(18, 46), r2: between(6, 16), r3: between(14, 36), r4: between(4, 12),
       bl: between(0.6, 1.4), pb: between(0, 6.3),
     });
-    b.add(x, y, 1.7, between(0.42, 0.62), C.GLOW, K.FLY, true, 0, g, 0, 0, 0);
+    b.add(x, y, 2, between(0.5, 0.7), C.GLOW, K.FLY, true, 0, g, 0, 0, 0);
     // The box it may be found in, all round its wandering.
     const G = b.groups[g];
     G.x0 = x - 70; G.x1 = x + 70; G.y0 = y - 55; G.y1 = y + 55;
   }
 
+  /** A LEAF FALLING of itself (2026-12-10 — "i also want some spontaneous
+      movements"): let go high up, drifting down a few hundred pixels,
+      swinging side to side and turning over as it goes, coming and going at
+      either end of its fall, and let go again — on the air's own clock,
+      which runs only while the page is seen. The hand only lights it. */
+  function fallingLeaf(b, x, y, dist, z, col) {
+    if (!SHAPES.leaf) return;
+    const g = b.group(R.FALL, { hx: x, hy: y, dist: dist, per: between(14, 26), off: random(),
+      sway: between(16, 38) * z, spin: between(0.6, 1.5), tum: between(1.1, 2.2) });
+    stamp(b, SHAPES.leaf.pts, x, y, between(11, 16) * z / 1000, between(0, 6.3), 1,
+      { size: 1.1, alpha: 0.5, col: col, kind: K.LEAF, keep: 0.7, g: g, u: 1 });
+    const G = b.groups[g];
+    G.x0 = x - 60; G.x1 = x + 60; G.y0 = y - 20; G.y1 = y + dist + 20;
+  }
+
+  /** A FERN as a fern grows (2026-12-10 — the owner: "make sure ... that
+      the ferns have their own fronds and all"): a clump of fronds out of one
+      crown on the ground, each a stem (the rachis) arching up and over, its
+      leaflets (pinnae) in pairs along it — small at its foot, longest a
+      third of the way up, tapering to its tip — each leaflet notched into
+      little lobes; and in most clumps a frond still curled, a fiddlehead.
+      The clump shakes under the hand, the tips most, and nods in the air. */
   function fern(b, x, y, left, z, len, alpha) {
-    if (!SHAPES.fern) return;
     const g = b.group(R.SHAKE, { amp: 2.6 });
-    const rot = between(-0.75, 0.15);
-    stamp(b, SHAPES.fern.pts, x, y, len / 1000, left ? rot : -rot, left ? 1 : -1,
-      { size: 1.15, alpha: (alpha || 0.4) * 1.25, col: C.FERN, kind: K.FERN, g: g, u: (px, py, fx) => clamp(fx / 1000, 0, 1) });
+    const a = (alpha || 0.4) * 1.2;
+    const fronds = Math.round(between(5, 8));
+    const lean = (left ? -1 : 1) * between(0.05, 0.25);
+    const curled = random() < 0.7 ? Math.floor(between(0, fronds)) : -1;
+    for (let f = 0; f < fronds; f++) {
+      const across = fronds > 1 ? (f / (fronds - 1)) * 2 - 1 : 0;      // -1 … 1 across the clump
+      const th0 = across * between(0.85, 1.15) + lean + between(-0.1, 0.1);
+      const bx = x + across * 5 * z;
+      if (f === curled) { fiddlehead(b, bx, y, th0 * 0.5, len * between(0.24, 0.34), z, a, g); continue; }
+      const L = len * (0.62 + 0.38 * (1 - Math.abs(across))) * between(0.85, 1.05);
+      const arch = (th0 >= 0 ? 1 : -1) * between(0.5, 1.0) * (0.45 + Math.abs(across));
+      const pairs = Math.max(7, Math.round(L / (11 * z)));
+      let px = bx, py = y, th = th0, s = 0;
+      let nextPair = 1 / (pairs + 1), side = 0;
+      const ds = 2.4;
+      for (let d = 0; d <= L; d += ds) {
+        s = d / L;
+        th = th0 + arch * s * s;
+        px += Math.sin(th) * ds; py -= Math.cos(th) * ds;
+        b.add(px, py, 1.1, a * (1 - s * 0.35), C.FERN, K.FERN, false, s * 0.3, g, 0, 0, s);
+        // A pair of leaflets here.
+        while (s >= nextPair && nextPair < 0.98) {
+          const taper = Math.pow(Math.sin(Math.PI * (0.1 + 0.9 * nextPair)), 0.85) * (1 - 0.4 * nextPair);
+          const pl = L * 0.18 * taper;
+          for (let e = -1; e <= 1; e += 2) {
+            // Out from the stem, swept towards its tip, drooping a little.
+            const pa = th + e * (Math.PI / 2 - 0.5) + 0.12 * Math.sin(th);
+            const ux = Math.sin(pa), uy = -Math.cos(pa);
+            const vx = -uy, vy = ux;
+            const n = Math.max(2, Math.round(pl / 2.8));
+            for (let j = 1; j <= n; j++) {
+              const q = j / n;
+              const lx = px + ux * pl * q, ly = py + uy * pl * q + q * q * pl * 0.18;
+              b.add(lx, ly, 1, a * 0.8 * (1 - q * 0.4), C.FERN, K.FERN, false, s * 0.3, g, 0, 0, Math.min(1, s + q * 0.15));
+              // its lobes, a notch either side of every other step
+              if (j % 3 === 1 && pl > 10 && q < 0.8) {
+                const lobe = 1.6 * (1 - q) * Math.min(1, pl / 14);
+                b.add(lx + vx * lobe, ly + vy * lobe, 0.95, a * 0.6, C.FERN, K.FERN, false, s * 0.3, g, 0, 0, s);
+                b.add(lx - vx * lobe, ly - vy * lobe, 0.95, a * 0.6, C.FERN, K.FERN, false, s * 0.3, g, 0, 0, s);
+              }
+            }
+          }
+          side++;
+          nextPair += (1 / (pairs + 1)) * (0.92 + 0.16 * (side % 2));
+        }
+      }
+    }
+  }
+
+  /** A frond not yet open: a short stem rising out of the crown and rolled
+      up at its top in a spiral, a few small leaflets folded along it. */
+  function fiddlehead(b, x, y, th0, L, z, a, g) {
+    let px = x, py = y, th = th0;
+    const dir = th0 >= 0 ? 1 : -1;
+    const ds = 1.8;
+    let d = 0;
+    for (; d <= L; d += ds) {
+      const s = d / L;
+      px += Math.sin(th) * ds; py -= Math.cos(th) * ds;
+      b.add(px, py, 1.1, a, C.FERN, K.FERN, false, s * 0.3, g, 0, 0, s * 0.7);
+      if (s > 0.25 && s < 0.85 && Math.round(d / ds) % 4 === 0) {
+        for (let e = -1; e <= 1; e += 2) {
+          const pa = th + e * 0.9;
+          for (let j = 1; j <= 3; j++) b.add(px + Math.sin(pa) * j * 1.8 * z, py - Math.cos(pa) * j * 1.8 * z, 0.95, a * 0.7, C.FERN, K.FERN, false, s * 0.3, g, 0, 0, s * 0.7);
+        }
+      }
+    }
+    // The curl: tighter and tighter as it rolls in.
+    let r = Math.max(4, L * 0.16), ang = th - dir * Math.PI / 2;
+    const cx0 = px + Math.cos(ang + Math.PI) * 0, cy0 = py;
+    let cx = cx0 + Math.sin(th + dir * Math.PI / 2) * r, cy = cy0 - Math.cos(th + dir * Math.PI / 2) * r;
+    let phi = Math.atan2(cy0 - cy, cx0 - cx);
+    for (let k = 0; k < 90 && r > 0.8; k++) {
+      phi -= dir * 0.17;
+      r *= 0.975;
+      b.add(cx + Math.cos(phi) * r, cy + Math.sin(phi) * r, 1.15, a * 1.1, C.FERN, K.FERN, false, 0.3, g, 0, 0, 0.8);
+    }
   }
 
   function mushrooms(b, x, y, n, z, sc) {
@@ -1210,7 +1374,7 @@
   function flower(b, x, y, z, stemLen) {
     const stem = stemLen === undefined ? between(24, 60) * z : stemLen;
     if (stem > 0) {
-      for (let d = 0; d <= stem; d += 4) b.add(x + Math.sin(d * 0.04) * 3, y + d, 1.1, 0.32, C.LEAF, K.VINE, false, 0, -1, 0, 0, 0);
+      for (let d = 0; d <= stem; d += 3) b.add(x + Math.sin(d * 0.04) * 3, y + d, 1.15, 0.42, C.LEAF, K.VINE, false, 0, -1, 0, 0, 0);
       if (SHAPES.leaf) stamp(b, SHAPES.leaf.pts, x, y + stem * 0.6, between(10, 14) * z / 1000, between(0.3, 1.0) * (random() < 0.5 ? 1 : -1) + Math.PI / 2, 1,
         { size: 1.05, alpha: 0.36, col: C.LEAF, kind: K.LEAF });
     }
@@ -1234,8 +1398,12 @@
 
   // ------------------------------------------------------------
   // THE SKY AND THE CANOPY, at the head of the page.
-  // Where the moon stands in PRIN's sky, and how large.
-  const moonOf = (lay) => ({ x: lay.wide ? lay.W - lay.m * 0.5 : lay.W * 0.8, y: CANOPY * 0.2, r: 19 * lay.z });
+  // Where the moon stands in PRIN's sky, and how large: high in the open sky
+  // over the right of the writing's column, clear of every tree and its
+  // limbs (2026-12-10 — "move the moon from behind a tree"; it stood in the
+  // right margin, behind the trunk there), in a gap the canopy leaves.
+  const moonOf = (lay) => (lay.wide ? { x: lay.W - lay.m - 84 * lay.z, y: CANOPY * 0.16, r: 19 * lay.z }
+    : { x: lay.W * 0.62, y: CANOPY * 0.13, r: 15 * lay.z });
   function canopy(b, sc, L, y0, y1) {
     const lay = sc.lay, W = lay.W, z = lay.z, cast = sc.cast;
     if (y0 > CANOPY) return;
@@ -1272,12 +1440,12 @@
             const sx = x + mr * 0.42, sy = y + mr * 0.1;
             if (sx * sx + sy * sy < mr * mr * 0.74) continue;     // the shadow that makes it a crescent
             const rim = Math.sqrt(x * x + y * y) / mr;
-            b.add(mn.x + x, mn.y + y, 1.1, 0.34 + 0.3 * rim, C.STAR, K.STAR, put % 11 === 0, 0, g2, 0, 0, random());
+            b.add(mn.x + x, mn.y + y, 1.1, 0.34 + 0.3 * rim, C.STAR, K.MOON, put % 11 === 0, 0, g2, 0, 0, random());
             put++;
           }
           for (let j = 0; j < 70; j++) {
             const a = between(0, Math.PI * 2), rr = mr * between(1.25, 2.1);
-            b.add(mn.x + Math.cos(a) * rr, mn.y + Math.sin(a) * rr, between(1.2, 2.2), 0.05, C.STAR, K.STAR, true, 0, -1, 0, 0, 0);
+            b.add(mn.x + Math.cos(a) * rr, mn.y + Math.sin(a) * rr, between(1.2, 2.2), 0.05, C.STAR, K.MOON, true, 0, -1, 0, 0, 0);
           }
         }
       }
@@ -1298,7 +1466,7 @@
           stamp(b, SHAPES.leaf.pts, x + between(-14, 14), between(-16, 70 * thick) * z, between(12, 22) * z / 1000, Math.PI / 2 + between(-1.4, 1.4), 1,
             { size: 1.1, alpha: 0.4, col: C.LEAF, kind: K.CANOPY, keep: 0.55, g: g, u: 1 });
         }
-        if (random() < 0.22 * thick && x > 0 && x < W) vine(b, x, 30 * z, between(120, 360) * z, z, sc, cast.flowers ? 0.35 : 0);
+        if (random() < 0.22 * thick && x > 0 && x < W) vine(b, x, 30 * z, between(120, 360) * z, z);
       }
     }
   }
@@ -1335,10 +1503,14 @@
       const s = t.w / 1000, bh = 4000 * s;
       const keep = Math.min(1, (t.w * t.w) / (287 * (L === 2 ? BARK_NEAR : BARK_FAR)));
       const flat = SHAPES.bark.pts;
+      // ITS CROWN, where it parts into limbs under the canopy: the trunk's
+      // body thins out above it as the limbs take over (2026-12-10).
+      const crown = CANOPY * (L === 2 ? 0.92 : 0.84), top = crown - 70;
+      const body = (y) => (y >= crown ? 1 : y <= top ? 0 : (y - top) / 70);
       for (let rep = Math.floor(y0 / bh); rep * bh < y1; rep++) {
         for (let j = 0; j < flat.length; j += 3) {
           const py = rep * bh + flat[j + 1] * s;
-          if (py < y0 || py >= y1 || random() > keep) continue;
+          if (py < y0 || py >= y1 || random() > keep * body(py)) continue;
           const w = flat[j + 2] / 9;
           b.add(t.x - t.w / 2 + flat[j] * s, py, (L === 2 ? 1.45 : 1.1) * (0.8 + 0.4 * w), (L === 2 ? 0.5 : 0.24) * (0.45 + 0.55 * w),
             C.BARK, K.BARK, false, 0, -1, 0, 0, 0);
@@ -1353,8 +1525,10 @@
       const step = near ? 2.6 : 3.6;
       const side = (y, o) => 1.7 * Math.sin(y * 0.013 + t.x * 0.1 + o) + 0.9 * Math.sin(y * 0.047 + o * 3);
       for (let y = Math.ceil(y0 / step) * step; y < y1; y += step) {
+        const k = body(y);
+        if (k <= 0) continue;
         for (let o = -1; o <= 1; o += 2) {
-          b.add(t.x + o * t.w / 2 + side(y, o), y, near ? 1.35 : 1.05, (near ? 0.42 : 0.2) * (o < 0 ? 1 : 0.7), C.BARK, K.BARK, false, 0, -1, 0, 0, 0);
+          b.add(t.x + o * t.w / 2 + side(y, o), y, near ? 1.35 : 1.05, (near ? 0.42 : 0.2) * (o < 0 ? 1 : 0.7) * k, C.BARK, K.BARK, false, 0, -1, 0, 0, 0);
         }
       }
       const furrows = Math.max(2, Math.round(t.w / (near ? 15 : 20)));
@@ -1363,9 +1537,21 @@
         const u0 = (j + 0.5) / furrows;
         const lit = 0.5 + 0.5 * Math.max(0, Math.cos((u0 - 0.3) * 2.6));
         for (let y = Math.ceil(y0 / fs) * fs; y < y1; y += fs) {
+          if (body(y) < 0.5) continue;
           if (Math.sin(y * 0.011 + j * 2.3) + 0.6 * Math.sin(y * 0.037 + j * 5.1) < -0.55) continue;   // between two plates
           const u = u0 + 0.045 * Math.sin(y * 0.019 + j * 1.7) + 0.025 * Math.sin(y * 0.071 + j);
           b.add(t.x - t.w / 2 + t.w * clamp(u, 0.04, 0.96), y, near ? 1.15 : 0.95, (near ? 0.3 : 0.15) * lit, C.BARK, K.BARK, false, 0, -1, 0, 0, 0);
+        }
+      }
+      // ITS LIMBS, out of the crown and up into the leaves — two or three,
+      // each as wide as a third of the trunk where it parts.
+      if (y0 < crown) {
+        const nl = near ? 3 : 2;
+        for (let j = 0; j < nl; j++) {
+          const at = j - (nl - 1) / 2;
+          const bx = t.x + at * t.w * 0.3;
+          const tx = clamp(bx + at * t.w * between(0.8, 1.5) + between(-0.2, 0.2) * t.w, 4, W - 4);
+          limb(b, bx, crown + 24, tx, between(-10, CANOPY * 0.22), t.w * (nl === 3 ? 0.42 : 0.5), near, z);
         }
       }
       if (L === 2) {
@@ -1410,6 +1596,13 @@
         const left = random() < 0.5;
         firefly(b, random() < 0.82 ? inMargin(lay, left) : between(0, W), anyY());
       }
+      // LEAVES FALLING of themselves, in the margins, each its whole fall
+      // inside this stretch of the page.
+      for (let n = 0; n < few(cast.falls); n++) {
+        const dist = between(260, 520) * z;
+        const fy = between(Math.max(y0, CANOPY * 0.3), Math.max(Math.max(y0, CANOPY * 0.3) + 1, y1 + 90 - dist));
+        fallingLeaf(b, random() < 0.85 ? inMargin(lay, random() < 0.5, 20) : between(0, W), fy, dist, z, random() < 0.3 ? C.FERN : C.LEAF);
+      }
     } else {
       // NEAR: what grows on the trunks — boughs with vines, moss, leaves and
       // flowers; lianas draped from a bough to the window's edge; webs in
@@ -1422,7 +1615,7 @@
         const toward = left ? 1 : -1;
         const reach = lay.wide ? between(0.35, 0.85) * lay.m : between(40, 90);
         const by = anyY();
-        const along = bough(b, t.x + toward * t.w * 0.35, by, toward, reach, z, sc, { thick: between(4, 7) * z });
+        const along = bough(b, t.x + toward * t.w * 0.3, by, toward, reach, z, sc, { thick: between(4, 7) * z, collar: clamp(t.w * 0.26, 8, 30) });
         hangFrom(b, along, z, sc, 1 + Math.floor(random() * 2.5));
         if (along.length && cast.webs && random() < cast.webs) {
           const fork = along[Math.floor(along.length * 0.35)];
@@ -1436,10 +1629,6 @@
         if (along.length && cast.butterflies && random() < cast.butterflies) {
           const at = along[Math.floor(along.length * between(0.5, 0.95))];
           butterfly(b, at[0], at[1] - 10 * z, z);
-        }
-        if (along.length && cast.flowers && random() < cast.flowers * 0.5) {
-          const at = along[along.length - 1];
-          flower(b, at[0], at[1] - 4 * z, z, 0);
         }
       }
     }
@@ -1515,7 +1704,7 @@
     for (let j = 0; j < (lay.wide ? fl.ferns : Math.ceil(fl.ferns * 0.6)); j++) {
       const left = j % 2 === 0;
       const x = random() < 0.8 ? inMargin(lay, left, 0) : between(0, W);
-      fern(b, x, ground + between(-2, 6), x < W / 2, z, between(110, 220) * z, 0.38);
+      fern(b, x, ground + between(-2, 6), x < W / 2, z, between(80, 165) * z, 0.4);
     }
     // MUSHROOMS on the ground, at the trees' feet and among the ferns.
     for (let j = 0; j < (lay.wide ? fl.mushrooms : Math.ceil(fl.mushrooms * 0.6)); j++) {
@@ -1523,9 +1712,30 @@
       const at = near.length && random() < 0.6 ? near[j % near.length].x + between(-1, 1) * 50 * z : inMargin(lay, j % 2 === 1);
       mushrooms(b, at, ground + between(0, 6) * z, 1 + Math.floor(random() * 3), z, sc);
     }
-    // FLOWERS, and a butterfly on one, in Strangers' meadow.
-    for (let j = 0; j < (lay.wide ? fl.flowers : Math.ceil(fl.flowers * 0.5)); j++) flower(b, inMargin(lay, j % 2 === 0), ground - between(40, 110) * z, z);
-    if (fl.flowers) butterfly(b, inMargin(lay, true), ground - between(70, 120) * z, z);
+    // FLOWERS, growing out of the ground and nowhere else (2026-12-10 —
+    // "make sure that the flowers are on the floor"): in twos and threes,
+    // each on its stem down to the soil, among the grass and by the water;
+    // and a butterfly settled on one.
+    const heads = [];
+    const nf = lay.wide ? fl.flowers : Math.ceil(fl.flowers * 0.5);
+    for (let j = 0; j < nf;) {
+      const cx = random() < 0.75 ? inMargin(lay, j % 2 === 0, 0) : between(0, W);
+      const tuft = Math.min(nf - j, 1 + Math.floor(random() * 3));
+      for (let q = 0; q < tuft; q++, j++) {
+        const h = between(26, 84) * z;
+        const fx = cx + (q - (tuft - 1) / 2) * between(12, 22) * z;
+        flower(b, fx, ground + between(0, 5) - h, z, h);
+        heads.push([fx, ground - h]);
+      }
+    }
+    if (fl.flowers && cast.butterflies && heads.length) {
+      const at = heads[Math.floor(random() * heads.length)];
+      butterfly(b, at[0], at[1] - 9 * z, z);
+    }
+    // FIREFLIES, low over the floor.
+    for (let j = 0; j < (lay.wide ? fl.flies || 0 : Math.ceil((fl.flies || 0) * 0.6)); j++) {
+      firefly(b, random() < 0.7 ? inMargin(lay, j % 2 === 0) : between(0, W), ground - between(30, 170) * z);
+    }
     // FALLEN LEAVES, lying.
     if (SHAPES.leaf) {
       for (let j = 0; j < (lay.wide ? 14 : 6); j++) {
@@ -1556,7 +1766,7 @@
   function rest(sc) {
     if (!sc) return;
     const one = (t) => {
-      t.groups.forEach((g) => { g.act = 0; g.want = 0; g.eff = 0; g.flap = 0; g.clock = 0; });
+      t.groups.forEach((g) => { g.act = 0; g.want = 0; g.eff = 0; g.flap = 0; g.clock = 0; if (g.drops) g.drops.length = 0; });
       t.busy = false;
     };
     sc.tiles.forEach((map) => map.forEach(one));
@@ -1573,6 +1783,7 @@
   // floor below the last line stands in the page's own clear room at its
   // foot, at full strength.
   let quietScroll = 0, writingEnd = 1e9;       // the page's y where the writing stops
+  let wordsAt = null;              // on a phone, where the words are, read once a frame
   function quietAt(x, y) {
     if (calm <= 0.001) return 1;
     const edge = width > COLUMN ? (width - COLUMN) / 2 : 0;
@@ -1583,7 +1794,7 @@
       const inside = Math.min(x - from, to - x) / soft;
       q = QUIET + (1 - QUIET) * Math.max(0, 1 - Math.min(1, inside));
     }
-    if (width < 700 && window.Writing) q *= window.Writing.under(x, y);
+    if (wordsAt) q *= wordsAt(x, y);
     const below = y + quietScroll - writingEnd;
     if (below > 0) q += (1 - q) * Math.min(1, below / 70);
     return 1 + (q - 1) * calm;
@@ -1595,6 +1806,14 @@
   const hand = { x: -9999, y: -9999, seen: false, in: 0 };
   let hoverClock = 0;              // runs only while the hand is there
   let flyClock = 0;                // the fireflies' own time: runs only while the page is seen
+  // THE AIR'S OWN TIME (2026-12-10 — "i also want some spontaneous
+  // movements"): a breeze through the vines, the ferns, the grass and the
+  // leaves, leaves falling, a butterfly opening its wings now and then, the
+  // water's glints — all of it worked out from this clock, which runs only
+  // while the page is seen, so a tab come back to finds everything exactly
+  // where it was.
+  let airClock = 0, gust = 0.6;
+  let frozen = false;              // the tests hold both clocks still
   let lag = 0, lagV = 0;           // what hangs, trailing the scroll
 
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -1602,6 +1821,14 @@
     if (g.type === R.CAP) return 0.7 + 0.3 * g.eff;
     if (g.type === R.BLOOM || g.type === R.FLAP) return 0.8 + 0.2 * Math.min(1, g.act * 1.4);
     return 1;
+  }
+  // A butterfly opening its wings of itself: every nine to fifteen seconds,
+  // for two, a few slow beats.
+  function selfFlap(g) {
+    const per = 9 + 6 * hash(g.ph * 3.1);
+    const cyc = (airClock + g.ph * 2) % per;
+    if (cyc > 2.2) return 0;
+    return Math.sin(Math.PI * cyc / 2.2) * (0.3 + 0.4 * Math.abs(Math.cos(airClock * 6 + g.ph)));
   }
   // Where a firefly is now, about where it lives.
   const flyX = (g) => g.hx + Math.sin(flyClock * g.f1 + g.p1) * g.r1 + Math.sin(flyClock * g.f2 + g.p2) * g.r2;
@@ -1615,6 +1842,7 @@
     for (let n = 0; n < t.groups.length; n++) {
       const g = t.groups[n];
       let want = 0;
+      if (g.type === R.FALL) { g.act = 0; continue; }
       if (there && hand.in > 0.4) {
         if (g.type === R.FLY) {
           want = Math.hypot(flyX(g) - hand.x, flyY(g) - dy - hand.y) < 48 ? 1 : 0;
@@ -1622,7 +1850,26 @@
           const pad = g.type === R.BLOOM || g.type === R.CAP || g.type === R.FLAP ? 70 : 18;
           want = hand.x > g.x0 - pad && hand.x < g.x1 + pad && hand.y > g.y0 - dy - pad && hand.y < g.y1 - dy + pad ? 1 : 0;
         }
-        if (want && g.type === R.RIPPLE) { g.hx = hand.x; g.hy = hand.y + dy; }
+        if (want && g.type === R.RIPPLE) {
+          // A RING let fall where the hand is on the water, and another
+          // each time it has moved on a little or lingered (2026-12-10 —
+          // "make the ripples in the water less regular and more like actual
+          // water"): each spreads, wobbling, and dies away by itself.
+          const hx = hand.x, hy = hand.y + dy;
+          const last = g.drops.length ? g.drops[g.drops.length - 1] : null;
+          if (!last || Math.hypot(hx - last.x, (hy - last.y) * 2.6) > 22 || last.age > 0.7) {
+            g.drops.push({ x: hx, y: hy, age: 0, s: hash(hx * 0.37 + hy * 1.3) * 6.28, k: 0.75 + 0.5 * hash(hx + hy * 7.1) });
+            if (g.drops.length > 8) g.drops.shift();
+          }
+          g.hx = hx; g.hy = hy;
+        }
+      }
+      if (g.type === R.RIPPLE && g.drops.length) {
+        for (let q = g.drops.length - 1; q >= 0; q--) {
+          g.drops[q].age += dt;
+          if (g.drops[q].age > 3.6) g.drops.splice(q, 1);
+        }
+        busy = true;
       }
       g.want = want;
       if (Math.abs(want - g.act) > 0.002) {
@@ -1704,7 +1951,9 @@
       the hand's own light. */
   function gather(sc, scroll, sink, o) {
     const ink = sc.ink, hs = sc.house;
+    const air = REDUCE ? 0 : 1;
     quietScroll = scroll;
+    wordsAt = width < 700 && window.Writing ? (window.Writing.sampler ? window.Writing.sampler() : (x, y) => window.Writing.under(x, y)) : null;
     const lamp = o.hand && hand.in > 0.01 && !REDUCE;
     const floorFade = sc.floor ? clamp((performance.now() - sc.floorBorn) / 700, 0, 1) : 1;
     // THE GROUND, on the window: nothing of the trees goes on under it.
@@ -1723,11 +1972,24 @@
           const g = t.groups[gi];
           const a = g.act, u = t.u[p], c = g.clock;
           switch (g.type) {
-            case R.BLOOM: case R.CAP: case R.FLAP:
-              sx += t.ax[p] * g.eff; sy += t.ay[p] * g.eff;
+            case R.BLOOM: case R.CAP: {
+              // A flower stands half open, and opens all the way under the
+              // hand; its head nods a little in the air.
+              const e = g.type === R.BLOOM ? 0.4 + 0.6 * g.eff : g.eff;
+              sx += t.ax[p] * e; sy += t.ay[p] * e;
+              if (air && g.type === R.BLOOM) sx += Math.sin(airClock * 0.8 + g.ph) * 1.4 * gust;
               af *= groupAlpha(g);
-              if (g.type === R.CAP && t.glow[p]) af *= 1 + 1.4 * g.eff;
+              // PRIN's glowing caps breathe a little of themselves.
+              if (g.type === R.CAP && t.glow[p]) af *= (1 + 1.4 * g.eff) * (1 + air * 0.3 * Math.sin(airClock * 0.8 + g.ph));
               break;
+            }
+            case R.FLAP: {
+              // ...and a butterfly opens its wings now and then of itself.
+              const e = Math.max(g.eff, air * selfFlap(g));
+              sx += t.ax[p] * e; sy += t.ay[p] * e;
+              af *= 0.8 + 0.2 * Math.min(1, Math.max(g.act * 1.4, e));
+              break;
+            }
             case R.FLY: {
               sx = flyX(g); sy = flyY(g) - dy;
               const blink = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(flyClock * g.bl + g.pb)), 2);
@@ -1739,15 +2001,25 @@
                 sx += Math.sin(c * 36 + p * 0.9) * g.amp * a * u;
                 sy += Math.cos(c * 29 + p * 1.3) * g.amp * 0.4 * a * u;
               }
+              if (air) {
+                if (t.k[p] === K.FERN) {
+                  // a fern nods in the air, its fronds' tips the most
+                  const n = Math.sin(airClock * 0.9 + g.ph + u * 0.7) * gust;
+                  sx += n * 2.6 * u * u; sy += Math.abs(n) * 0.7 * u * u;
+                } else sx += Math.sin(airClock * 2.1 + g.ph + p * 0.37) * 0.7 * gust * u;   // leaves flutter
+              }
               break;
             case R.SWAY:
               if (a > 0.002) sx += Math.sin(c * 2.6 - u * 1.4) * g.amp * a * u;
+              if (air) sx += Math.sin(airClock * 0.75 + g.ph - u * 1.3) * g.amp * 0.3 * gust * u;    // the breeze
               break;
             case R.RUSTLE:
               if (a > 0.002) sx += Math.sin(c * 5.5 - t.x[p] * 0.035) * 3.2 * a * u;
+              if (air) sx += Math.sin(airClock * 1.6 - t.x[p] * 0.02 + g.ph) * 1.5 * gust * u;      // a wave through the grass
               break;
             case R.SHIMMER:
               if (a > 0.002) af *= 1 + a * 3.2 * Math.pow(Math.max(0, Math.sin(c * 6 - u * 9)), 6);
+              if (air) sx += Math.sin(airClock * 0.6 + g.ph) * 0.8 * Math.min(1, u) * gust;
               break;
             case R.PULSE:
               if (a > 0.002) {
@@ -1761,15 +2033,49 @@
                 af *= 1 + a * 3.5 * k;
                 s *= 1 + a * 0.6 * k;
               }
+              if (air && g.type === R.TWINKLE) af *= 0.84 + 0.16 * Math.sin(airClock * 1.7 + u * 40);
               break;
-            case R.RIPPLE:
-              if (a > 0.002) {
-                const dd = Math.hypot(t.x[p] - g.hx, (t.y[p] - g.hy) * 2.4);
-                const w = Math.sin(dd * 0.09 - c * 5) * Math.exp(-dd / 260) * a;
-                sy += w * 2.2;
-                af *= 1 + Math.max(0, w) * 1.8;
+            case R.RIPPLE: {
+              const x = t.x[p], y = t.y[p];
+              // the water never quite still: a slow swell, glints drifting
+              if (air) {
+                sy += Math.sin(airClock * 1.3 + x * 0.045 + y * 0.21) * 0.45;
+                const gl = Math.sin(airClock * 0.9 + x * 0.031 - y * 0.12 + hash(p) * 2.2);
+                if (gl > 0.9) af *= 1 + (gl - 0.9) * 8;
+              }
+              // the rings the hand let fall, each spreading, wobbling out of
+              // round, a short train of ripples dying away as it goes
+              if (g.drops.length) {
+                let w = 0;
+                for (let q = 0; q < g.drops.length; q++) {
+                  const d = g.drops[q];
+                  const ddx = x - d.x, ddy = (y - d.y) * 2.6;
+                  let dd = Math.sqrt(ddx * ddx + ddy * ddy);
+                  const r = (10 + d.age * 58) * d.k;
+                  if (Math.abs(dd - r) > 48) continue;
+                  const an = Math.atan2(ddy, ddx);
+                  dd += Math.sin(an * 3 + d.s) * 3.4 + Math.sin(an * 5 - d.s * 2) * 1.8 + Math.sin(an * 2 + d.age * 1.7 + d.s) * 2.4;
+                  const off = dd - r;
+                  w += Math.sin(off * 0.36 - d.age * 1.5) * Math.exp(-d.age * 1.15) * Math.exp(-off * off / 300) * Math.min(1, d.age * 6);
+                }
+                sy += w * 2.4;
+                af *= 1 + Math.max(0, w) * 1.7;
               }
               break;
+            }
+            case R.FALL: {
+              if (!air) { af = 0; break; }
+              const cyc = (airClock / g.per + g.off) % 1;
+              const fd = Math.min(1, cyc / 0.12, (1 - cyc) / 0.18);
+              const an = cyc * g.spin * 6.2832 + g.ph;
+              const tum = Math.cos(airClock * g.tum + g.ph);            // turning over as it falls
+              const ox = t.x[p] - g.hx, oy = t.y[p] - g.hy;
+              const ca = Math.cos(an), sa = Math.sin(an);
+              sx = g.hx + Math.sin(cyc * 6.2832 * 1.4 + g.ph) * g.sway + (ox * ca - oy * sa) * (0.25 + 0.75 * Math.abs(tum));
+              sy = g.hy + cyc * g.dist + ox * sa + oy * ca - dy;
+              af *= fd * (0.6 + 0.4 * Math.abs(tum));
+              break;
+            }
           }
         }
         if (sy < -30 || sy > height + 30 || sx < -30 || sx > width + 30) continue;
@@ -1781,7 +2087,8 @@
           }
         }
         if (o.clip && !inside(o.clip, sx, sy)) continue;
-        let a = t.a[p] * hs.gain * af * o.lit * quietAt(sx, sy);
+        // (the moon stands in the open sky over the column, never quieted)
+        let a = t.a[p] * hs.gain * af * o.lit * (t.k[p] === K.MOON ? 1 : quietAt(sx, sy));
         if (lamp) {
           const ddx = sx - hand.x, ddy = sy - hand.y, d2 = ddx * ddx + ddy * ddy;
           if (d2 < LAMP * LAMP) {
@@ -2134,10 +2441,23 @@
     // frames are kept going by nav.js while it is away): so the fireflies
     // are where they were when it comes back.
     if (document.hidden) { lastNow = 0; return; }
+    // WHEN ONLY THE AIR IS MOVING (nothing under the hand, no scroll, no
+    // morph) a frame is drawn about thirty times a second, which is smooth
+    // for what moves that slowly, and half the work.
+    if (airOnly && !handMoved && lastNow && now - lastNow < 31 && (window.scrollY || 0) === lastScroll && !moving && !opening) {
+      need();
+      return;
+    }
+    handMoved = false;
     const dt = Math.min(DT_MOST, lastNow ? (now - lastNow) / 1000 : 1 / 60);
     lastNow = now;
     let busy = false;
-    flyClock += REDUCE ? 0 : dt;
+    if (!REDUCE && !frozen) {
+      flyClock += dt;
+      airClock += dt;
+      // how strong the breeze is now: it rises and falls of itself
+      gust = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(airClock * 0.23)) * (0.65 + 0.35 * Math.sin(airClock * 0.091 + 1.7));
+    }
     fliesSeen = 0;
     const handWant = hand.seen && !REDUCE ? 1 : 0;
     if (Math.abs(handWant - hand.in) > 0.003) {
@@ -2222,10 +2542,14 @@
       }
     }
     render(y);
-    if (fliesSeen && !REDUCE) busy = true;     // the fireflies drift on
-
-    if (busy || opening || moving || scrolled) need();
+    // THE AIR goes on moving while a house (or the gate) is seen: the
+    // fireflies, the breeze, the falling leaves.
+    const shown = on >= 0 ? scenes[KEYS[on]] : null;
+    const airy = !REDUCE && !frozen && (gating || (shown && !shown.cast.grid));
+    airOnly = airy && !(busy || opening || moving || scrolled);
+    if (busy || opening || moving || scrolled || airy) need();
   }
+  let airOnly = false, handMoved = false;
 
   // NOTHING MOVES WHILE THE PAGE IS AWAY, AND NOTHING WHEN IT COMES BACK:
   // hidden, everything is put at rest at once, unseen, and the clock starts
@@ -2245,6 +2569,7 @@
   let letGo = 0;
   const handAt = (event) => {
     hand.x = event.clientX; hand.y = event.clientY; hand.seen = true;
+    handMoved = true;
     window.clearTimeout(letGo);
     need();
   };
@@ -2299,6 +2624,8 @@
     choose: (key) => choose(KEYS.indexOf(key)),
     push: (dir) => step(dir),
     morph: (dir) => step(dir),
+    // Hold the air's and the fireflies' clocks still (true), or let them run.
+    freeze: (still) => { frozen = !!still; need(); return frozen; },
     // What lives in each house's jungle: its particles by kind, over its
     // first two windows of page at every depth (made if not made yet).
     scenes: () => KEYS.map((key) => {
@@ -2330,7 +2657,7 @@
       });
       if (sc) { sc.tiles.forEach((m) => m.forEach(all)); if (sc.floor) all(sc.floor); }
       return { engine: jungleBox.dataset.engine, frames: drawnFrames, drawn: sink.n, still: signature, hand: hand.seen,
-        open: open, acts: acts, flyClock: flyClock, flies: fliesSeen };
+        open: open, acts: acts, flyClock: flyClock, airClock: airClock, flies: fliesSeen };
     },
     // Where every particle of the house shown stands now, faint or not, as
     // one sum (the same as long as nothing has moved, whatever the light).
@@ -2360,6 +2687,11 @@
       });
       forVisible(sc, y, look);
       return found;
+    },
+    // Where PRIN's moon stands and where every tree stands, across the window.
+    moon: () => {
+      const sc = scenes.prin;
+      return sc ? { at: moonOf(sc.lay), trunks: sc.lay.trunks.map((t) => ({ x: t.x, w: t.w, near: t.L === 2 })), W: sc.lay.W } : null;
     },
     surface: () => top.querySelector(".lom-pool").dataset.surface,
     // Each band's share of the window, its outline cut to the window.

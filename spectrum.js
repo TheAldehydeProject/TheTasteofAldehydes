@@ -9,7 +9,9 @@
 // it is played (Web Audio) — no recordings:
 //
 //   sine:440              a sine wave at 440 Hz
-//   band:6000:1.1         white noise through a band-pass round 6000 Hz
+//   pass:90:240           white noise kept only from 90 to 240 Hz (speech's
+//                         band: a band round 6000 Hz until the owner's text
+//                         said otherwise, 2026-12-10)
 //   noise                 white noise, every frequency at once
 //   tones:220,660         sine waves together (a frequency named twice is
 //                         twice as loud — the diagram's "in both: louder")
@@ -118,21 +120,25 @@
       args[0].split(",").map(Number).forEach((f) => { const o = tone(f); into(o, 0.42); sources.push(o); });
     } else if (kind === "noise") {
       const s = noise(); into(s, 0.55); sources.push(s);
-    } else if (kind === "band") {
-      // Three band-passes one after another, so the band falls away
-      // either side as steeply as the diagram draws it (one alone leaves
-      // the deep end half as loud).
+    } else if (kind === "pass") {
+      // Noise with everything under the first frequency and over the second
+      // taken away — eight high-passes and eight low-passes one after another,
+      // so the band falls away either side as steeply as the diagram draws
+      // it (two of each left it heard from 30 Hz to 1 kHz), each set a
+      // little outside its edge so the band itself keeps its strength. So
+      // narrow a slice of noise is quiet, and so deep that a laptop's
+      // speakers give little of it: it is brought up (7).
       const s = noise();
       let last = s;
-      for (let k = 0; k < 3; k++) {
-        const bp = ctx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.value = +args[0];
-        bp.Q.value = +args[1] || 1;
-        last.connect(bp);
-        last = bp;
+      for (let k = 0; k < 16; k++) {
+        const bq = ctx.createBiquadFilter();
+        bq.type = k < 8 ? "highpass" : "lowpass";
+        bq.frequency.value = k < 8 ? +args[0] * 0.86 : +args[1] * 1.16;
+        bq.Q.value = 0.707;
+        last.connect(bq);
+        last = bq;
       }
-      into(last, 3.4);
+      into(last, 7);
       sources.push(s);
     } else if (kind === "sweep") {
       const f0 = +args[0], f1 = +args[1];
