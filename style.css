@@ -13332,7 +13332,7 @@ body.qimu-page {
 /* A footnote that is a small table (the rant's voices, 2026-12-10). */
 .essay-section ol.essay-footnotes .essay-fn-table { width: auto; margin: 0 0 4px; font-size: 14.5px; }
 .essay-section ol.essay-footnotes .essay-fn-table tbody th,
-.essay-section ol.essay-footnotes .essay-fn-table td { padding: 6px 22px 6px 0; }
+.essay-section ol.essay-footnotes .essay-fn-table td { padding: 6px 22px 6px 0; white-space: normal; }
 .essay-figure .ed-arrow-s { fill: rgba(150, 160, 176, 0.7); }
 .essay-figure .spec-live { fill: none; stroke: #f1f5fb; stroke-width: 1.1; stroke-linejoin: round; opacity: 0.85; }
 .essay-figure .spec-head { stroke: #b9d0ee; stroke-width: 1.4; opacity: 0; transition: opacity 200ms ease; }
