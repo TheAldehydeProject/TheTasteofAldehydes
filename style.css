@@ -13308,11 +13308,11 @@ body.qimu-page {
   .ed-diet-smell { font-size: 14px; }
 }
 
-/* A SPECTRUM, AND ITS SOUND — "A rant about oscilloscopes and perfumes"
-   (works/a-rant-about-oscilloscopes-and-perfumes.html, 2026-12-10): every
+/* A SPECTRUM, AND ITS SOUND — "A rant about frequency response curves and perfumes"
+   (works/a-rant-about-frequency-response-curves-and-perfumes.html, 2026-12-10): every
    diagram the frequencies of a sound from 20 to 20,000 Hz, deep on the left
    and bright on the right, louder going up (drawn by
-   tools/oscilloscope/diagrams.py), in the essay pages' steel blue where it
+   tools/frequency-response/diagrams.py), in the essay pages' steel blue where it
    is about something and in grey where it is only there for comparison. A
    sound's button under its diagram (spectrum.js); while it plays, what is
    heard is drawn over the diagram (.spec-live) and the sweep's line moves

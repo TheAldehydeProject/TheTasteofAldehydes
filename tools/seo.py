@@ -83,7 +83,7 @@ P = {
  "works/resins-in-perfumery.html": dict(type="article", desc="Resins in perfumery: what a resin is, and then examples of the most frequently used ones, as well as what makes them unique.", crumbs=[HOME, RE_]),
  "works/skin.html": dict(type="article", desc="Skin, and how it affects the perfume you wear: pH, bacteria, oily, dry and moisturized skin, diet, hormones and medications, and the geography of the skin.", crumbs=[HOME, RE_]),
  "works/buying-a-perfume.html": dict(type="article", desc="Buying a Perfume, simplifying the thought process: night or day, inside or out, summer or winter, safe or divisive, and the special cases.", crumbs=[HOME, RE_]),
- "works/a-rant-about-oscilloscopes-and-perfumes.html": dict(type="article", desc="A rant about oscilloscopes and perfumes: a perfume as a spectrum, its notes peaks and bands from deep to bright, and its gaps, with diagrams and sounds.", crumbs=[HOME, RE_]),
+ "works/a-rant-about-frequency-response-curves-and-perfumes.html": dict(type="article", desc="A rant about frequency response curves and perfumes: a perfume as a spectrum, its notes peaks and bands from deep to bright, and its gaps, with diagrams and sounds.", crumbs=[HOME, RE_]),
  "contact/index.html": dict(desc="Get in touch with The Taste of Aldehydes, a personal project of perfume exploration: send a carrier pigeon, or an email.", crumbs=[HOME]),
  # Not for search engines: the site's own search, the sandbox and the
  # templates, and the pages left standing where the houses used to be.
@@ -122,6 +122,8 @@ for old, new in MENU_MOVES.items():
 P["home/index.html"] = dict(desc=P["index.html"]["desc"], noindex=True, canonical="")
 # The test page became the Note Library (2026-09-29), and forwards there.
 P["works/test-page.html"] = dict(desc=P["note-library/index.html"]["desc"], noindex=True, canonical="note-library/")
+# The rant's first address, from the day it was "oscilloscopes" (2026-12-10).
+P["works/a-rant-about-oscilloscopes-and-perfumes.html"] = dict(desc=P["works/a-rant-about-frequency-response-curves-and-perfumes.html"]["desc"], noindex=True, canonical="works/a-rant-about-frequency-response-curves-and-perfumes.html")
 
 # THE THEME COLOUR: each page's own ground, read off the page as it is
 # drawn. A page not named here is on the site's white paper.
@@ -151,7 +153,7 @@ THEME = {
 }
 for essay in ["theory-01", "theory-02", "theory-03", "resins-in-perfumery", "skin",
               "buying-a-perfume", "dupes-designers-and-niches", "my-personal-introduction-to-perfume",
-              "a-rant-about-oscilloscopes-and-perfumes"]:
+              "a-rant-about-frequency-response-curves-and-perfumes"]:
     THEME["works/%s.html" % essay] = "#0a0b0e"
 
 def esc(t): return H.escape(t, quote=True)

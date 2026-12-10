@@ -666,7 +666,7 @@ test("Cold vs Warm Incense has no page: its row stays, lighter and not a link", 
   expect((await request.get("/works/cold-vs-warm-incense.html")).status(), "the page is gone").toBe(404);
 });
 
-/* EXPLORATIONS 008, A RANT ABOUT OSCILLOSCOPES AND PERFUMES (2026-12-10 — "add
+/* EXPLORATIONS 008, A RANT ABOUT FREQUENCY RESPONSE CURVES AND PERFUMES (2026-12-10 — "add
    this to the researches and explorations ... The date should be today. assign
    it an appropriate number. then add diagrams where possible ... they should be
    simple, and cover the ranges of 0-20k hz ... for the areas that require a
@@ -674,12 +674,12 @@ test("Cold vs Warm Incense has no page: its row stays, lighter and not a link", 
    008, the first of the empty rows, dated that day, and the numbers still run
    000 to 009; the page is the owner's writing with its spelling fixed and
    nothing else, nine diagrams numbered in their format, each a spectrum drawn
-   by tools/oscilloscope/diagrams.py between its markers, and the footnotes —
+   by tools/frequency-response/diagrams.py between its markers, and the footnotes —
    since the owner's revised text (2026-12-10, later) speech is a band
    "between 90 and 240 hz" (it was "around the 6000 hz mark"), its footnote
    the voices' ranges as they set them out, and the NMR note the second. */
-const RANT = "/works/a-rant-about-oscilloscopes-and-perfumes.html";
-test("Explorations 008 is A rant about oscilloscopes and perfumes: the owner's words, spelling fixed, nine diagrams",
+const RANT = "/works/a-rant-about-frequency-response-curves-and-perfumes.html";
+test("Explorations 008 is A rant about frequency response curves and perfumes: the owner's words, spelling fixed, nine diagrams",
   async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.goto("/explorations-and-researches/");
@@ -688,17 +688,18 @@ test("Explorations 008 is A rant about oscilloscopes and perfumes: the owner's w
   await expect(row.locator(".index-kind")).toHaveText("Exploration");
   await expect(row.locator(".index-date")).toHaveText("10.12.2026");
   await expect(row).toHaveAttribute("data-date", "2026-12-10");
-  await expect(row.locator("a")).toHaveText("A rant about oscilloscopes and perfumes");
-  await expect(row.locator("a")).toHaveAttribute("href", "../works/a-rant-about-oscilloscopes-and-perfumes.html");
+  await expect(row.locator("a")).toHaveText("A rant about frequency response curves and perfumes");
+  await expect(row.locator("a")).toHaveAttribute("href", "../works/a-rant-about-frequency-response-curves-and-perfumes.html");
   const nos = await page.$$eval(".index-table tbody tr", (all) => all.map((r) => r.dataset.no));
   expect(nos).toEqual(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
 
   await page.goto(RANT);
   await expect(page.locator(".essay-kicker")).toHaveText("Explorations · 008");
-  await expect(page.locator(".essay-head h1")).toHaveText("A rant about oscilloscopes and perfumes");
+  await expect(page.locator(".essay-head h1")).toHaveText("A rant about frequency response curves and perfumes");
+  await expect(page).toHaveTitle("A rant about frequency response curves and perfumes — The Taste of Aldehydes");
   await expect(page.locator(".essay-facts")).toContainText("10.12.2026");
   await expect(page.locator(".essay-section h2")).toHaveText([
-    "01Introduction", "02The oscilloscope", "03Perfumes", "04Two concepts", "05Peaks", "06Bands", "07Gaps",
+    "01Introduction", "02The frequency response curve", "03Perfumes", "04Two concepts", "05Peaks", "06Bands", "07Gaps",
     "08Conclusion", "09Footnotes",
   ]);
   await expect(page.locator(".essay-rule")).toBeVisible();
@@ -711,6 +712,17 @@ test("Explorations 008 is A rant about oscilloscopes and perfumes: the owner's w
     expect(text, words).toContain(words);
   }
   expect(text, "speech is no longer round 6000 Hz").not.toContain("6000");
+  // "Oscilloscope" is "frequency response curve" everywhere, titles too
+  // (2026-12-10, later — "change all the words from "oscilloscope" to
+  // "frequency response curve". this should include titles").
+  for (const words of ["compare them to a frequency response curve.", "What a frequency response curve is, is",
+    "Most frequency response curves basically cover", "the frequency response curve’s X axis",
+    "as a frequency response curve is just silly, isn’t it?"]) expect(text, words).toContain(words);
+  const html0 = await (await page.request.get(RANT)).text();
+  expect(html0.replace(/<!--[\s\S]*?-->/g, ""), "the word is gone from the page").not.toMatch(/oscilloscope/i);
+  // And its first address forwards to it.
+  await page.goto("/works/a-rant-about-oscilloscopes-and-perfumes.html#section-06");
+  await expect(page).toHaveURL(/a\-rant\-about\-frequency\-response\-curves\-and\-perfumes\.html#section-06$/);
   for (const typo of ["soemeone", "coveying", "discriptors", "build heavily", "Next this is", "experiences or lived"]) {
     expect(text, typo).not.toContain(typo);
   }

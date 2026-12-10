@@ -1,13 +1,14 @@
-# A rant about oscilloscopes and perfumes — Explorations 008
+# A rant about frequency response curves and perfumes — Explorations 008
 Date: 2026-12-10
-Files touched: `works/a-rant-about-oscilloscopes-and-perfumes.html` (new), `spectrum.js` (new),
-`tools/oscilloscope/diagrams.py` (new), `explorations-and-researches/index.html` (row 008),
+Files touched: `works/a-rant-about-frequency-response-curves-and-perfumes.html` (new), `spectrum.js` (new),
+`tools/frequency-response/diagrams.py` (new), `explorations-and-researches/index.html` (row 008),
 `style.css` (A SPECTRUM, AND ITS SOUND), `tools/seo.py`, `sitemap.xml`, `search-page.js`,
 `tests/essay.spec.js`, `tests/mobile.spec.js`, every page's script versions. Later on 2026-12-10, the
-owner's revised text: the page, `tools/oscilloscope/diagrams.py` (Diagram 2), `spectrum.js` (its sound),
+owner's revised text: the page, `tools/frequency-response/diagrams.py` (Diagram 2), `spectrum.js` (its sound),
 `style.css` (the voices' brackets, a footnote that is a table), `tests/essay.spec.js`.
 
-What changed: The owner's exploration *A rant about oscilloscopes and perfumes* is on the site as
+What changed: The owner's exploration *A rant about frequency response curves and perfumes* (*… about
+oscilloscopes …* for its first day) is on the site as
 **Explorations 008**, dated 10.12.2026: an essay page like the other explorations, in their words with
 the spelling fixed, cut into sections, with **nine diagrams**. Each diagram is a spectrum, the
 frequencies of a sound from 20 to 20,000 Hz, deep on the left and bright on the right, louder going
@@ -19,6 +20,18 @@ sounds have **buttons that play the sound**. While a sound plays, the diagram dr
 heard over itself.
 
 ## Why / key decisions
+
+- **"Oscilloscope" is "frequency response curve" everywhere, titles too** (later on 2026-12-10 — the
+  owner: "change all the words from "oscilloscope" to "frequency response curve". this should include
+  titles"). Every one on the page — its writing, its heading *02 The frequency response curve*, its
+  `<h1>`, its `<title>` and what search engines and a shared link are told — the row on Explorations &
+  Researches, the search's trail. *An oscilloscope* became *a frequency response curve*, and nothing
+  else in a sentence moved. **Its address changed with its title**: the page is
+  `works/a-rant-about-frequency-response-curves-and-perfumes.html`, and **a signpost** stands at its first
+  address, `works/a-rant-about-oscilloscopes-and-perfumes.html`, forwarding there with the anchor (as every
+  old address on the site does; `repository.spec.js` names it). The tool moved with it,
+  `tools/oscilloscope/` → `tools/frequency-response/`, and so did this report's file. The owner's
+  first message, quoted in the page's head comment and here, keeps their word as they wrote it.
 
 - **008, the first of the two empty rows.** The owner said "assign it an appropriate number". Rows 000
   to 004 are written and 005 to 007 are named but unwritten, so 008 is the next free number. Taking it
@@ -57,7 +70,7 @@ heard over itself.
   little outside its edge — two of each left it heard from 30 Hz to 1 kHz), brought up because so narrow
   and deep a slice is quiet; the button says *Play the band from 90 to 240 Hz*. (`band:6000:1.1`, the
   three band-passes round 6000 Hz, is out of `spectrum.js`.)
-- **The diagrams are written by a tool**, `tools/oscilloscope/diagrams.py`, into the page between
+- **The diagrams are written by a tool**, `tools/frequency-response/diagrams.py`, into the page between
   `<!-- SPECTRUM name -->` markers. They are SVG in the essay pages' hairlines and steel blue (`ed-spec*`
   in `style.css`), the accent only on what each is about. They are the page's own markup, so they are
   all there without the script.
@@ -81,13 +94,15 @@ heard over itself.
 
 ## How to test it
 
-- `npm test -- tests/essay.spec.js`:
+- `npm test -- tests/essay.spec.js` (and `tests/repository.spec.js`, the signpost at its first address):
   - **Explorations 008 is A rant about oscilloscopes and perfumes**: the row (008, Exploration,
     10.12.2026, its link) with the numbers still 000 to 009; the page's kicker, title, date and
     sections; the owner's words there and the typos gone; nine diagrams numbered *Diagram 1* to *9*,
     each drawn, each described, each between its tool's markers; speech *between 90 and 240 Hz* and
     *6000* nowhere; both footnotes down and back, the first the voices' two rows, the second NMR;
-    Diagram 2 naming the band and both voices, its two brackets, its sound `pass:90:240`.
+    Diagram 2 naming the band and both voices, its two brackets, its sound `pass:90:240`; its title
+    and heading saying *frequency response curve(s)*, *oscilloscope* nowhere on the page, and its first
+    address forwarding to it with the anchor.
   - **the rant's sounds play**: seven buttons; the sine plays and its live line is drawn; speech's
     band plays and is drawn; another
     button stops the first; the together row draws; a press again stops it and clears the line; the
@@ -95,17 +110,19 @@ heard over itself.
   - **with motion reduced** a sound plays and no line is drawn; **without the script** no buttons
     and nine diagrams.
 - `tests/mobile.spec.js`: the page does not scroll sideways on a phone.
-- `python3 tools/oscilloscope/diagrams.py` rewrites the diagrams (then `python3 tools/versions.py`
+- `python3 tools/frequency-response/diagrams.py` rewrites the diagrams (then `python3 tools/versions.py`
   if the stylesheet changed).
 - By hand: open the page, press each button and listen; watch the white line come up over the
   diagram, and the sweep's line run from deep to bright.
 
 ## Known issues / TODO
 
-- **What the owner calls an oscilloscope is, strictly, a spectrum analyser**: an oscilloscope draws a
-  sound's wave over time, and a spectrum analyser draws how loud each frequency is, which is what
-  the writing describes. The owner says as much at its end ("I also need to coin new terms"), so the
-  writing and the captions keep their word.
+- **What the writing describes is, strictly, a spectrum**: how loud each frequency of a sound is, as a
+  spectrum analyser draws it. The owner's word was *oscilloscope* (which draws a sound's wave over
+  time) and is *frequency response curve* since later on 2026-12-10 (which, strictly, draws how a
+  speaker, a room or a pair of headphones answers each frequency, rather than what a sound is made of).
+  The owner says at its end that new terms are needed ("I also need to coin new terms"), and the writing
+  and the captions keep their word.
 - **Speech's band is played as noise, not a voice**: the button says what it plays, *the band from 90 to
   240 Hz*. A laptop's or a phone's own speakers give little below about 200 Hz, so on them it is heard
   faintly, a low hum; headphones play it as drawn. (The 90 to 240 Hz of the writing and the footnote are

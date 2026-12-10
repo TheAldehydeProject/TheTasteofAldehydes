@@ -1,6 +1,7 @@
 // ============================================================
-// THE SOUNDS OF "A RANT ABOUT OSCILLOSCOPES AND PERFUMES"
-// works/a-rant-about-oscilloscopes-and-perfumes.html (2026-12-10 — the
+// THE SOUNDS OF "A RANT ABOUT FREQUENCY RESPONSE CURVES AND PERFUMES" (it
+// was "oscilloscopes" until the owner's word, later on 2026-12-10)
+// works/a-rant-about-frequency-response-curves-and-perfumes.html (2026-12-10 — the
 // owner: "for the areas that require a sound, add a playable sound to help
 // understand it").
 //
@@ -29,7 +30,7 @@
 // moving. WITHOUT THIS SCRIPT the buttons stay hidden and the diagrams are
 // all there.
 //
-// The scale is tools/oscilloscope/diagrams.py's: X0, X1, F0, F1 below must
+// The scale is tools/frequency-response/diagrams.py's: X0, X1, F0, F1 below must
 // stay the same as there.
 // ============================================================
 (function () {

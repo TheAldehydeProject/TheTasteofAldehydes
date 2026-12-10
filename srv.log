@@ -1,0 +1,14 @@
+Serving HTTP on 0.0.0.0 port 8124 (http://0.0.0.0:8124/) ...
+127.0.0.1 - - [10/Dec/2026 18:37:00] "GET /works/a-rant-about-oscilloscopes-and-perfumes.html HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:00] "GET /style.css?v=9501387d11 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:00] "GET /works/a-rant-about-frequency-response-curves-and-perfumes.html HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:00] "GET /style.css?v=9501387d11 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:00] "GET /nav.js?v=4894cb61b9 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:00] "GET /essay.js?v=753a71361f HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:00] "GET /spectrum.js?v=ba2cade7f6 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:03] "GET /explorations-and-researches/ HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:03] "GET /nav.js?v=4894cb61b9 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:03] "GET /search.js?v=6a6cce26f3 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:03] "GET /style.css?v=9501387d11 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:03] "GET /index-page.js?v=f3671358b2 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 18:37:03] "GET /explorations.js?v=28d2ef2ee8 HTTP/1.1" 200 -

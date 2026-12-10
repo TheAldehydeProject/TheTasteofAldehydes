@@ -50,7 +50,7 @@ const PAGES = [
   "/works/buying-a-perfume.html",
   "/works/dupes-designers-and-niches.html",
   "/works/my-personal-introduction-to-perfume.html",
-  "/works/a-rant-about-oscilloscopes-and-perfumes.html",
+  "/works/a-rant-about-frequency-response-curves-and-perfumes.html",
   "/search/",
   "/contact/",
 ];

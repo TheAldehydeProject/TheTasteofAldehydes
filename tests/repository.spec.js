@@ -275,6 +275,8 @@ test("every old address still forwards, and carries its anchor", () => {
     "works/individual-fragrances.html":
       "../individual-fragrances/individual-fragrances.html",
     "works/test-page.html": "../note-library/",
+    // Explorations 008, "oscilloscopes" for its first day (2026-12-10).
+    "works/a-rant-about-oscilloscopes-and-perfumes.html": "a-rant-about-frequency-response-curves-and-perfumes.html",
     // THE MENU'S PAGES AT ADDRESSES OF THEIR OWN NAMES (2026-10-01: "I want
     // the page to be thetasteofaldehydes.com/x where x is the name of the
     // thing on the menu"), and their old addresses kept, forwarding — the
@@ -330,7 +332,7 @@ test("nothing inside the site links at a forwarding page", () => {
   const stale = [
     "works/pineward.html", "works/adar.html", "works/almost-human.html",
     "works/ataraxia.html", "works/grande-parfums.html", "works/les-abstraits.html",
-    "works/individual-fragrances.html", "works/test-page.html",
+    "works/individual-fragrances.html", "works/test-page.html", "works/a-rant-about-oscilloscopes-and-perfumes.html",
     "categories/scent-descriptions.html", "categories/theories.html", "categories/researches.html",
     "categories/favorites.html", "categories/note-library.html", "categories/other-2.html",
     "search.html", "contact.html",

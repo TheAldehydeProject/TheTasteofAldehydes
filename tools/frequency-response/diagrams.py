@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""THE DIAGRAMS OF "A RANT ABOUT OSCILLOSCOPES AND PERFUMES" (2026-12-10).
+"""THE DIAGRAMS OF "A RANT ABOUT FREQUENCY RESPONSE CURVES AND PERFUMES" (2026-12-10;
+"oscilloscopes" until the owner's word later that day).
 
-    python3 tools/oscilloscope/diagrams.py
+    python3 tools/frequency-response/diagrams.py
 
-Writes every <svg> of works/a-rant-about-oscilloscopes-and-perfumes.html
+Writes every <svg> of works/a-rant-about-frequency-response-curves-and-perfumes.html
 between its markers — <!-- SPECTRUM name --> and <!-- /SPECTRUM --> — so the
 page's diagrams are never drawn by hand. Needs nothing installed.
 
-Every diagram is a spectrum as the owner describes the oscilloscope: the
+Every diagram is a spectrum as the owner describes the frequency response
+curve (an oscilloscope, until their word of 2026-12-10, later): the
 frequencies of a sound from 20 to 20,000 hertz (the range of human hearing)
 along the bottom, deep on the left and bright on the right, and how loud each
 is going up. The bottom is drawn on a scale where every doubling of the
@@ -40,7 +42,7 @@ import random
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PAGE = os.path.join(ROOT, "works", "a-rant-about-oscilloscopes-and-perfumes.html")
+PAGE = os.path.join(ROOT, "works", "a-rant-about-frequency-response-curves-and-perfumes.html")
 
 W = 640
 X0, X1 = 58, 604             # the spectrum's left and right ends

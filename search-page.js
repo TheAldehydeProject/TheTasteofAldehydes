@@ -49,7 +49,7 @@
     { url: "works/my-personal-introduction-to-perfume.html", trail: ["Explorations & Researches", "My Personal Introduction to Perfume"] },
     { url: "works/dupes-designers-and-niches.html", trail: ["Explorations & Researches", "Dupes, Designers and Niches"] },
     { url: "works/buying-a-perfume.html", trail: ["Explorations & Researches", "Buying a Perfume"] },
-    { url: "works/a-rant-about-oscilloscopes-and-perfumes.html", trail: ["Explorations & Researches", "A rant about oscilloscopes and perfumes"] },
+    { url: "works/a-rant-about-frequency-response-curves-and-perfumes.html", trail: ["Explorations & Researches", "A rant about frequency response curves and perfumes"] },
     { url: "works/skin.html", trail: ["Explorations & Researches", "Skin"] },
     { url: "works/resins-in-perfumery.html", trail: ["Explorations & Researches", "Resins in Perfumery"] },
     { url: "note-library/", trail: ["Note Library"] },
