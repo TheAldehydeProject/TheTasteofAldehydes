@@ -14929,6 +14929,19 @@ body.lomros-page { position: relative; min-height: 100vh; }
   will-change: transform;
 }
 .lom-jungle[hidden] { display: none; }
+/* THE FLOOR'S ROOM (2026-12-09, later — "ferns to the bottom"): the forest
+   floor lomros.js lays at the foot of the page stands in a clear room of
+   its own under the last line, not behind the foot's links. */
+body.lomros-page.lom-laid .human-foot { margin-bottom: 250px; }
+@media (max-width: 700px) { body.lomros-page.lom-laid .human-foot { margin-bottom: 190px; } }
+/* NOTHING OF THE HEAD MOVES WHEN A HOUSE CHANGES (2026-12-09). Every house
+   page's head rises 14px as the page arrives (house-rise, below), and on
+   this page the head is handed from house to house — so it rose again each
+   time, after the house had landed. Here the gate is the way in. And a
+   house's fragrances brought up at once as it surfaces (lom-instant) come
+   up without their own rise. */
+body.human-page.lomros-page.lom-laid:not(.tale-page) .human-head.lom-head { animation: none; }
+body.lom-laid .lom-house.lom-instant .human-part { transition: none; }
 
 /* ---- THE GATE ---- */
 .lom-gate {

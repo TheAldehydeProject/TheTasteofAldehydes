@@ -10,8 +10,9 @@
 // either side: the house left sinking under water, the next surfacing. The
 // description is the same on all four, its own house's paragraph coming
 // up to THE WATER's surface while the others sink. Behind it, THE JUNGLE,
-// particles down the whole page that move only for the hand and the
-// scroll. See docs/features/2026-12-08-prin-lomros.md.
+// particles down the whole page — its canopy, its trees, its floor — still
+// but for the fireflies, answering the hand each thing in its own way, and
+// carried by the scroll. See docs/features/2026-12-08-prin-lomros.md.
 //
 // WHAT IS NOT CHECKED HERE is what any of it looks like. The suite checks
 // that things work, not that they look right.
@@ -246,9 +247,13 @@ test("a fragrance from each house opens its notes, filed under its own house", a
   expect(errors).toEqual([]);
 });
 
-/* THE JUNGLE is drawn on every house — vines, fronds, leaves, motes — and
-   each house has its own creatures: butterflies in Strangers, fireflies
-   in Prissana and PRIN, the eyes in PRIN. */
+/* THE JUNGLE MAKES SENSE (2026-12-09, later — "connect the vines to
+   something ... the mushrooms should also be on the floor ... ferns to the
+   bottom ... the eyes were a bad touch"): every house has its canopy, its
+   trees and its floor of mud, ferns and mushrooms; the mushrooms grow on
+   the floor and nowhere on the trees; and darker house by house — day,
+   flowers and butterflies in Strangers, moss, webs and fireflies coming in
+   with Prissana and thickening in PRIN. No eyes anywhere. */
 test("the jungle stands behind every house, darker house by house", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto(LOM);
@@ -257,36 +262,132 @@ test("the jungle stands behind every house, darker house by house", async ({ pag
   await expect.poll(() => P(page, "moving")).toBe(false);
   await page.waitForTimeout(600);
   const scenes = await P(page, "scenes");
-  const of = (k) => scenes.find((s) => s && s.key === k).kinds;
+  const sc = (k) => scenes.find((s) => s && s.key === k);
+  const of = (k) => sc(k).kinds;
   for (const k of ["strangers", "prissana", "prin"]) {
+    expect(of(k).canopy, k + " canopy").toBeGreaterThan(0);
+    expect(of(k).bark, k + " trunks").toBeGreaterThan(0);
+    expect(of(k).vine, k + " vines").toBeGreaterThan(0);
     expect(of(k).fern, k + " ferns").toBeGreaterThan(0);
-    expect(of(k).mote, k + " motes").toBeGreaterThan(0);
-    expect(of(k).leaf + of(k).vine, k + " vines and leaves").toBeGreaterThan(0);
+    expect(of(k).mud, k + " ground").toBeGreaterThan(0);
+    expect(of(k).water, k + " water").toBeGreaterThan(0);
+    expect(of(k).cap, k + " mushrooms").toBeGreaterThan(0);
+    expect(sc(k).trees.cap, k + " mushrooms on the trees").toBe(0);
+    expect(sc(k).trees.fern, k + " ferns up the trees").toBe(0);
+    expect(Object.keys(of(k))).not.toContain("eye");
   }
-  // Strangers in daylight: flowers and butterflies, no bark, no fireflies.
+  // Strangers by day: flowers and butterflies, no moss, webs or fireflies.
   expect(of("strangers").flower).toBeGreaterThan(0);
   expect(of("strangers").wing).toBeGreaterThan(0);
-  expect(of("strangers").bark).toBe(0);
-  expect(of("strangers").fly).toBe(0);
-  // Darker: bark comes in with Prissana and thickens in PRIN; fireflies
-  // too; mud and roots; and only PRIN has webs and eyes.
-  expect(of("prissana").bark).toBeGreaterThan(0);
+  expect(of("strangers").fly + of("strangers").web + of("strangers").moss).toBe(0);
+  // Darker: more bark, moss, webs and fireflies coming in with Prissana,
+  // thickening in PRIN, its two trees and two far ones.
+  expect(of("prissana").bark).toBeGreaterThan(of("strangers").bark);
   expect(of("prin").bark).toBeGreaterThan(of("prissana").bark);
+  expect(of("prissana").moss).toBeGreaterThan(0);
+  expect(of("prin").web).toBeGreaterThan(0);
   expect(of("prissana").fly).toBeGreaterThan(0);
   expect(of("prin").fly).toBeGreaterThan(of("prissana").fly);
-  expect(of("prissana").root).toBeGreaterThan(0);
-  expect(of("prin").mud).toBeGreaterThan(0);
-  expect(of("prin").web).toBeGreaterThan(0);
-  expect(of("prin").eye).toBeGreaterThan(0);
-  expect(of("prissana").web + of("prissana").eye).toBe(0);
+  expect(sc("prin").trunks).toBeGreaterThan(sc("prissana").trunks);
+  expect(of("prissana").flower + of("prin").flower).toBe(0);
+  // Each thing answers the hand in its own way.
+  expect(sc("strangers").reactions).toEqual(expect.arrayContaining(["bloom", "cap", "flap", "shake", "sway", "ripple", "rustle"]));
+  expect(sc("prin").reactions).toEqual(expect.arrayContaining(["cap", "shake", "sway", "shimmer", "fly", "ripple", "dew", "pulse", "twinkle"]));
   // Drawn by three.js's particles once they have come.
   await expect.poll(async () => (await P(page, "jungle")).engine).toBe("three");
 });
 
+/* THE HAND IS A LIGHT AND PUSHES NOTHING — "it shouldnt move the particles
+   away from it" — and what it is on answers in its own way: "the ferns,
+   they can shake, the spider web it can shimmer or something, hovering the
+   fireflies turns them off". */
+test("the hand lights the jungle without pushing it, and each thing answers in its own way", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto(LOM + "#strangers");
+  await page.waitForTimeout(1500);
+  // Over the middle of the page, away from anything that answers: lit,
+  // and not a speck moved.
+  const H = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.evaluate((y) => window.scrollTo(0, y), Math.round(H * 0.4));
+  const J = () => P(page, "jungle");
+  // (What hangs trails a quick scroll for a moment: let it settle.)
+  let placed = await P(page, "placed");
+  await expect.poll(async () => { const was = placed; placed = await P(page, "placed"); return placed === was; }, { intervals: [400] }).toBe(true);
+  const a = await J();
+  await page.mouse.move(700, 450);
+  await page.waitForTimeout(700);
+  const b = await J();
+  expect(b.open).toBe(0);
+  expect(b.still, "the light brings things up").not.toBe(a.still);
+  expect(await P(page, "placed"), "and pushes nothing").toBe(placed);
+  // Each kind of thing the hand finds answers in its own way.
+  const answers = async (name) => {
+    const at = await P(page, "where", name);
+    expect(at, name + " found").not.toBeNull();
+    await page.mouse.move(at.x, at.y, { steps: 3 });
+    await expect.poll(async () => (await J()).acts[name] || 0, { message: name }).toBeGreaterThan(0.5);
+    await page.mouse.move(700, 10);
+  };
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(500);
+  await answers("shake");
+  await answers("sway");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(900);
+  await answers("cap");
+  await answers("ripple");
+  await answers("rustle");
+  // In PRIN, the webs shimmer and the fireflies go out under the hand.
+  await page.goto("about:blank");
+  await page.goto(LOM + "#prin");
+  await page.waitForTimeout(1500);
+  const PH = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < PH; y += 600) {
+    await page.evaluate((y) => window.scrollTo(0, y), y);
+    await page.waitForTimeout(400);
+    if (await P(page, "where", "shimmer")) break;
+  }
+  await answers("shimmer");
+  await answers("fly");
+});
+
+/* THE FIREFLIES ARE THE ONE THING THAT MOVES OF ITSELF, slowly, and only
+   while the page is seen: hidden behind another tab their time stops, and
+   come back to they go on from where they were. */
+test("the fireflies drift while the page is seen, and stop while it is hidden", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto(LOM + "#prin");
+  await page.waitForTimeout(1500);
+  const J = () => P(page, "jungle");
+  const a = await J();
+  await page.waitForTimeout(800);
+  const b = await J();
+  expect(b.flyClock).toBeGreaterThan(a.flyClock);
+  expect(b.flies).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.waitForTimeout(200);
+  const c = await J();
+  await page.waitForTimeout(1000);
+  const d = await J();
+  expect(d.flyClock).toBe(c.flyClock);
+  expect(d.frames).toBe(c.frames);
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.waitForTimeout(300);
+  const e = await J();
+  expect(e.flyClock).toBeGreaterThan(d.flyClock);
+  expect(e.flyClock - d.flyClock, "no jump for the time away").toBeLessThan(0.6);
+});
+
 /* NOTHING MOVES OF ITSELF — the owner, 2026-12-09: "i want the movements
    to be strictly if you hover", and "make sure that when you click on the
-   tab after being on another the elements dont move". Left alone, no frame
-   is drawn at all; the hand opens what can morph and it closes when the
+   tab after being on another the elements dont move". Left alone, Strangers
+   (which has no fireflies, the one thing that drifts) draws no frame at all; the hand opens what can morph and it closes when the
    hand goes; and a tab hidden and shown again finds it exactly as it was. */
 test("the jungle moves only for the hand, and a tab come back to finds it still", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
@@ -389,6 +490,40 @@ test("going from house to house is a morph under water, not a slide", async ({ p
   expect(done).toEqual({ filter: "", opacity: "", transform: "" });
 });
 
+/* NOTHING OF THE HEAD MOVES WHEN A HOUSE CHANGES — the owner, 2026-12-09:
+   "when you switch between the prin lomros houses, you get the title to
+   flash and move in a weird way ... keep recreating and fixing until
+   nothing actually moves". Once a morph has landed the title, the kicker
+   and the description stand exactly where they stood before it, and
+   nothing of them moves or fades after — on a laptop and on a phone, at
+   the top of the page and scrolled. */
+test("the title and the description stand still through a house change", async ({ page }) => {
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(LOM + "#strangers");
+    await page.waitForTimeout(1500);
+    const watch = () => page.evaluate(() => [".lom-head h1", ".lom-head .human-kicker", ".house-return", ".lom-about"].map((sel) => {
+      const el = [...document.querySelectorAll(sel)].find((e) => e.offsetParent !== null && getComputedStyle(e).visibility !== "hidden");
+      if (!el) return null;
+      const r = el.getBoundingClientRect(), st = getComputedStyle(el);
+      return [sel, Math.round(r.left * 10) / 10, Math.round((r.top + window.scrollY) * 10) / 10, st.opacity, st.transform];
+    }));
+    for (const [dir, scroll] of [[1, 0], [1, 260], [-1, 0]]) {
+      await page.evaluate((y) => window.scrollTo(0, y), scroll);
+      await page.waitForTimeout(300);
+      const before = await watch();
+      await P(page, "morph", dir);
+      await expect.poll(() => P(page, "moving"), { timeout: 6000 }).toBe(false);
+      const landed = await watch();
+      expect(landed, `${w}px, landed`).toEqual(before);
+      for (let k = 0; k < 6; k++) {
+        await page.waitForTimeout(250);
+        expect(await watch(), `${w}px, ${250 * (k + 1)}ms after`).toEqual(before);
+      }
+    }
+  }
+});
+
 /* THE SHAPES are image-js's: drawn and processed as images by
    tools/prin-lomros/jungle.mjs, the morphs in pairs of the same count. */
 test("the jungle's shapes are written by the image-js tool, the morphs in pairs", () => {
@@ -401,8 +536,9 @@ test("the jungle's shapes are written by the image-js tool, the morphs in pairs"
   const window = {};
   new Function("window", src)(window);
   const S = window.LOMROS_SHAPES;
-  for (const k of ["bark", "mud", "root", "leaf", "fern", "moss", "web"]) expect(S[k].pts.length, k).toBeGreaterThan(90);
-  for (const k of ["flower", "butterfly", "mushroom", "eye"]) {
+  for (const k of ["bark", "mud", "root", "leaf", "fern", "moss", "web", "water"]) expect(S[k].pts.length, k).toBeGreaterThan(90);
+  expect(S.eye, "no eyes").toBeUndefined();
+  for (const k of ["flower", "butterfly", "mushroom"]) {
     expect(S[k].from.length, k).toBeGreaterThan(90);
     expect(S[k].to.length, k).toBe(S[k].from.length);
   }

@@ -13,15 +13,16 @@
 //
 // THE MORPHS are pairs with the same number of particles, particle n of the
 // one becoming particle n of the other: a bud and the flower it opens into,
-// a butterfly's wings folded and open, a mushroom shut and spread, an eye
-// shut and open. The page morphs them under the hand.
+// a butterfly's wings folded and open, a mushroom shut and spread. The page
+// morphs them under the hand.
 //
 // Run by hand, never by the site:   node tools/prin-lomros/jungle.mjs
 // (image-js is in package.json, with the tests' dependencies: npm install.)
 // Then python3 tools/versions.py. `--preview DIR` also writes a picture of
 // every shape there, to look at.
 //
-// TILES (bark, mud) repeat: the bark down a trunk, the mud along the floor,
+// TILES (bark, mud, water) repeat: the bark down a trunk, the mud and the
+// water along the floor,
 // so their noise wraps round at their ends and the seam is not seen.
 // ============================================================
 import * as ij from "image-js";
@@ -487,23 +488,27 @@ function mushroom() {
   return { from: pack(a, cx, base, 1000 / 200), to: pack(b, cx, base, 1000 / 200) };
 }
 
-// AN EYE, shut — a slit — and open: its lids, its iris and its pupil.
-function eye() {
-  const W = 192, H = 128, cx = 96, cy = 64, N = 64;
-  const open = shapeOf((img) => {
-    img.drawPolygon(polyOf(cx, cy, 70, 30, 0, 36, (t) => 1 - 0.25 * Math.pow(Math.abs(Math.cos(t)), 6)), { fillColor: [70], strokeColor: [255], out: img });
-    img.drawCircle(P(cx, cy), 22, { fillColor: [190], strokeColor: [255], out: img });
-    img.drawPolygon(polyOf(cx, cy, 4, 18, 0, 12), { fillColor: [255], strokeColor: [255], out: img });
-  }, W, H, N, 4.4, 0.7);
-  const shut = [];
-  for (let i = 0; i < N; i++) {
-    const u = (i / (N - 1)) * 2 - 1;
-    shut.push([cx + u * 66, cy + (1 - u * u) * 7 + (i % 2 ? 1.5 : -1.5), 6]);
+// WATER — a tile of still water, 640 × 120, wrapping across: ripples as
+// bands of a sine bent by noise, closer together towards the far side as a
+// pool's are seen, their edges found by Canny (image-js); the near side
+// brighter, where the light lies on it.
+function water() {
+  const W = 640, H = 120;
+  const n = noiseField(W, H, 7, 2, 3, true, false);
+  const field = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const v = y / H;
+    let phase = 0;
+    for (let yy = 0; yy < y; yy++) phase += 0.55 - 0.38 * (yy / H);   // nearer, wider apart
+    for (let x = 0; x < W; x++) field[y * W + x] = 0.5 + 0.5 * Math.sin(phase + n[y * W + x] * 5.5);
   }
-  const a = shut.slice().sort((p, q) => p[0] - q[0]);
-  const b = open.slice().sort((p, q) => p[0] - q[0]);
-  preview("eye-shut", a, W, H); preview("eye-open", b, W, H);
-  return { from: pack(a, cx, cy, 1000 / 150), to: pack(b, cx, cy, 1000 / 150) };
+  const img = toImage(field, W, H).gaussianBlur({ sigma: 1.1 });
+  const edges = maskField(img.cannyEdgeDetector({ lowThreshold: 0.04, highThreshold: 0.1 }));
+  const weight = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) weight[y * W + x] = edges[y * W + x] * (0.35 + 0.65 * (y / H));
+  const pts = sample(weight, W, H, 760, 3.4, { wrapX: true });
+  preview("water", pts, W, H);
+  return { w: 4000, h: 750, pts: pack(pts, 0, 0, 1000 / 160) };
 }
 
 // ------------------------------------------------------------
@@ -522,7 +527,7 @@ const SHAPES = {
   flower: flower(),
   butterfly: butterfly(),
   mushroom: mushroom(),
-  eye: eye(),
+  water: water(),
 };
 
 const head = `// ============================================================
@@ -532,8 +537,9 @@ const head = `// ============================================================
 // Each shape is particles: a flat list of whole numbers, x, y, weight (how
 // strongly it is drawn, 1 to 9). Its longest side is 1000 (bark: 1000
 // across a trunk and 4000 down it, wrapping; mud: 4000 along the floor and
-// 1000 down, wrapping); a stamped shape stands about its origin. The
-// morphs (flower, butterfly, mushroom, eye) are pairs: \`from\` and \`to\`,
+// 1000 down, wrapping; water: 4000 along and 750 down, wrapping); a stamped
+// shape stands about its origin. The
+// morphs (flower, butterfly, mushroom) are pairs: \`from\` and \`to\`,
 // the same number of particles, the nth of one becoming the nth of the
 // other. Read by lomros.js.
 // ============================================================
