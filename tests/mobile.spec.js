@@ -46,6 +46,7 @@ const PAGES = [
   "/houses/apoteker-tepe.html",
   "/houses/prin-lomros.html",
   "/works/theory-03.html",
+  "/works/theory-04.html",
   "/works/skin.html",
   "/works/buying-a-perfume.html",
   "/works/dupes-designers-and-niches.html",

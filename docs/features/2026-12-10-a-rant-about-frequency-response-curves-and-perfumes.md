@@ -130,3 +130,10 @@ heard over itself.
   Hz. The writing is left as it is.)
 - **The writing says hearing runs from 0 Hz**; it is usually given as 20 Hz to 20 kHz, which is
   where the diagrams start. The writing is left as it is.
+
+## 2026-12-11 — Theory 4 plays its sounds with it too
+`spectrum.js` plays the frequency response curves of Theory 4 (`works/theory-04.html`) as it plays the
+rant's: they are drawn on the same scale and its body carries `spectrum-page`. **Two sounds joined by a `+`
+play together** (`pass:300:800+pass:850:2300`, two bands overlapping), built into one envelope. See [Theory
+4's report](2026-12-11-theory-4-the-olfactory-response-curve.md).
+

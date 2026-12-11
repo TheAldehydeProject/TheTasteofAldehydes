@@ -44,6 +44,7 @@
     { url: "works/theory-01.html", trail: ["Theories", "The Architecture of Sunscreen"] },
     { url: "works/theory-02.html", trail: ["Theories", "The Architecture of Sweat"] },
     { url: "works/theory-03.html", trail: ["Theories", "The Note Dissemination Framework"] },
+    { url: "works/theory-04.html", trail: ["Theories", "The Olfactory Response Curve"] },
     { url: "favourites/", trail: ["Favourites"] },
     { url: "explorations-and-researches/", trail: ["Explorations & Researches"] },
     { url: "works/my-personal-introduction-to-perfume.html", trail: ["Explorations & Researches", "My Personal Introduction to Perfume"] },

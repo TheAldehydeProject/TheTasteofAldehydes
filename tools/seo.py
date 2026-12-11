@@ -78,6 +78,7 @@ P = {
  "works/theory-01.html": dict(type="article", desc="While smelling perfumes, I realized that there are many fragrances that attempt to achieve the olfactory profile equivalent to sunscreen with their formulation.", crumbs=[HOME, TH]),
  "works/theory-02.html": dict(type="article", desc="Sweat is a facet in fragrances that I feel does not receive much thought. A way of telling the fragrances that use it apart.", crumbs=[HOME, TH]),
  "works/theory-03.html": dict(type="article", desc="This is a theory that tries to explain the evolution of fragrance in terms of how distinguishable notes are — with a calculator for it.", crumbs=[HOME, TH]),
+ "works/theory-04.html": dict(type="article", desc="A theory that borrows frequency response curves from sound to map how dark, intermediate or bright a perfume is — the Olfactory Response Curve, with a calculator for it.", crumbs=[HOME, TH]),
  "works/my-personal-introduction-to-perfume.html": dict(type="article", desc="My personal introduction to perfume: this article is intended to clarify everything a person might need to understand perfume.", crumbs=[HOME, RE_]),
  "works/dupes-designers-and-niches.html": dict(type="article", desc="Dupes, designers and niches — and private lines and ultra niches: the categories of fragrances based on the market itself, their prices, their goals and their smell.", crumbs=[HOME, RE_]),
  "works/resins-in-perfumery.html": dict(type="article", desc="Resins in perfumery: what a resin is, and then examples of the most frequently used ones, as well as what makes them unique.", crumbs=[HOME, RE_]),
@@ -151,7 +152,7 @@ THEME = {
  "test-pages/1/index.html": "#0d0b0a", "test-pages/2/index.html": "#0b0b16",
  "test-pages/3/index.html": "#262628", "test-pages/4/index.html": "#c9cbce",
 }
-for essay in ["theory-01", "theory-02", "theory-03", "resins-in-perfumery", "skin",
+for essay in ["theory-01", "theory-02", "theory-03", "theory-04", "resins-in-perfumery", "skin",
               "buying-a-perfume", "dupes-designers-and-niches", "my-personal-introduction-to-perfume",
               "a-rant-about-frequency-response-curves-and-perfumes"]:
     THEME["works/%s.html" % essay] = "#0a0b0e"

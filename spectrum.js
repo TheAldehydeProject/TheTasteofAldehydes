@@ -17,6 +17,11 @@
 //   tones:220,660         sine waves together (a frequency named twice is
 //                         twice as loud — the diagram's "in both: louder")
 //   sweep:30:16000:7      one sine going from 30 Hz to 16,000 Hz in 7 s
+//   a+b                   two of them at once (pass:300:800+pass:850:2300)
+//
+// THEORY 4 (works/theory-04.html, 2026-12-11) plays its frequency response
+// curves with it too: they are drawn on the same scale, and its body carries
+// `spectrum-page` as the rant's does.
 //
 // A press plays it for a few seconds and a press again stops it; one sound
 // at a time. WHILE IT PLAYS THE DIAGRAM SHOWS WHAT IS HEARD: the sound is
@@ -99,9 +104,9 @@
     return o;
   }
 
-  // What a `data-play` makes: its sources, into one envelope.
+  // What a `data-play` makes: its sources, into one envelope. Two sounds
+  // joined by a "+" play together (Theory 4's two bands overlapping).
   function build(spec, t0) {
-    const [kind, ...args] = spec.split(":");
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, t0);
     env.gain.linearRampToValueAtTime(1, t0 + FADE_IN);
@@ -115,6 +120,8 @@
       return g;
     };
     let lasts = LASTS, sweep = null;
+    spec.split("+").forEach((part) => {
+    const [kind, ...args] = part.split(":");
     if (kind === "sine") {
       const o = tone(+args[0]); into(o, 0.9); sources.push(o);
     } else if (kind === "tones") {
@@ -154,6 +161,7 @@
       sources.push(o);
       sweep = { f0: f0, f1: f1, t0: t0, lasts: lasts };
     }
+    });
     const end = t0 + lasts;
     env.gain.setValueAtTime(1, end - LET_GO);
     env.gain.linearRampToValueAtTime(0, end);

@@ -431,3 +431,19 @@ made as tall as the road at the pace nine had (`PACE`, 27.5 of the road to a scr
 come`** (the three stations' addresses; the line not there before the last has gone past, there at the
 end, and the page's own copy under the list); the road and the readout tests scroll to a share of the
 road rather than to so many screens, and read *nn / 03*.
+
+## 2026-12-11 — the fourth theory
+
+The owner's fourth theory, **The Olfactory Response Curve** (`works/theory-04.html`), is the fourth
+station, its calculator's way in on its card as theory-03's is (`data-calc`), and the theories go round
+1 → 2 → 3 → 4 → 1 at their feet (theory-03's way on is theory-04, and theory-04's theory-01). See [its
+report](2026-12-11-theory-4-the-olfactory-response-curve.md).
+
+### How to test it
+
+`the four theories, and at the end of the road …` (the four stations' addresses); the readout reads
+*nn / 04*. **`travelling back fills the air again`** now reads the air at a place, 150px before it and
+300px before it, and averages them: the longer road's very end happens to be a sparse arrangement of the
+specks nearest the eye (482 against a start of about 1300, where 100px before read 967; with three
+theories, places along the road read as low as 628), and one reading of it failed every time. The
+regression it guards — the air emptied on the way back — reads near nothing at all three.

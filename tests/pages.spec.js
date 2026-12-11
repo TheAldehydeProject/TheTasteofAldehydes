@@ -32,6 +32,7 @@ const PAGES = [
   { url: "/works/theory-01.html", root: "../", title: /Architecture of Sunscreen/ },
   { url: "/works/theory-02.html", root: "../", title: /Architecture of Sweat/ },
   { url: "/works/theory-03.html", root: "../", title: /Note Dissemination Framework/ },
+  { url: "/works/theory-04.html", root: "../", title: /Olfactory Response Curve/ },
   { url: "/works/resins-in-perfumery.html", root: "../", title: /Resins/ },
   { url: "/works/skin.html", root: "../", title: /Skin/ },
   { url: "/works/my-personal-introduction-to-perfume.html", root: "../", title: /Introduction to Perfume/ },

@@ -1,0 +1,471 @@
+// ============================================================
+// THEORY 4, THE OLFACTORY RESPONSE CURVE (works/theory-04.html, 2026-12-11)
+//
+// The owner's theory with its 29 diagrams (written by tools/orc/diagrams.py),
+// the two templates that explain whatever is pointed at, the pure tone that
+// can be dragged and played, the appendix of their Paint curves and notes,
+// and the calculator in the same page — draw, area under the curve, mean
+// curve. These check that it all works and that its numbers agree, not how
+// it looks.
+// ============================================================
+const { test, expect } = require("@playwright/test");
+const { serveDependenciesLocally, collectPageErrors } = require("./helpers");
+const fs = require("fs");
+const path = require("path");
+
+const PAGE = "/works/theory-04.html";
+const ROOT = path.join(__dirname, "..");
+
+test.beforeEach(async ({ page }) => {
+  await serveDependenciesLocally(page);
+});
+
+async function openCalc(page) {
+  await page.goto(PAGE + "#calculator");
+  await expect(page.locator("#calculator")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => !!(window.OrcCalc && OrcCalc.section("draw")))).toBe(true);
+}
+
+/** Draw across a graph's canvas with the mouse: a hill from left to right. */
+async function drawHill(page, canvas, from = 0.08, to = 0.92, height = 0.55) {
+  await canvas.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  const b = await canvas.boundingBox();
+  const base = b.y + b.height - 52;
+  await page.mouse.move(b.x + b.width * from, base);
+  await page.mouse.down();
+  for (let i = 0; i <= 30; i++) {
+    const t = i / 30;
+    await page.mouse.move(b.x + b.width * (from + (to - from) * t), base - Math.sin(t * Math.PI) * (b.height - 90) * height);
+  }
+  await page.mouse.up();
+}
+
+test("the theory: its 29 diagrams in order, every number worked out, and none of the owner's notes to me left in", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.goto(PAGE);
+  const nos = await page.$$eval(".orc-figure .essay-figure-no", (all) => all.map((n) => n.textContent.trim()));
+  expect(nos).toEqual(Array.from({ length: 29 }, (_, i) => "Diagram " + (i + 1)));
+  // every figure has its drawing
+  const empty = await page.$$eval(".orc-figure", (all) => all.filter((f) => !f.querySelector("svg.orc-svg")).length);
+  expect(empty).toBe(0);
+  // every blank the owner left is filled
+  const nums = await page.$$eval(".orc-num", (all) => all.map((n) => n.textContent.trim()));
+  expect(nums.length).toBeGreaterThan(30);
+  expect(nums.filter((t) => !t).length, "a blank left unfilled").toBe(0);
+  const text = await page.locator("article.essay-body").innerText();
+  expect(text).not.toMatch(/Claude|\(show|_{3,}|calculate it\)/);
+  // the owner's words, as they wrote them
+  expect(text).toContain("So everything above was the vase part of the theory.");
+  expect(text).toContain("I know that words suffice in this case");
+  // and the paragraph they asked to have polished
+  expect(text).toContain("every 10\u202fdB up means ten times the intensity");
+  expect(text).toContain("Fourier transformation");
+  expect(await page.locator(".essay-footnotes li").count()).toBe(7);
+  // the mean's maths, footnote 6, and the limitation it brings
+  await expect(page.locator("#footnote-6")).toContainText("561 points");
+  expect(text).toContain("Another limitation is in the mean curves");
+  expect(errors).toEqual([]);
+});
+
+test("the numbers in the writing are the calculator's own arithmetic", async ({ page }) => {
+  await page.goto(PAGE);
+  const got = await page.evaluate(() => {
+    const data = JSON.parse(document.getElementById("orc-examples").textContent);
+    const ys = Float32Array.from(data.arbitrary);
+    const A = (a, b) => ORC.area(ys, a, b);
+    const num = (k) => parseFloat(document.querySelector('.orc-num[data-orc="' + k + '"]').textContent);
+    const total = A(-8192, 8192);
+    return {
+      sel: [num("sel"), A(-8192, -32)],
+      total: [num("total"), total],
+      selPct: [num("sel-pct"), (100 * A(-8192, -32)) / total],
+      overlap: [num("overlap"), A(-256, -32)],
+      absDark: [num("abs-dark"), A(-8192, -256)],
+      note1: [num("note1"), A(500, 1000)],
+      note2: [num("note2"), A(-8000, -7000)],
+      n: data.n, N: ORC.N,
+    };
+  });
+  expect(got.n).toBe(got.N);
+  for (const [k, pair] of Object.entries(got)) {
+    if (k === "n" || k === "N") continue;
+    expect(Math.abs(pair[0] - pair[1]), k).toBeLessThan(0.11);
+  }
+  // the absolute dark is the dark less the overlap, as the writing says
+  expect(Math.abs(got.absDark[0] - (got.sel[0] - got.overlap[0]))).toBeLessThan(0.11);
+});
+
+test("the mean leaves every 0 out, as the owner said, and has no jumps, at every point from −8192 to 8192", async ({ page }) => {
+  await page.goto(PAGE);
+  const got = await page.evaluate(() => {
+    const flat = (x) => new Float32Array(ORC.N).fill(x);
+    const plain = ORC.meanOf([flat(10), flat(20), flat(30), flat(40), flat(0)]);
+    // a note that begins half way, beside one that runs the whole way
+    const half = new Float32Array(ORC.N);
+    for (let i = 0; i < ORC.N; i++) half[i] = i < 280 ? 0 : Math.min(60, (i - 280) * 0.8);
+    const m = ORC.meanOf([flat(40), half]);
+    let jump = 0;
+    for (let i = 1; i < ORC.N; i++) jump = Math.max(jump, Math.abs(m[i] - m[i - 1]));
+    return { first: plain[0], mid: plain[280], last: plain[ORC.N - 1], length: m.length, jump };
+  });
+  // 10, 20, 30, 40 and 0 average to (10 + 20 + 30 + 40) / 4
+  expect(got.first).toBeCloseTo(25, 4);
+  expect(got.mid).toBeCloseTo(25, 4);
+  expect(got.last).toBeCloseTo(25, 4);
+  expect(got.length).toBe(561);
+  // without the softening, the mean would fall from 40 to 20 in one step
+  expect(got.jump).toBeLessThan(2.5);
+});
+
+test("the templates explain whatever is pointed at", async ({ page }) => {
+  await page.goto(PAGE);
+  const fig = page.locator(".orc-figure").first();
+  const say = fig.locator(".orc-explain");
+  await expect(say).toBeHidden();
+  const xAxis = fig.locator(".orc-hot").first();
+  await xAxis.scrollIntoViewIfNeeded();
+  await xAxis.hover();
+  await expect(say).toBeVisible();
+  await expect(say).toContainText("pitch");
+  await expect(xAxis).toHaveClass(/is-on/);
+  // the ORC template too, by the keyboard
+  const orc = page.locator(".orc-figure").nth(12);
+  await orc.locator(".orc-hot").nth(1).focus();
+  await expect(orc.locator(".orc-explain")).toContainText("Arbitrary Intensity");
+  // every part says something
+  const blank = await page.$$eval(".orc-hot", (all) => all.filter((g) => !g.getAttribute("data-explain")).length);
+  expect(blank).toBe(0);
+});
+
+test("the pure tone: dragged along the pitch, moved by the keys, and played", async ({ page }) => {
+  await page.goto(PAGE);
+  const svg = page.locator("svg.orc-drag");
+  await svg.scrollIntoViewIfNeeded();
+  const f = () => svg.evaluate((e) => e._orc.f);
+  expect(Math.round(await f())).toBe(440);
+  const b = await svg.boundingBox();
+  await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.4);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width * 0.85, b.y + b.height * 0.4, { steps: 6 });
+  await page.mouse.up();
+  const high = await f();
+  expect(high).toBeGreaterThan(2000);
+  await expect(page.locator(".orc-drag-read")).toContainText("kHz");
+  await svg.focus();
+  await page.keyboard.press("ArrowLeft");
+  expect((await f()) / high).toBeCloseTo(Math.pow(2, -1 / 12), 3);
+  const button = page.locator(".orc-tone");
+  await expect(button).toBeVisible();
+  await button.click();
+  expect(await svg.evaluate((e) => e._orc.playing)).toBe(true);
+  await button.click();
+  expect(await svg.evaluate((e) => e._orc.playing)).toBe(false);
+});
+
+test("the frequency response curves play their sounds, two bands together too", async ({ page }) => {
+  await page.goto(PAGE);
+  const together = page.locator('.spec-play[data-play="pass:300:800+pass:850:2300"]');
+  await together.scrollIntoViewIfNeeded();
+  await together.click();
+  expect(await page.evaluate(() => window.Spectrum.playing())).toBe("pass:300:800+pass:850:2300");
+  await expect.poll(() => page.evaluate(() => window.Spectrum.traced())).toBeGreaterThan(100);
+  await together.click();
+  expect(await page.evaluate(() => window.Spectrum.playing())).toBe(null);
+});
+
+test("the appendix: the Paint curves and the notes, small, opened bigger", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.goto(PAGE);
+  expect(await page.locator('.orc-appendix[data-set="paint"] .orc-shot').count()).toBe(8);
+  expect(await page.locator('.orc-appendix[data-set="notes"] .orc-shot').count()).toBe(4);
+  const shots = await page.$$eval(".orc-shot", (all) => all.map((a) => ({
+    big: decodeURIComponent(a.getAttribute("href")), small: decodeURIComponent(a.querySelector("img").getAttribute("src")),
+    alt: a.querySelector("img").alt, lazy: a.querySelector("img").getAttribute("loading"),
+  })));
+  for (const s of shots) {
+    expect(s.alt.length).toBeGreaterThan(10);
+    expect(s.lazy).toBe("lazy");
+    for (const f of [s.big, s.small]) expect(fs.existsSync(path.join(ROOT, "works", f)), f).toBe(true);
+  }
+  await expect(page.locator("text=Originally drawn curves on paint")).toBeVisible();
+  const first = page.locator(".orc-shot").first();
+  await first.scrollIntoViewIfNeeded();
+  await first.click();
+  const viewer = page.locator(".orc-viewer");
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator("figcaption")).toContainText("1 / 8");
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.locator("figcaption")).toContainText("2 / 8");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  expect(page.url(), "and nothing was navigated to").toContain("theory-04.html");
+  expect(errors).toEqual([]);
+});
+
+test("the windows on the body are kept out of the Menu's dimming", () => {
+  const css = fs.readFileSync(path.join(ROOT, "style.css"), "utf8");
+  for (const cls of ["orc-viewer", "orc-window"]) {
+    expect(css).toMatch(new RegExp("body > \\*:not\\(\\.menu-trigger\\)[^{]*:not\\(\\." + cls + "\\)"));
+    expect(css).toMatch(new RegExp("body\\.menu-open > \\*:not\\(\\.menu-trigger\\)[^{]*:not\\(\\." + cls + "\\)"));
+  }
+});
+
+test("the calculator stands in the same page, its three sections each explained", async ({ page }) => {
+  await page.goto(PAGE);
+  await page.locator("#calc-enter").scrollIntoViewIfNeeded();
+  await page.locator("#calc-enter").click();
+  await expect(page.locator("#calculator")).toBeVisible();
+  await expect(page.locator(".essay-body")).toBeHidden();
+  expect(page.url()).toContain("theory-04.html#calculator");
+  const tabs = page.locator(".orc-mode-tab");
+  await expect(tabs).toHaveCount(3);
+  await expect(tabs.nth(0)).toContainText("Default");
+  await expect(tabs.nth(1)).toContainText("Area under the Curve");
+  await expect(tabs.nth(2)).toContainText("Mean-Curve");
+  await tabs.nth(1).hover();
+  await expect(page.locator(".orc-say")).toContainText("dark, bright and intermediate");
+  await page.locator(".calc-back").click();
+  await expect(page.locator(".essay-body")).toBeVisible();
+});
+
+test("1 · Default: drawn by hand, one height for every point, drawn over, erased, and a note pinned with its bleed", async ({ page }) => {
+  await openCalc(page);
+  const sec = page.locator('.orc-section[data-mode="draw"]');
+  const canvas = sec.locator("canvas.orc-canvas");
+  await expect(canvas).toHaveCSS("touch-action", "none");
+  await drawHill(page, canvas);
+  const sum = () => page.evaluate(() => Array.from(OrcCalc.section("draw").g.ys).reduce((a, v) => a + v, 0));
+  const first = await sum();
+  expect(first).toBeGreaterThan(1000);
+  // drawn over, lower: the same stretch is written over, not added to
+  await drawHill(page, canvas, 0.08, 0.92, 0.2);
+  const second = await sum();
+  expect(second).toBeLessThan(first * 0.6);
+  // erased in the middle
+  await sec.locator('.orc-tool[data-tool="erase"]').click();
+  await drawHill(page, canvas, 0.45, 0.55, 0.3);
+  const mid = await page.evaluate(() => OrcCalc.section("draw").g.ys[280]);
+  expect(mid).toBe(0);
+  // a note, named, with its bleed
+  await sec.locator('.orc-tool[data-tool="pin"]').click();
+  const b = await canvas.boundingBox();
+  await page.mouse.click(b.x + b.width * 0.3, b.y + b.height * 0.5);
+  await page.keyboard.type("Vanilla");
+  const card = sec.locator(".orc-pin-card").first();
+  await expect(card.locator(".orc-pin-name")).toHaveValue("Vanilla");
+  const at = await card.locator(".orc-pin-at").textContent();
+  expect(at).not.toContain(" to ");
+  await card.locator('input[type="range"]').fill("60");
+  await expect(card.locator(".orc-pin-at")).toContainText(" to ");
+  const pin = await page.evaluate(() => OrcCalc.section("draw").g.pins[0]);
+  expect(pin.name).toBe("Vanilla");
+  expect(pin.bd).toBeLessThan(0);
+  expect(pin.bleed).toBe(60);
+  // start over
+  await sec.locator('.orc-tool:has-text("Start over")').click();
+  expect(await sum()).toBe(0);
+  expect(await page.evaluate(() => OrcCalc.section("draw").g.pins.length)).toBe(0);
+});
+
+test("going to another section and back loses nothing", async ({ page }) => {
+  await openCalc(page);
+  await drawHill(page, page.locator('.orc-section[data-mode="draw"] canvas.orc-canvas'));
+  const before = await page.evaluate(() => Array.from(OrcCalc.section("draw").g.ys).join(","));
+  await page.locator('.orc-mode-tab[data-mode="area"]').click();
+  await drawHill(page, page.locator('.orc-section[data-mode="area"] canvas.orc-canvas'), 0.1, 0.5);
+  await page.locator('.orc-mode-tab[data-mode="mean"]').click();
+  await page.locator(".orc-example").click();
+  await page.locator('.orc-mode-tab[data-mode="draw"]').click();
+  expect(await page.evaluate(() => Array.from(OrcCalc.section("draw").g.ys).join(","))).toBe(before);
+  await page.locator('.orc-mode-tab[data-mode="area"]').click();
+  expect(await page.evaluate(() => Array.from(OrcCalc.section("area").g.ys).some((v) => v > 1))).toBe(true);
+  await page.locator('.orc-mode-tab[data-mode="mean"]').click();
+  expect(await page.evaluate(() => OrcCalc.stack().length)).toBe(6);
+});
+
+test("a curve saved and opened again is the same curve, and a table opens too", async ({ page }) => {
+  await openCalc(page);
+  const sec = page.locator('.orc-section[data-mode="draw"]');
+  await sec.locator(".orc-title").fill("My perfume");
+  await drawHill(page, sec.locator("canvas.orc-canvas"));
+  const [download] = await Promise.all([page.waitForEvent("download"), sec.locator('.orc-tool:has-text("Export .orc.json")').click()]);
+  expect(download.suggestedFilename()).toBe("my-perfume.orc.json");
+  const text = fs.readFileSync(await download.path(), "utf8");
+  const file = JSON.parse(text);
+  expect(file.type).toBe("olfactory-response-curve");
+  expect(file.label).toBe("My perfume");
+  const same = await page.evaluate((t) => {
+    const r = OrcCalc.read(t, "x.orc.json");
+    const a = OrcCalc.section("draw").g.ys;
+    return r.curves[0].ys.every((v, i) => Math.abs(v - a[i]) < 0.02);
+  }, text);
+  expect(same).toBe(true);
+  const [csv] = await Promise.all([page.waitForEvent("download"), sec.locator('.orc-tool:has-text(".csv")').click()]);
+  const rows = fs.readFileSync(await csv.path(), "utf8").trim().split("\n");
+  expect(rows[0]).toBe("BD,AI %");
+  expect(rows.length).toBe(562);
+  const table = await page.evaluate(() => OrcCalc.read("BD,AI %\n-8192,0\n0,50\n8192,0\n", "t.csv"));
+  expect(table.curves[0].ys[280]).toBeCloseTo(50, 1);
+  const bad = await page.evaluate(() => OrcCalc.read("{nonsense", "x.json"));
+  expect(bad.error).toBeTruthy();
+});
+
+test("2 · Area under the Curve: the eight areas add up, each shades itself, and a ratio outside its region is refused", async ({ page }) => {
+  await openCalc(page);
+  await page.locator('.orc-mode-tab[data-mode="area"]').click();
+  const sec = page.locator('.orc-section[data-mode="area"]');
+  await drawHill(page, sec.locator("canvas.orc-canvas"));
+  const area = (k) => sec.locator('.orc-region-row[data-key="' + k + '"] .orc-a').textContent().then(parseFloat);
+  const dark = await area("total-dark"), absDark = await area("abs-dark"), dm = await area("dark-mid");
+  expect(Math.abs(dark - (absDark + dm))).toBeLessThan(0.15);
+  const mid = await area("total-mid"), absMid = await area("abs-mid"), bm = await area("bright-mid");
+  expect(Math.abs(mid - (dm + absMid + bm))).toBeLessThan(0.2);
+  await sec.locator('.orc-region-row[data-key="abs-bright"]').click();
+  expect(await page.evaluate(() => OrcCalc.section("area").g.shades)).toEqual([{ a: 256, b: 8192, strong: true }]);
+  await sec.locator(".orc-from").fill("500");
+  await sec.locator(".orc-to").fill("1000");
+  await expect(sec.locator(".orc-custom-out")).toContainText("of the whole");
+  await sec.locator(".orc-ratio-of").selectOption("total-dark");
+  await expect(sec.locator(".orc-ratio-out")).toContainText("cannot be worked out");
+  await expect(sec.locator(".orc-ratio-out")).toHaveClass(/is-bad/);
+  await sec.locator(".orc-ratio-of").selectOption("abs-bright");
+  await expect(sec.locator(".orc-ratio-out")).toContainText("Of absolute bright");
+});
+
+test("just in case: the scientific calculator works its sums out", async ({ page }) => {
+  await openCalc(page);
+  const ev = (s, deg) => page.evaluate(([s, deg]) => OrcCalc.evaluate(s, deg), [s, deg]);
+  expect(await ev("2sin(30)+3^2-√16")).toBeCloseTo(6, 9);
+  expect(await ev("5!")).toBe(120);
+  expect(await ev("2π")).toBeCloseTo(2 * Math.PI, 9);
+  expect(await ev("50%")).toBe(0.5);
+  expect(await ev("-2^2")).toBe(-4);
+  expect(await ev("2^3^2")).toBe(512);
+  expect(await ev("ln(e)")).toBeCloseTo(1, 9);
+  expect(await ev("cos(π)", false)).toBeCloseTo(-1, 9);
+  expect(await ev("1.5E3")).toBe(1500);
+  await expect(page.evaluate(() => OrcCalc.evaluate("2+", true))).rejects.toThrow();
+  await page.locator('.orc-mode-tab[data-mode="area"]').click();
+  await page.locator(".orc-sci-key", { hasText: /^7$/ }).click();
+  await page.locator(".orc-sci-key", { hasText: "×" }).click();
+  await page.locator(".orc-sci-key", { hasText: /^6$/ }).click();
+  await page.locator(".orc-sci-eq").click();
+  await expect(page.locator(".orc-sci-out")).toHaveText("= 42");
+});
+
+test("3 · Mean-Curve: layers drawn and labelled, kept in a stack, pulled out, averaged, taken apart in depth, and measured", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openCalc(page);
+  await page.locator('.orc-mode-tab[data-mode="mean"]').click();
+  const sec = page.locator('.orc-section[data-mode="mean"]');
+  await expect(page.locator(".orc-stack")).toBeHidden();
+  await sec.locator(".orc-add").click();
+  await drawHill(page, sec.locator(".orc-editor canvas.orc-canvas"), 0.1, 0.5);
+  await sec.locator(".orc-layer-name").fill("Myrrh");
+  await sec.locator(".orc-new").click();
+  expect(await page.evaluate(() => OrcCalc.stack().map((l) => l.label))).toEqual(["Myrrh"]);
+  await expect(sec.locator(".orc-layer-name")).toHaveValue("");
+  await drawHill(page, sec.locator(".orc-editor canvas.orc-canvas"), 0.4, 0.9);
+  await sec.locator(".orc-layer-name").fill("Bergamot");
+  await sec.locator(".orc-done").click();
+  await expect(sec.locator(".orc-editor")).toBeHidden();
+  await expect(sec.locator(".orc-add")).toBeVisible();
+  // the stack of papers, at the right
+  const stack = page.locator(".orc-stack");
+  await expect(stack).toBeVisible();
+  await expect(stack.locator(".orc-paper")).toHaveCount(2);
+  // pointed at, the pile fans out; then the first paper is pulled out
+  await stack.locator(".orc-stack-list").hover();
+  await page.waitForTimeout(600);
+  await stack.locator(".orc-paper").first().click();
+  const win = page.locator(".orc-window");
+  await expect(win).toBeVisible();
+  await expect(win.locator(".orc-window-name")).toHaveText("Myrrh");
+  // dragged by its bar
+  await page.waitForTimeout(400);
+  const left0 = await win.evaluate((e) => e.offsetLeft);
+  const bar = await win.locator(".orc-window-bar").boundingBox();
+  await page.mouse.move(bar.x + 60, bar.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(bar.x + 160, bar.y + 70, { steps: 5 });
+  await page.mouse.up();
+  expect((await win.evaluate((e) => e.offsetLeft)) - left0).toBe(100);
+  // edited from it
+  await win.locator(".orc-window-edit").click();
+  await expect(win).toHaveCount(0);
+  await expect(sec.locator(".orc-layer-name")).toHaveValue("Myrrh");
+  await sec.locator(".orc-done").click();
+  expect(await page.evaluate(() => OrcCalc.stack().length)).toBe(2);
+  // the mean
+  await sec.locator(".orc-generate").click();
+  await expect(sec.locator(".orc-mean-out")).toBeVisible();
+  const same = await page.evaluate(() => {
+    const m = OrcCalc.section("mean").mean;
+    const want = ORC.meanOf(OrcCalc.stack().map((l) => l.ys));
+    return m.every((v, i) => Math.abs(v - want[i]) < 1e-6);
+  });
+  expect(same).toBe(true);
+  // taken apart in depth, and scrolled through
+  await sec.locator(".orc-explode").click();
+  const depth = sec.locator(".orc-depth-canvas");
+  await expect(depth).toBeVisible();
+  expect(await page.evaluate(() => OrcCalc.section("mean").depth.count)).toBe(2);
+  await depth.hover();
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => OrcCalc.section("mean").depth.at)).toBeGreaterThan(0.1);
+  // drawn the whole way, and its maths said where it is pointed at
+  expect(await page.evaluate(() => OrcCalc.section("mean").mean.length)).toBe(561);
+  await sec.locator(".orc-generate").hover();
+  await expect(page.locator(".orc-say")).toContainText("561 points");
+  await expect(page.locator(".orc-maths")).toContainText("The mean curve");
+  // and measured
+  await sec.locator(".orc-reveal").click();
+  await expect(sec.locator(".orc-mean-areas .orc-region-row")).toHaveCount(8);
+  await expect(sec.locator(".orc-mean-areas .orc-areas-whole")).toContainText("square units");
+  // saved, all the layers and the mean
+  const [download] = await Promise.all([page.waitForEvent("download"), sec.locator(".orc-io-out").click()]);
+  const file = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
+  expect(file.type).toBe("olfactory-response-curves");
+  expect(file.layers.map((l) => l.label)).toEqual(["Myrrh", "Bergamot"]);
+  expect(file.mean.length).toBe(561);
+  // the stack goes with the section
+  await page.locator('.orc-mode-tab[data-mode="draw"]').click();
+  await expect(stack).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("with motion turned off it all still works", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await serveDependenciesLocally(page);
+  const errors = collectPageErrors(page);
+  await openCalc(page);
+  await page.locator('.orc-mode-tab[data-mode="mean"]').click();
+  await page.locator(".orc-example").click();
+  await page.locator(".orc-generate").click();
+  await page.locator(".orc-explode").click();
+  await expect(page.locator(".orc-depth-canvas")).toBeVisible();
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("the page is not wider than the phone, and the calculator draws under a finger", async ({ page }) => {
+    await page.goto(PAGE);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(wide).toBeLessThanOrEqual(391);
+    await page.goto(PAGE + "#calculator");
+    await expect(page.locator("#calculator")).toBeVisible();
+    const canvas = page.locator('.orc-section[data-mode="draw"] canvas.orc-canvas');
+    await canvas.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    const b = await canvas.boundingBox();
+    await canvas.dispatchEvent("pointerdown", { pointerId: 2, pointerType: "touch", clientX: b.x + b.width * 0.3, clientY: b.y + b.height * 0.5, isPrimary: true, button: 0 });
+    await canvas.dispatchEvent("pointermove", { pointerId: 2, pointerType: "touch", clientX: b.x + b.width * 0.7, clientY: b.y + b.height * 0.4, isPrimary: true });
+    await canvas.dispatchEvent("pointerup", { pointerId: 2, pointerType: "touch", isPrimary: true });
+    expect(await page.evaluate(() => Array.from(OrcCalc.section("draw").g.ys).filter((v) => v > 0).length)).toBeGreaterThan(50);
+    const wide2 = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(wide2).toBeLessThanOrEqual(391);
+  });
+});

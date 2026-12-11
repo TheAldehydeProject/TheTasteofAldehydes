@@ -116,20 +116,21 @@ test("the travel is the page's own scroll, so the page is a road", async ({ page
   await page.waitForTimeout(1200);
   const after = await page.locator(".structure-readout").textContent();
   expect(after, "the readout should follow the scroll").not.toBe(before);
-  expect(after, "the n of three and the percentage").toMatch(/\d\d \/ 03.+\d\d\d%/);
+  expect(after, "the n of four and the percentage").toMatch(/\d\d \/ 04.+\d\d\d%/);
 });
 
-/* THREE THEORIES, AND WHAT IS TO COME (2026-10-20 — "some theories have a
+/* THE THEORIES, AND WHAT IS TO COME (2026-10-20 — "some theories have a
    wrong page (after theory 3), so please remove that and explain that the
    theories will be added later"): six placeholder rows opened the
    template; they are gone, no station opens it, and the page's own line —
    that more will be added later — comes up at the end of the road, and
    not before the last theory has gone past. */
-test("the three theories, and at the end of the road the line saying more will come", async ({ page }) => {
+test("the four theories, and at the end of the road the line saying more will come", async ({ page }) => {
   await page.goto(PAGE);
   await waitForStructure(page);
   const hrefs = await page.$$eval(".structure-stop", (all) => all.map((a) => a.getAttribute("href")));
-  expect(hrefs).toEqual(["../works/theory-01.html", "../works/theory-02.html", "../works/theory-03.html"]);
+  // the fourth, the Olfactory Response Curve, since 2026-12-11
+  expect(hrefs).toEqual(["../works/theory-01.html", "../works/theory-02.html", "../works/theory-03.html", "../works/theory-04.html"]);
   const later = page.locator(".structure-later");
   await expect(later).toHaveText(/More theories will be added later\./);
   const lit = () => later.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
@@ -181,10 +182,22 @@ test("travelling back fills the air again, as many times as you like",
   const start = await inkNow(page);
   expect(start.bright, "the air should be full to begin with").toBeGreaterThan(400);
 
+  // The air at a place is read at it and a little before it, and averaged:
+  // one reading is one random arrangement of the specks nearest the eye,
+  // and some arrangements are sparse (the end of the road, since the
+  // fourth theory lengthened it on 2026-12-11, read 482 against a start of
+  // about 1300, where the place 100px before it read 967). An emptied air
+  // — the regression — reads near nothing at all three.
   const at = async (y) => {
-    await page.evaluate((y) => window.scrollTo(0, y), y);
-    await page.waitForTimeout(1200);
-    return (await inkNow(page)).bright;
+    const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    const top = Math.min(y, max);
+    let sum = 0;
+    for (const back of [0, 150, 300]) {
+      await page.evaluate((y) => window.scrollTo(0, y), Math.max(0, top - back));
+      await page.waitForTimeout(800);
+      sum += (await inkNow(page)).bright;
+    }
+    return sum / 3;
   };
 
   const deep = await at(6000);
