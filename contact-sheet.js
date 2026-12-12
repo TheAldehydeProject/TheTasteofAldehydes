@@ -878,8 +878,19 @@
   // RUNNING — while the Houses view is on the page
   // ============================================================
   let last = 0, snapAt = 0, looping = false;
+  const sheetView = sheet.closest(".view");
   function loop(now) {
     if (!sheet.offsetParent) { looping = false; letGoAuto(); return; }   // the other view is showing
+    // GOING TO THE FRAGRANCES, the helix is held where it stands while it
+    // fades out (2026-12-12): drawn every frame as it went, it took the
+    // frames the crossing needed, and on a slow machine the crossing
+    // stuttered (a test of it failed now and then, for that). It is
+    // fading and soft; nothing in it needs to move.
+    if (sheetView && sheetView.classList.contains("crossing") && document.body.classList.contains("view-fragrances")) {
+      last = now;
+      requestAnimationFrame(loop);
+      return;
+    }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     if (snapAt && now > snapAt && !dragging) {

@@ -4106,9 +4106,22 @@
   });
 
   let asleep = false;
+  // A SLOW FRAME KEEPS REAL TIME (2026-12-12). `dt` is capped at a
+  // twentieth of a second, for the reason above; but on a busy machine a
+  // frame can take a fifth of a second, and with only the cap the whole
+  // chamber ran at a quarter of its speed — the orbit took four times as
+  // long to swell under a row, the menu's stream to arrive, and so on (a
+  // test of the swell failed now and then on a slow machine, for that).
+  // So a frame that took longer is paid for in ordinary steps, as a tab
+  // come back is, up to FRAME_MOST of them; past that it is a pause, not
+  // a slow frame, and is let go.
+  const FRAME_MOST = 0.3;      // seconds a single frame is ever made up for
+  let owedFrame = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000) || 0.016;
+    const gap = (now - last) / 1000;
+    const dt = Math.min(0.05, gap) || 0.016;
+    owedFrame = gap > 0.05 && gap < FRAME_MOST ? gap - 0.05 : 0;
     last = now;
     // WHILE A CHAPTER HAS THE WINDOW, THE CHAMBER UNDER IT IS NOT DRAWN.
     // It is out of sight the whole time — faded, under a black page — and
@@ -4151,6 +4164,13 @@
       // While the burst has the particles, `move` is left alone — see
       // the note above `stepBurst`.
       if (!stepBurst(dt)) move(dt);
+      // and the rest of a slow frame, in ordinary steps
+      while (owedFrame > 0.001 && !burst) {
+        const more = Math.min(0.05, owedFrame);
+        clock += more;
+        move(more);
+        owedFrame -= more;
+      }
     }
     draw();
   }

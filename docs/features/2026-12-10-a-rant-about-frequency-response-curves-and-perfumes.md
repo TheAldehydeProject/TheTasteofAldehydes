@@ -137,3 +137,11 @@ rant's: they are drawn on the same scale and its body carries `spectrum-page`. *
 play together** (`pass:300:800+pass:850:2300`, two bands overlapping), built into one envelope. See [Theory
 4's report](2026-12-11-theory-4-the-olfactory-response-curve.md).
 
+
+## 2026-12-12 — gentle sounds for Theory 4
+`spectrum.js` gained two kinds for Theory 4, whose bands the owner found jarring as filtered noise: **`pad:LO:HI`**
+(a band as a soft chord — the notes of one ladder of fourths in the band, each a pair of sines a hair apart, swelling
+slowly, louder in the middle; overlapping bands share notes, so together they are louder where they overlap) and
+**`soft:F,F`** (gentle sines, a high one let down). Both fade in and out slowly. A live line now reads its own scale
+off the page (`data-x0`, `data-x1`), so a diagram of another size draws what is heard in the right place; the rant's
+diagrams carry none and keep `X0`, `X1`. The rant's own sounds are unchanged.

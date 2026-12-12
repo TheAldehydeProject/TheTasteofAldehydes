@@ -2006,3 +2006,11 @@ comes to rest, within half a pixel.
 leaves a faint shadow out of a bottle now — see [the fragrance
 line](2026-09-25-the-fragrance-line.md#2026-10-14--forbidden-flower-in-the-middle-a-shadow-is-faint).
 None of the favourites' pictures reads differently for it.
+
+## 2026-12-12 — a slow frame keeps real time
+The frame's step is capped at 1/20 s (a long gap would fling every particle across the window in one step), and on a
+busy machine a frame can take 1/5 s — so the whole chamber ran at a quarter of its speed, and the orbit swelled under
+a row a quarter as fast as it should (the test *pointing at a row swells the orbit level with it* failed now and then
+in a full run on a slow machine, its swell reading 30 where it needs more). The rest of a slow frame is now made up in
+ordinary steps, as a tab come back is (`FRAME_MOST`, 0.3 s; past that it is a pause and is let go), so the chamber
+keeps the same pace however many frames the machine can draw.

@@ -3684,7 +3684,13 @@
   let running = false;
 
   function frame(now) {
-    const dt = Math.min(64, now - (last || now));
+    // What has come due is counted in real time, not in frames: on a busy
+    // machine a frame can take a fifth of a second, and capped at 64ms the
+    // motifs came up at a third of their pace (Qimu's staves were half
+    // written when they should have been whole — a test of them failed now
+    // and then on a slow machine, 2026-12-12). Past half a second it is a
+    // pause (a tab put away), not a slow frame, and is not paid back.
+    const dt = Math.min(500, now - (last || now));
     last = now;
     if (house && HOUSES[house]) {
       HOUSES[house].forEach((kind) => {
@@ -3701,6 +3707,13 @@
       });
     }
 
+    // Held where they stand while the Houses view fades out into the
+    // Fragrances (2026-12-12), as the helix is (contact-sheet.js).
+    const view = canvas.closest && canvas.closest(".view");
+    if (view && view.classList.contains("crossing") && document.body.classList.contains("view-fragrances")) {
+      requestAnimationFrame(frame);
+      return;
+    }
     ctx.clearRect(0, 0, W, H);
     // A well not drawn for a moment has gone.
     for (let i = wells.length - 1; i >= 0; i--) if (now - wells[i].seen > 150) wells.splice(i, 1);

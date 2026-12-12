@@ -75,52 +75,73 @@
     return tot;
   }
 
-  /** The mean of several curves, at every one of the N points from −8192
-      to 8192 — the same as tools/orc/diagrams.py's, and footnote 6 of the
-      page says it in words:
-        - at each point the layers' heights are averaged, a layer that is 0
-          there left out (the owner: "a data set of 1, 2, 3, 4 and 0 should
-          be averaged as (1+2+3+4)/4");
-        - a layer only just above 0 counts in proportion to its height, up
-          to SOFT, so a note rising from the axis eases into the average
-          rather than halving it at once (it made the mean jump wherever a
-          note began or ended: the owner, "smooth out any jumps");
-        - and the result is smoothed over its neighbours by a gentle bell
-          SMOOTH points wide either way. */
-  const SOFT = 8;           // AI%: from here up a layer counts in full
-  const SMOOTH = 2;         // points: the bell's width
-  const SMOOTH_REACH = 6;
-  const BELL = (() => {
-    const k = [];
+  /** THE MEAN of several curves — the same as tools/orc/diagrams.py's, and
+      footnote 6 of the page says it in words. Worked out at EVERY WHOLE BD
+      from −8192 to 8192 (`meanEvery`, 16,385 of them — the owner,
+      2026-12-12: "i actually want you to do that for all BD values, even
+      despite the fact that the screen doesnt have them ... while keeping
+      error minimal"), and at the N points the graph is drawn through
+      (`meanOf`), by one rule:
+        - a layer is read where it stands, between the two points it was
+          drawn through (`at`);
+        - the layers' heights there are averaged, a layer at 0 left out (the
+          owner: "a data set of 1, 2, 3, 4 and 0 should be averaged as
+          (1+2+3+4)/4"), a layer only just above 0 counting in proportion to
+          its height, in full from SOFT, so a note rising from the axis eases
+          into the average rather than halving it at once (the owner,
+          "smooth out any jumps");
+        - and that is smoothed by a bell SMOOTH drawn points wide, added up
+          from KERNEL readings across it at every BD — exact for the bell,
+          nothing rounded off to the drawn points. */
+  const SOFT = 10;          // AI%: from here up a layer counts in full
+  const SMOOTH = 4;         // the bell's width (sigma), in drawn points
+  const KERNEL = 41;        // readings across the bell, ±3 sigma
+  const SIGMA_U = SMOOTH * 2 / (N - 1);
+  const OFFS = [], WTS = [];
+  (() => {
     let t = 0;
-    for (let j = -SMOOTH_REACH; j <= SMOOTH_REACH; j++) { const v = Math.exp(-0.5 * (j / SMOOTH) * (j / SMOOTH)); k.push(v); t += v; }
-    return k.map((v) => v / t);
+    for (let j = 0; j < KERNEL; j++) {
+      const d = -3 * SIGMA_U + (6 * SIGMA_U * j) / (KERNEL - 1);
+      const w = Math.exp(-0.5 * (d / SIGMA_U) * (d / SIGMA_U));
+      OFFS.push(d); WTS.push(w); t += w;
+    }
+    for (let j = 0; j < KERNEL; j++) WTS[j] /= t;
   })();
+  function rawMean(layers, u) {
+    const uc = Math.max(-1, Math.min(1, u));
+    let sum = 0, wt = 0;
+    for (const ys of layers) {
+      const v = at(ys, uc);
+      if (!(v > 0)) continue;
+      const w = Math.min(1, v / SOFT);
+      sum += w * v; wt += w;
+    }
+    return wt > 1e-9 ? sum / wt : 0;
+  }
+  function meanAt(layers, u) {
+    let v = 0;
+    for (let j = 0; j < KERNEL; j++) v += WTS[j] * rawMean(layers, u + OFFS[j]);
+    return v;
+  }
+  /** The mean at the N drawn points: what is drawn. */
   function meanOf(layers) {
-    const raw = new Float64Array(N);
-    for (let i = 0; i < N; i++) {
-      let sum = 0, wt = 0;
-      for (const ys of layers) {
-        const v = ys[i];
-        if (!(v > 0)) continue;
-        const w = Math.min(1, v / SOFT);
-        sum += w * v; wt += w;
-      }
-      raw[i] = wt > 1e-9 ? sum / wt : 0;
-    }
     const out = new Float32Array(N);
-    for (let i = 0; i < N; i++) {
-      let v = 0;
-      for (let j = -SMOOTH_REACH; j <= SMOOTH_REACH; j++) v += BELL[j + SMOOTH_REACH] * raw[Math.min(N - 1, Math.max(0, i + j))];
-      out[i] = v;
-    }
+    if (!layers.length) return out;
+    for (let i = 0; i < N; i++) out[i] = meanAt(layers, uAt(i));
+    return out;
+  }
+  /** The mean at every whole BD from −8192 to 8192 (index bd + 8192). */
+  function meanEvery(layers) {
+    const out = new Float32Array(2 * MAX + 1);
+    if (!layers.length) return out;
+    for (let bd = -MAX; bd <= MAX; bd++) out[bd + MAX] = meanAt(layers, uOf(bd));
     return out;
   }
 
   /** Which of the eight regions a range lies wholly inside. */
   const inside = (a, b, r) => Math.min(a, b) >= r.a - 1e-9 && Math.max(a, b) <= r.b + 1e-9;
 
-  window.ORC = { MAX, PMAX, N, ZERO, SOFT, SMOOTH, REGIONS, uOf, bdOf, uAt, at, area, meanOf, inside };
+  window.ORC = { MAX, PMAX, N, ZERO, SOFT, SMOOTH, KERNEL, REGIONS, uOf, bdOf, uAt, at, area, meanOf, meanEvery, meanAt, inside };
 
   const page = document.querySelector("body.orc-page");
   if (!page) return;
@@ -164,6 +185,96 @@
   });
 
   // ----------------------------------------------------------------
+  // THE THREE RULERS' POINTS (Diagram 10 — the owner, 2026-12-12: "if you
+  // hover any of the nodes it gives you the number"): each `.orc-node`
+  // says its `data-value` in a small tag over it while it is pointed at,
+  // focused or tapped. Without the script each carries a <title>.
+  // ----------------------------------------------------------------
+  document.querySelectorAll(".orc-figure").forEach((fig) => {
+    const nodes = [...fig.querySelectorAll(".orc-node")];
+    if (!nodes.length) return;
+    const tip = document.createElement("span");
+    tip.className = "orc-node-tip";
+    tip.hidden = true;
+    tip.setAttribute("aria-hidden", "true");
+    fig.appendChild(tip);
+    let on = null;
+    const show = (g) => {
+      if (on && on !== g) on.classList.remove("is-on");
+      on = g;
+      g.classList.add("is-on");
+      const dot = g.querySelector("circle:not(.orc-node-hit)");
+      const r = dot.getBoundingClientRect(), f = fig.getBoundingClientRect();
+      tip.textContent = g.dataset.value;
+      tip.style.left = (r.left + r.width / 2 - f.left) + "px";
+      tip.style.top = (r.top - f.top - 8) + "px";
+      tip.hidden = false;
+    };
+    const hide = (g) => {
+      g.classList.remove("is-on");
+      if (on === g) { on = null; tip.hidden = true; }
+    };
+    nodes.forEach((g) => {
+      const t = g.querySelector("title");
+      if (t) t.remove();
+      g.setAttribute("aria-label", g.dataset.value);
+      g.addEventListener("pointerenter", () => show(g));
+      g.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") hide(g); });
+      g.addEventListener("focus", () => show(g));
+      g.addEventListener("blur", () => hide(g));
+      g.addEventListener("click", () => show(g));
+    });
+  });
+
+  // ----------------------------------------------------------------
+  // THE COLOUR TEMPLATES (2026-12-12 — the owner: "just for now, create a
+  // top right selector of colour templates. I want to view different
+  // templates. this one is fine, but slight variations of this please"):
+  // five sets of the page's colours (style.css, body[data-palette]), chosen
+  // at the top right, remembered in the browser; ?palette= on the address
+  // shows one without remembering it. The diagrams, the calculator and the
+  // field behind the writing all follow (an "orc:palette" event tells the
+  // canvases to draw again).
+  // ----------------------------------------------------------------
+  const PALETTES = [
+    { key: "steel", name: "Steel", sw: ["#5b67b8", "#8eb4e2", "#e6eefa"] },
+    { key: "midnight", name: "Midnight", sw: ["#4c56c4", "#7ea6ec", "#e0eaff"] },
+    { key: "slate", name: "Slate", sw: ["#66718c", "#a7b6c9", "#eef1f5"] },
+    { key: "frost", name: "Frost", sw: ["#49799a", "#86c4d2", "#e4f6f8"] },
+    { key: "dusk", name: "Dusk", sw: ["#6656ae", "#a99ddd", "#f0ebfb"] },
+  ];
+  const STORE = "orc-palette";
+  const asked = new URLSearchParams(location.search).get("palette");
+  let palette = "steel";
+  try { palette = localStorage.getItem(STORE) || "steel"; } catch (err) { /* private */ }
+  if (asked && PALETTES.some((p) => p.key === asked)) palette = asked;
+  if (!PALETTES.some((p) => p.key === palette)) palette = "steel";
+  const chooser = document.createElement("div");
+  chooser.className = "orc-palette";
+  chooser.setAttribute("role", "group");
+  chooser.setAttribute("aria-label", "Colour template");
+  chooser.innerHTML = '<span class="orc-palette-say">Colours</span>' +
+    PALETTES.map((p) => '<button type="button" data-palette="' + p.key + '" aria-label="' + p.name + '" title="' + p.name +
+      '" style="--sw-dark:' + p.sw[0] + ";--sw-mid:" + p.sw[1] + ";--sw-bright:" + p.sw[2] + '"></button>').join("") +
+    '<span class="orc-palette-name" aria-live="polite"></span>';
+  document.body.appendChild(chooser);
+  function setPalette(key, keep) {
+    palette = key;
+    if (key === "steel") page.removeAttribute("data-palette");
+    else page.setAttribute("data-palette", key);
+    chooser.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.palette === key)));
+    chooser.querySelector(".orc-palette-name").textContent = PALETTES.find((p) => p.key === key).name;
+    if (keep) { try { localStorage.setItem(STORE, key); } catch (err) { /* private */ } }
+    window.dispatchEvent(new CustomEvent("orc:palette", { detail: key }));
+  }
+  chooser.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-palette]");
+    if (b) setPalette(b.dataset.palette, true);
+  });
+  setPalette(palette, false);
+  window.OrcPalette = { get: () => palette, set: (k) => setPalette(k, false), all: PALETTES.map((p) => p.key) };
+
+  // ----------------------------------------------------------------
   // THE PURE TONE
   // ----------------------------------------------------------------
   const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -175,9 +286,9 @@
     const fig = svg.closest("figure");
     const read = fig.querySelector(".orc-drag-read");
     const button = fig.querySelector(".orc-tone");
-    const line = g.querySelector(".ed-spec-line");
+    const line = g.querySelector(".o-line");
     const ring = g.querySelector(".orc-drag-ring");
-    const dot = g.querySelector(".ed-spec-line-dot");
+    const dot = g.querySelector(".o-line-dot");
     const word = g.querySelector(".orc-drag-say");
     const X0 = +g.dataset.x0, X1 = +g.dataset.x1, F0 = +g.dataset.f0, F1 = +g.dataset.f1;
     const xOf = (f) => X0 + (X1 - X0) * Math.log10(f / F0) / Math.log10(F1 / F0);

@@ -138,25 +138,115 @@ dimensions, measured).
   places read 628). The regression it guards — the air emptied on the way back — reads near nothing at all
   three, so it still fails on that.
 
+## 2026-12-12 — larger diagrams, one set of region colours, gentler sounds, the mean at every BD, the calculator reworked
+Files touched: `tools/orc/diagrams.py` (its drawing rewritten), `works/theory-04.html`, `orc.js`, `orc-calculator.js`,
+`spectrum.js` (`soft:` and `pad:`, a scale per diagram), `essay.js` (the field's lines and specks steady), `style.css`
+(THEORY 4'S DIAGRAMS, LARGER; the calculator's rail and maths dropdown; the scientific calculator's rules gone),
+`chamber.js`, `motifs.js`, `contact-sheet.js` (slow frames — below), `tests/orc.spec.js`.
+
+The owner's list, one round, and what each became:
+
+- **The text.** Their spelling fixed ("fix the spelling otherwise"); *25 min* to read; no "80% along" (the rule's
+  reading, `.essay-read`, hidden on this page); the premise no longer bold (not `essay-lead`); the subtitle
+  **Frequency Response Curves**; *13 steps*; their replacement paragraph ("Generally, the Frequency Response Curves
+  for sound signatures are represented in a visually acceptable manner …"), its spelling fixed; **"my version" is
+  "a visually appealing intermediate"** everywhere, the calculator's maths too; *To do this, you would create another
+  ORC*; the 7000–8000 example **negative**, −8000 to −7000 ("good catch"); the sum for note n moved after Diagram 23;
+  the mean's one-point sum **set apart as an example** (`.orc-example-box`: *Example · for illustration only*, *An
+  example of this would be:* before it and *This is only one point though, and this calculation is done at all BD
+  values.* after it).
+- **The diagrams, drawn again** (`tools/orc/diagrams.py`, 760 wide, the whole width of the writing — they were 640 in
+  a 660px box): **the o-\* classes**, larger and brighter numbers and words; **nothing written on a line** — every
+  word in a lane of its own, and a test (`no word in a diagram stands on another`) reads every pair of words in every
+  diagram for an overlap (the owner's picture: *overlap* written on the dashed lines of Diagram 12). **The three regions
+  the same three colours everywhere** ("make sure you're thematically consistent; especially with the intermediate dark
+  and bright areas"): dark a deep indigo, intermediate the steel blue, bright ice, **the overlaps hatched in the two
+  colours they share** — on the strip under every ORC's axis, in the thresholds, the areas, the calculator. A note is
+  gold. Each diagram as asked:
+  - 1 no hover (its hint and explanation taken off; Diagram 13 keeps them), larger;
+  - 2 the pitch and the intensity well apart; the two sentences on braces beside the rows they join, +10 dB on the
+    right (10 → 20 dB), +20 dB on the left (10 → 30 dB);
+  - 4 **5000 Hz** at x and 2x, two whole frames; 5 **600 and 6000 Hz**; their sounds `soft:` (below);
+  - 7 *They can vary in intensity, and in shape or width.* — two panels, well apart, a key of colours on each (faint
+    dashed: quiet / narrow; bold blue: intense / wide), the shape panel gone;
+  - 8 three whole frames, the template's faint lines, **"louder"** on every one, dotted levels at x and 2x, *where they
+    overlap: louder* — **no + or =**;
+  - 9 only the frequency response curve's own axis, **0 to 20,000 Hz, reflected** (−20k … 0 … 20k), a band of the
+    regions' colours under it, no mirroring arcs, nothing of "through 0";
+  - 10 more room between its three rulers; *Logarithmic representation*, *Linear: true distances*, *A visually
+    appealing intermediate*; **every point says its number** when pointed at, focused or tapped (`.orc-node`,
+    `data-value`, a tag in `orc.js`);
+  - 11 larger, a brace for *one step: ×2* and one for *10% up: ten times the intensity*;
+  - 12 the three bars in the regions' colours, their words beside them, the overlaps hatched behind and named under
+    the axis on leaders;
+  - 13 the overlaps hatched on it, its hover kept; 14–15 on the template;
+  - 16–17 the pins' lines go down to the axis and on **from under its numbers and words** to the name — never across a
+    word — in rows with room between them;
+  - 18–24 the areas in the regions' colours (the note gold), a key of the five parts on Diagram 22;
+  - 25–29 larger; 28 each note on a whole frame of its own with room for its name; 29 the mean **smoothed a little more**.
+- **The mean at every whole BD** ("i actually want you to do that for all BD values, even despite the fact that the
+  screen doesnt have them … while keeping error minimal"): `ORC.meanEvery` works it out at all 16,385, and `meanOf`
+  at the 561 the graph is drawn through, by one rule — each layer read where it stands between its drawn points, the
+  average of the ones not 0, a layer counting in proportion to its height up to **10 %** (`SOFT`, it was 8), then a
+  bell **four drawn points** wide (`SMOOTH`, it was two) added up from **41 readings** across it at every BD
+  (`KERNEL`), so nothing is rounded to the drawn points. The tool does the same (`mean_every`) and writes thirteen of
+  De Profundis' values into the page (`meanCheck`), which a test holds the page to within 0.02 %. Footnote 6 says it.
+  The calculator's export writes the mean at every BD (`meanEveryBD`).
+- **The sounds** ("make the band audio not so jarring … something more palpable"): filtered noise is gone from the
+  page. **`pad:LO:HI[:LEVEL]`** — a band as a soft chord: the notes of one ladder of fourths that fall in it, each a
+  pair of sines a hair apart that shimmers, swelling slowly, louder in the band's middle, faded in and out gently; two
+  bands that overlap share their notes, so together the shared ones are louder, as the diagram adds them.
+  **`soft:F[,F][:LEVEL]`** — gentle sines, a high one let down as the ear hears it sharper. 2x is 1.41 times x's
+  amplitude (twice the intensity).
+- **The calculator**: the scientific calculator **taken out**; *How the calculator works its numbers out* a
+  **dropdown** (`details.orc-maths`); the tools at the toolbar's left end and the files at its right end (`.orc-tools-
+  gap` grows); every graph in the page's region colours with the strip under its axis and AI % up its left edge;
+  **the layers in depth** each on its own axis with its increments (a tick at every doubling, the strip, AI % up its
+  side, the one in front numbered), **gone through a layer at a time** — the wheel carries it and it settles on the
+  nearest (`SNAP_MS`), at the first or last the page scrolls on, a mouse drags up and down and a finger sideways —
+  and **the rail** on its right (`.orc-depth-rail`): a mark for every layer, the one in front lit, a bar for where you
+  are, any pressed gone to.
+- **The colour templates** ("just for now, create a top right selector of colour templates … slight variations"):
+  `.orc-palette` at the top right — **Steel** (as it was), **Midnight**, **Slate**, **Frost**, **Dusk** — sets of the
+  page's variables on `body[data-palette]`, remembered in the browser, `?palette=` on the address; the diagrams, the
+  calculator (an `orc:palette` event draws it again), the field's sights and the reading rule follow. For the owner to
+  choose from; the rest come out once they have.
+- **The particles behind the writing** ("move weirdly and choppily", `essay.js`): their lines joined fixed partners
+  (`pairUp`, worked out at rest) rather than the nearest in every frame, which made lines blink on and off as specks
+  passed; drawn at their true place rather than snapped to whole pixels; and faded at the window's edges
+  (`EDGE_FADE`) rather than wrapped into view all at once.
+- **The tests that failed now and then in a full run** — the owner: "make sure that they are fixed. not the tests, but
+  make sure the errors are fixed". Three had one cause between them: **time lost on a slow frame.** The chamber
+  (`chamber.js`) capped a frame at 1/20 s, so on a busy machine (a frame of 1/5 s) it ran at a quarter speed and the
+  orbit swelled under a row a quarter as fast — it now makes up the rest of a slow frame in ordinary steps (up to
+  0.3 s; past that it is a pause). The Houses view's motifs (`motifs.js`) counted what came due at most 64 ms a frame,
+  so Qimu's staves came up at a third of their pace — now real time, up to half a second. And going to the Fragrances,
+  the helix and its motifs went on drawing every frame while they faded out, taking frames from the crossing — they
+  are held where they stand while they fade (`contact-sheet.js`, `motifs.js`). The three tests, three times each with
+  four running at once: nine passed.
+
 ## How to test it
 - `npm test -- tests/orc.spec.js`: the 29 diagrams in order, every blank filled, none of the owner's notes to
   me left, footnote 6 and the limitation; the numbers in the writing equal to `ORC.area` on the example
-  curve; the mean leaving 0 out (10, 20, 30, 40, 0 → 25), every point from −8192 to 8192, and no jump left;
-  the templates explaining what is pointed at; the tone dragged, moved by a semitone with a key, played and
-  stopped; two bands played together; the appendix's files, alt and lazy loading, opened and stepped
+  curve; the mean leaving 0 out (10, 20, 30, 40, 0 → 25), at every whole BD from −8192 to 8192 and agreeing with the tool's,
+  and no jump left; Diagram 13 explaining what is pointed at, Diagram 1 not, Diagram 10's points saying their numbers;
+  no word in a diagram over another; the five colour templates, remembered; the tone dragged, moved by a semitone with a key, played and
+  stopped; the 5000, 600 and 6000 Hz sounds, no filtered noise, two pads played together; the appendix's files, alt and lazy loading, opened and stepped
   through; the overlays out of the Menu's dimming; the calculator in the same page and its three sections
   explained; drawing, drawing over, erasing, a pin and its bleed, starting over; nothing lost going between
   sections; a curve saved and opened again, a table opened, nonsense refused; the eight areas adding up, a
-  region shaded, a ratio refused outside its region and given inside; the scientific calculator's sums; a
-  layer kept, the stack, a window dragged and edited from, the mean, its depth scrolled, its areas, its file;
+  region shaded, a ratio refused outside its region and given inside; no scientific calculator, the maths a dropdown,
+  the toolbar's two ends; a layer kept, the stack, a window dragged and edited from, the mean, its depth gone through a
+  layer at a time and its rail, its areas, its file with the mean at every BD;
   with motion off; on a phone, no sideways scroll and a finger drawing.
 - `python3 tools/orc/diagrams.py` writes the page; run it after changing a diagram or a curve, then
   `python3 tools/versions.py`.
 
 ## Known issues / TODO
-- The spelling and typing slips in the owner's text are left as they wrote them; one paragraph is polished
-  at their word. Asked at the end whether to fix the rest.
-- The 7000–8000 example worked as −8000 to −7000 (above). Asked at the end.
-- The mean's softening (8 %) and smoothing (two points) are my choice of how to "smooth out any jumps";
-  footnote 6 says them, and they are two numbers at the top of `orc.js` and the tool.
+- The owner's spelling is fixed at their word (2026-12-12); the −8000 to −7000 example is theirs now ("good catch").
+- The mean's softening (10 %) and smoothing (a bell four drawn points wide) are my choice of how to "smooth out any
+  jumps"; footnote 6 says them, and they are numbers at the top of `orc.js` and the tool.
+- **The colour templates are a trial**: once the owner chooses one, it becomes the page's and the chooser comes out.
+- Two of the owner's lines this round stopped mid-sentence ("diagram 12 … also dont make them"; "in diagram 13 also
+  represent the overlap with the"): read as *don't let them overlap* and *the overlaps hatched on it*, and put to them.
 - The station's line on the Theories page is mine.

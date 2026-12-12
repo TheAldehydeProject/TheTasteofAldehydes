@@ -1089,3 +1089,10 @@ now and then, DeuxTrois' blue grey: **vines** let down from the top of the windo
 budding as they lower, pushed aside by the hand (`lomVine`); **fiddleheads** rising at the foot and
 unrolling into fronds, a leaflet opening either side (`lomFern`); and **spores** drifting up (`lomSpore`)
 — clear of the house at the front and the way round. `HouseMotifs.jungle()` for the tests.
+
+## 2026-12-12 — the motifs come up in real time
+What comes due was counted at most 64 ms a frame, so on a busy machine (a frame of 1/5 s) the motifs came up at a third
+of their pace — Qimu's staves were half written when they should have been whole (the test *Qimu & Musicians' music is
+complex … on staves and then loose* failed now and then for it). It is counted in real time now, up to half a second
+a frame (past that, a tab put away, nothing is paid back). And while the Houses view fades out into the Fragrances
+the motifs are held where they stand, as the helix is, so the crossing has the frames.

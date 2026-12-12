@@ -54,15 +54,27 @@ test("the theory: its 29 diagrams in order, every number worked out, and none of
   expect(nums.filter((t) => !t).length, "a blank left unfilled").toBe(0);
   const text = await page.locator("article.essay-body").innerText();
   expect(text).not.toMatch(/Claude|\(show|_{3,}|calculate it\)/);
-  // the owner's words, as they wrote them
-  expect(text).toContain("So everything above was the vase part of the theory.");
+  // the owner's words, their spelling fixed at their word (2026-12-12: "fix
+  // the spelling otherwise")
+  expect(text).toContain("So everything above was the base part of the theory.");
+  expect(text).toContain("Frequency Response Curves");
+  expect(text).not.toMatch(/\bat 80\s?Hz|\b80\s?Hz, one|\b60 Hz and 600 Hz|My version|log-spaced|through zero|15 steps/i);
+  expect(text).toContain("Generally, the Frequency Response Curves for sound signatures are represented in a visually acceptable manner");
+  expect(text).toContain("To do this, you would create another ORC");
+  expect(text).toContain("the −8000 to −7000 region");
   expect(text).toContain("I know that words suffice in this case");
   // and the paragraph they asked to have polished
   expect(text).toContain("every 10\u202fdB up means ten times the intensity");
   expect(text).toContain("Fourier transformation");
   expect(await page.locator(".essay-footnotes li").count()).toBe(7);
   // the mean's maths, footnote 6, and the limitation it brings
-  await expect(page.locator("#footnote-6")).toContainText("561 points");
+  await expect(page.locator("#footnote-6")).toContainText("16,385");
+  // the example of one point is set apart as an example
+  await expect(page.locator(".orc-example-box .orc-example-kicker")).toContainText("for illustration only");
+  await expect(page.locator(".orc-example-box")).toContainText("this calculation is done at all BD values");
+  // the premise is not set in bold, and there is no "80% along"
+  expect(await page.locator("#section-01 p").first().evaluate((p) => p.classList.contains("essay-lead"))).toBe(false);
+  await expect(page.locator(".essay-read")).toBeHidden();
   expect(text).toContain("Another limitation is in the mean curves");
   expect(errors).toEqual([]);
 });
@@ -95,7 +107,7 @@ test("the numbers in the writing are the calculator's own arithmetic", async ({ 
   expect(Math.abs(got.absDark[0] - (got.sel[0] - got.overlap[0]))).toBeLessThan(0.11);
 });
 
-test("the mean leaves every 0 out, as the owner said, and has no jumps, at every point from −8192 to 8192", async ({ page }) => {
+test("the mean leaves every 0 out, as the owner said, has no jumps, and is worked out at every whole BD from −8192 to 8192", async ({ page }) => {
   await page.goto(PAGE);
   const got = await page.evaluate(() => {
     const flat = (x) => new Float32Array(ORC.N).fill(x);
@@ -106,8 +118,17 @@ test("the mean leaves every 0 out, as the owner said, and has no jumps, at every
     const m = ORC.meanOf([flat(40), half]);
     let jump = 0;
     for (let i = 1; i < ORC.N; i++) jump = Math.max(jump, Math.abs(m[i] - m[i - 1]));
-    return { first: plain[0], mid: plain[280], last: plain[ORC.N - 1], length: m.length, jump };
+    const every = ORC.meanEvery([flat(10), flat(20), flat(30), flat(40), flat(0)]);
+    // the page's every-BD mean of De Profundis' six notes is the tool's
+    const data = JSON.parse(document.getElementById("orc-examples").textContent);
+    const dp = ORC.meanEvery(data.layers.map((l) => Float32Array.from(l.y)));
+    const off = Math.max(...data.meanCheck.map(([bd, v]) => Math.abs(dp[bd + 8192] - v)));
+    return { first: plain[0], mid: plain[280], last: plain[ORC.N - 1], length: m.length, jump,
+      everyLength: every.length, everyAt: [every[0], every[8192], every[16384], every[12345]], off };
   });
+  expect(got.everyLength).toBe(16385);
+  for (const v of got.everyAt) expect(v).toBeCloseTo(25, 3);
+  expect(got.off, "the tool and the page work the mean out alike").toBeLessThan(0.02);
   // 10, 20, 30, 40 and 0 average to (10 + 20 + 30 + 40) / 4
   expect(got.first).toBeCloseTo(25, 4);
   expect(got.mid).toBeCloseTo(25, 4);
@@ -117,24 +138,72 @@ test("the mean leaves every 0 out, as the owner said, and has no jumps, at every
   expect(got.jump).toBeLessThan(2.5);
 });
 
-test("the templates explain whatever is pointed at", async ({ page }) => {
+test("the Olfactory Response Curve explains whatever is pointed at; the first graph does not; the three rulers say their numbers", async ({ page }) => {
   await page.goto(PAGE);
-  const fig = page.locator(".orc-figure").first();
-  const say = fig.locator(".orc-explain");
+  // Diagram 1 has no hover any more (the owner, 2026-12-12)
+  const first = page.locator(".orc-figure").first();
+  expect(await first.locator(".orc-hot, .orc-hint, .orc-explain").count()).toBe(0);
+  // Diagram 13 does
+  const orc = page.locator(".orc-figure").nth(12);
+  const say = orc.locator(".orc-explain");
   await expect(say).toBeHidden();
-  const xAxis = fig.locator(".orc-hot").first();
+  const xAxis = orc.locator(".orc-hot").first();
   await xAxis.scrollIntoViewIfNeeded();
   await xAxis.hover();
   await expect(say).toBeVisible();
-  await expect(say).toContainText("pitch");
+  await expect(say).toContainText("Bright Dark units");
   await expect(xAxis).toHaveClass(/is-on/);
-  // the ORC template too, by the keyboard
-  const orc = page.locator(".orc-figure").nth(12);
   await orc.locator(".orc-hot").nth(1).focus();
-  await expect(orc.locator(".orc-explain")).toContainText("Arbitrary Intensity");
-  // every part says something
+  await expect(say).toContainText("Arbitrary Intensity");
   const blank = await page.$$eval(".orc-hot", (all) => all.filter((g) => !g.getAttribute("data-explain")).length);
   expect(blank).toBe(0);
+  // Diagram 10: every point says its number
+  const rulers = page.locator(".orc-figure").nth(9);
+  const nodes = rulers.locator(".orc-node");
+  expect(await nodes.count()).toBe(3 * 29);
+  const node = nodes.nth(2);
+  await node.scrollIntoViewIfNeeded();
+  await node.hover();
+  const tip = rulers.locator(".orc-node-tip");
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveText(await node.getAttribute("data-value"));
+  await expect(rulers.locator("text", { hasText: "LOGARITHMIC REPRESENTATION" })).toHaveCount(1);
+  await expect(rulers.locator("text", { hasText: "A VISUALLY APPEALING INTERMEDIATE" })).toHaveCount(1);
+});
+
+test("no word in a diagram stands on another", async ({ page }) => {
+  await page.goto(PAGE);
+  const over = await page.evaluate(() => {
+    const out = [];
+    document.querySelectorAll(".orc-figure svg").forEach((svg, k) => {
+      const ts = [...svg.querySelectorAll("text")].map((t) => ({ t: t.textContent, r: t.getBoundingClientRect() })).filter((o) => o.r.width);
+      for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
+        const a = ts[i].r, c = ts[j].r;
+        if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1)
+          out.push("Diagram " + (k + 1) + ": " + ts[i].t + " / " + ts[j].t);
+      }
+    });
+    return out;
+  });
+  expect(over).toEqual([]);
+});
+
+test("the colour templates: five, chosen at the top right, remembered, and every diagram and graph follows", async ({ page }) => {
+  await page.goto(PAGE);
+  const chooser = page.locator(".orc-palette");
+  await expect(chooser).toBeVisible();
+  await expect(chooser.locator("button")).toHaveCount(5);
+  const dark = () => page.evaluate(() => getComputedStyle(document.querySelector(".o-fill-dark")).fill);
+  const before = await dark();
+  await chooser.locator('button[data-palette="dusk"]').click();
+  await expect(page.locator("body")).toHaveAttribute("data-palette", "dusk");
+  expect(await dark()).not.toBe(before);
+  await page.reload();
+  await expect(page.locator("body")).toHaveAttribute("data-palette", "dusk");
+  await page.goto(PAGE + "?palette=slate");
+  await expect(page.locator("body")).toHaveAttribute("data-palette", "slate");
+  await chooser.locator('button[data-palette="steel"]').click();
+  expect(await page.evaluate(() => document.body.hasAttribute("data-palette"))).toBe(false);
 });
 
 test("the pure tone: dragged along the pitch, moved by the keys, and played", async ({ page }) => {
@@ -162,12 +231,16 @@ test("the pure tone: dragged along the pitch, moved by the keys, and played", as
   expect(await svg.evaluate((e) => e._orc.playing)).toBe(false);
 });
 
-test("the frequency response curves play their sounds, two bands together too", async ({ page }) => {
+test("the frequency response curves play their sounds, gently, two bands together too", async ({ page }) => {
   await page.goto(PAGE);
-  const together = page.locator('.spec-play[data-play="pass:300:800+pass:850:2300"]');
+  // 5000 Hz at x and 2x, then 600 and 6000 Hz; no 80 or 60 Hz left
+  for (const spec of ["soft:5000:0.5", "soft:5000:0.71", "soft:600,6000", "pad:500:2000"])
+    await expect(page.locator('.spec-play[data-play="' + spec + '"]')).toHaveCount(1);
+  expect(await page.locator('.spec-play[data-play^="pass:"], .spec-play[data-play^="tones:80"]').count(), "no filtered noise").toBe(0);
+  const together = page.locator('.spec-play[data-play="pad:330:1200+pad:600:2200"]');
   await together.scrollIntoViewIfNeeded();
   await together.click();
-  expect(await page.evaluate(() => window.Spectrum.playing())).toBe("pass:300:800+pass:850:2300");
+  expect(await page.evaluate(() => window.Spectrum.playing())).toBe("pad:330:1200+pad:600:2200");
   await expect.poll(() => page.evaluate(() => window.Spectrum.traced())).toBeGreaterThan(100);
   await together.click();
   expect(await page.evaluate(() => window.Spectrum.playing())).toBe(null);
@@ -332,25 +405,25 @@ test("2 · Area under the Curve: the eight areas add up, each shades itself, and
   await expect(sec.locator(".orc-ratio-out")).toContainText("Of absolute bright");
 });
 
-test("just in case: the scientific calculator works its sums out", async ({ page }) => {
+test("no scientific calculator; the maths is a dropdown; the tools at the left end and the files at the right", async ({ page }) => {
   await openCalc(page);
-  const ev = (s, deg) => page.evaluate(([s, deg]) => OrcCalc.evaluate(s, deg), [s, deg]);
-  expect(await ev("2sin(30)+3^2-√16")).toBeCloseTo(6, 9);
-  expect(await ev("5!")).toBe(120);
-  expect(await ev("2π")).toBeCloseTo(2 * Math.PI, 9);
-  expect(await ev("50%")).toBe(0.5);
-  expect(await ev("-2^2")).toBe(-4);
-  expect(await ev("2^3^2")).toBe(512);
-  expect(await ev("ln(e)")).toBeCloseTo(1, 9);
-  expect(await ev("cos(π)", false)).toBeCloseTo(-1, 9);
-  expect(await ev("1.5E3")).toBe(1500);
-  await expect(page.evaluate(() => OrcCalc.evaluate("2+", true))).rejects.toThrow();
   await page.locator('.orc-mode-tab[data-mode="area"]').click();
-  await page.locator(".orc-sci-key", { hasText: /^7$/ }).click();
-  await page.locator(".orc-sci-key", { hasText: "×" }).click();
-  await page.locator(".orc-sci-key", { hasText: /^6$/ }).click();
-  await page.locator(".orc-sci-eq").click();
-  await expect(page.locator(".orc-sci-out")).toHaveText("= 42");
+  expect(await page.locator(".orc-sci-key, .orc-sci-in").count()).toBe(0);
+  await expect(page.locator(".orc-calc")).not.toContainText("Just in case");
+  const maths = page.locator("details.orc-maths");
+  await expect(maths).toHaveCount(1);
+  expect(await maths.evaluate((d) => d.open)).toBe(false);
+  await maths.locator("summary").click();
+  expect(await maths.evaluate((d) => d.open)).toBe(true);
+  await expect(maths).toContainText("16,385");
+  // the toolbar: Draw at the left end, .png at the right end
+  await page.locator('.orc-mode-tab[data-mode="draw"]').click();
+  const bar = page.locator('.orc-section[data-mode="draw"] .orc-tools');
+  const bb = await bar.boundingBox();
+  const first = await bar.locator(".orc-tool").first().boundingBox();
+  const last = await bar.locator(".orc-tool").last().boundingBox();
+  expect(first.x - bb.x).toBeLessThan(2);
+  expect(bb.x + bb.width - (last.x + last.width)).toBeLessThan(2);
 });
 
 test("3 · Mean-Curve: layers drawn and labelled, kept in a stack, pulled out, averaged, taken apart in depth, and measured", async ({ page }) => {
@@ -410,13 +483,25 @@ test("3 · Mean-Curve: layers drawn and labelled, kept in a stack, pulled out, a
   const depth = sec.locator(".orc-depth-canvas");
   await expect(depth).toBeVisible();
   expect(await page.evaluate(() => OrcCalc.section("mean").depth.count)).toBe(2);
+  // the rail on its right: a mark for every layer, the one in front lit
+  const rail = sec.locator(".orc-depth-rail");
+  await expect(rail).toBeVisible();
+  await expect(rail.locator(".orc-depth-mark")).toHaveCount(2);
+  await expect(rail.locator(".orc-depth-mark.is-front")).toHaveText("Myrrh");
+  const rb = await rail.boundingBox(), cb = await depth.boundingBox();
+  expect(rb.x, "the rail stands on the right").toBeGreaterThan(cb.x + cb.width - 2);
+  // a scroll goes on a layer, and settles on it
   await depth.hover();
-  await page.mouse.wheel(0, 400);
-  await expect.poll(() => page.evaluate(() => OrcCalc.section("mean").depth.at)).toBeGreaterThan(0.1);
+  await page.mouse.wheel(0, 160);
+  await expect.poll(() => page.evaluate(() => OrcCalc.section("mean").depth.at)).toBe(1);
+  await expect(rail.locator(".orc-depth-mark.is-front")).toHaveText("Bergamot");
+  // and the rail goes back to one pressed
+  await rail.locator(".orc-depth-mark").first().click();
+  await expect.poll(() => page.evaluate(() => OrcCalc.section("mean").depth.at)).toBe(0);
   // drawn the whole way, and its maths said where it is pointed at
   expect(await page.evaluate(() => OrcCalc.section("mean").mean.length)).toBe(561);
   await sec.locator(".orc-generate").hover();
-  await expect(page.locator(".orc-say")).toContainText("561 points");
+  await expect(page.locator(".orc-say")).toContainText("every whole BD");
   await expect(page.locator(".orc-maths")).toContainText("The mean curve");
   // and measured
   await sec.locator(".orc-reveal").click();
@@ -428,6 +513,9 @@ test("3 · Mean-Curve: layers drawn and labelled, kept in a stack, pulled out, a
   expect(file.type).toBe("olfactory-response-curves");
   expect(file.layers.map((l) => l.label)).toEqual(["Myrrh", "Bergamot"]);
   expect(file.mean.length).toBe(561);
+  // and the mean at every whole BD
+  expect(file.meanEveryBD.from).toBe(-8192);
+  expect(file.meanEveryBD.ai.length).toBe(16385);
   // the stack goes with the section
   await page.locator('.orc-mode-tab[data-mode="draw"]').click();
   await expect(stack).toBeHidden();

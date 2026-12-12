@@ -17,7 +17,22 @@
 //   tones:220,660         sine waves together (a frequency named twice is
 //                         twice as loud — the diagram's "in both: louder")
 //   sweep:30:16000:7      one sine going from 30 Hz to 16,000 Hz in 7 s
-//   a+b                   two of them at once (pass:300:800+pass:850:2300)
+//   a+b                   two of them at once (pad:280:900+pad:780:2500)
+//   soft:600,6000[:0.6]   gentle sine waves (Theory 4, 2026-12-12): faded in
+//                         slowly, a high one let down as the ear hears it
+//                         sharper, at a level of their own (0.6) if one is
+//                         given
+//   pad:500:2000[:0.4]    a band as a soft chord (Theory 4, 2026-12-12 — the
+//                         owner: "make the band audio not so jarring ...
+//                         something more palpable"): every note of one
+//                         ladder of fourths that falls in the band, each a
+//                         pair of sines a hair apart so it shimmers, swelling
+//                         slowly, louder in the band's middle as the diagram's
+//                         hill is, faded in and out gently. The ladder is the
+//                         same for every band, so two bands that overlap share
+//                         their notes — together, the shared ones are louder,
+//                         as the diagram adds them up. Filtered noise was
+//                         harsh ("horrendous").
 //
 // THEORY 4 (works/theory-04.html, 2026-12-11) plays its frequency response
 // curves with it too: they are drawn on the same scale, and its body carries
@@ -50,6 +65,12 @@
   const FADE_IN = 0.04;        // s
   const LET_GO = 0.3;          // s, the fade at its end
   const LASTS = 3.4;           // s a sound plays for (a sweep its own time)
+  const GENTLE_IN = 0.45, GENTLE_GO = 0.9, GENTLE_LASTS = 4.2;   // s, soft: and pad:
+  // The ladder a pad's notes are taken from: fourths, up from 55 Hz.
+  const LADDER = [];
+  for (let k = 0; k < 40; k++) LADDER.push(55 * Math.pow(2, (5 * k) / 12));
+  // A high pitch is heard as sharper: let it down above 1500 Hz.
+  const comfort = (f) => (f > 1500 ? Math.pow(1500 / f, 0.6) : 1);
   const DB_FLOOR = -100, DB_TOP = -20;            // what the live trace spans
   const STEP = 3;              // px between the live trace's points
 
@@ -108,8 +129,6 @@
   // joined by a "+" play together (Theory 4's two bands overlapping).
   function build(spec, t0) {
     const env = ctx.createGain();
-    env.gain.setValueAtTime(0, t0);
-    env.gain.linearRampToValueAtTime(1, t0 + FADE_IN);
     env.connect(master);
     const sources = [];
     const into = (node, level) => {
@@ -119,7 +138,7 @@
       g.connect(env);
       return g;
     };
-    let lasts = LASTS, sweep = null;
+    let lasts = LASTS, sweep = null, gentle = false;
     spec.split("+").forEach((part) => {
     const [kind, ...args] = part.split(":");
     if (kind === "sine") {
@@ -148,6 +167,42 @@
       }
       into(last, 7);
       sources.push(s);
+    } else if (kind === "soft") {
+      gentle = true;
+      const level = args[1] ? +args[1] : 1;
+      args[0].split(",").map(Number).forEach((f) => {
+        const o = tone(f); into(o, 0.42 * level * comfort(f)); sources.push(o);
+      });
+    } else if (kind === "pad") {
+      gentle = true;
+      const lo = +args[0], hi = +args[1], level = args[2] ? +args[2] : 1;
+      let notes = LADDER.filter((f) => f >= lo && f <= hi);
+      if (!notes.length) {
+        const mid = Math.sqrt(lo * hi);
+        notes = [LADDER.reduce((a, f) => (Math.abs(Math.log(f / mid)) < Math.abs(Math.log(a / mid)) ? f : a))];
+      }
+      const span = Math.log(hi / lo) || 1;
+      const each = 0.5 * level / Math.sqrt(notes.length);
+      notes.forEach((f, i) => {
+        const t = notes.length > 1 ? Math.log(f / lo) / span : 0.5;
+        const hill = 0.35 + 0.65 * Math.sin(Math.PI * Math.max(0, Math.min(1, t)));
+        // the swell: each note breathing slowly on a clock of its own
+        const swell = ctx.createGain();
+        swell.gain.value = 1;
+        const lfo = ctx.createOscillator();
+        lfo.frequency.value = 0.18 + 0.07 * (i % 5);
+        const depth = ctx.createGain();
+        depth.gain.value = 0.22;
+        lfo.connect(depth);
+        depth.connect(swell.gain);
+        sources.push(lfo);
+        [-1, 1].forEach((side) => {
+          const o = tone(f * (1 + side * 0.0012));
+          o.connect(swell);
+          sources.push(o);
+        });
+        into(swell, each * hill * comfort(f));
+      });
     } else if (kind === "sweep") {
       const f0 = +args[0], f1 = +args[1];
       lasts = +args[2] || 6;
@@ -162,8 +217,13 @@
       sweep = { f0: f0, f1: f1, t0: t0, lasts: lasts };
     }
     });
+    // A gentle sound comes in and goes out slowly, and lasts a little longer.
+    if (gentle) lasts = Math.max(lasts, GENTLE_LASTS);
     const end = t0 + lasts;
-    env.gain.setValueAtTime(1, end - LET_GO);
+    const fadeIn = gentle ? GENTLE_IN : FADE_IN, letGo = gentle ? GENTLE_GO : LET_GO;
+    env.gain.setValueAtTime(0, t0);
+    env.gain.linearRampToValueAtTime(1, t0 + fadeIn);
+    env.gain.setValueAtTime(1, end - letGo);
     env.gain.linearRampToValueAtTime(0, end);
     sources.forEach((s) => { s.start(t0); s.stop(end + 0.05); });
     return { env: env, sources: sources, end: end, sweep: sweep };
@@ -218,7 +278,6 @@
   // WHAT IS HEARD, DRAWN: the analyser's levels read at each point of the
   // diagram's own scale (the loudest bin between one point and the next).
   const xOf = (f) => X0 + (X1 - X0) * Math.log10(f / F0) / Math.log10(F1 / F0);
-  const fOf = (x) => F0 * Math.pow(F1 / F0, (x - X0) / (X1 - X0));
 
   function draw() {
     frame = 0;
@@ -227,11 +286,15 @@
       if (now.live) {
         analyser.getFloatFrequencyData(bins);
         const top = +now.live.dataset.top, base = +now.live.dataset.base;
+        // a diagram of its own size says where its scale stands (Theory 4's
+        // since 2026-12-12); the rant's stand at X0 and X1
+        const x0 = +now.live.dataset.x0 || X0, x1 = +now.live.dataset.x1 || X1;
+        const fAt = (x) => F0 * Math.pow(F1 / F0, (x - x0) / (x1 - x0));
         const perBin = ctx.sampleRate / 2 / bins.length;
         let d = "";
-        for (let x = X0; x <= X1; x += STEP) {
-          const a = Math.max(1, Math.floor(fOf(x) / perBin));
-          const z = Math.min(bins.length - 1, Math.max(a, Math.floor(fOf(x + STEP) / perBin)));
+        for (let x = x0; x <= x1; x += STEP) {
+          const a = Math.max(1, Math.floor(fAt(x) / perBin));
+          const z = Math.min(bins.length - 1, Math.max(a, Math.floor(fAt(x + STEP) / perBin)));
           let db = -Infinity;
           for (let i = a; i <= z; i++) if (bins[i] > db) db = bins[i];
           const v = Math.max(0, Math.min(1, (db - DB_FLOOR) / (DB_TOP - DB_FLOOR)));

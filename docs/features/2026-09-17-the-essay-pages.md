@@ -511,3 +511,12 @@ sounds played under five of them by a script of its own, `spectrum.js` — the f
 plays anything. Its diagrams use the shared figure (`.essay-figure`, a numbered caption) and the
 `ed-spec*` classes. See [its report](2026-12-10-a-rant-about-frequency-response-curves-and-perfumes.md).
 
+
+## 2026-12-12 — the field behind the writing, steady
+The owner on Theory 4: "in the background the particles move weirdly and choppily". Three causes in `essay.js`, all
+fixed: every speck's lines went to whichever specks were nearest **in that frame**, so lines blinked on and off as
+specks drifted past one another — they join fixed partners now, worked out once at rest (`pairUp`, `WEB_EACH`), faded
+by length in a few bands (`WEB_BANDS`); a speck was snapped to a whole pixel, so a slow drift moved in steps — it is
+drawn where it is; and a speck leaving the window's edge came back at the other all at once — specks fade out and in
+over the last `EDGE_FADE` pixels. Its sights take a colour template's accent on Theory 4 (`--orc-field-rgb`, the
+`orc:palette` event).

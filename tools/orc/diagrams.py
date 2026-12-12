@@ -16,12 +16,13 @@ Needs numpy and Pillow (as tools/apoteker/hill.py does).
 
 TWO KINDS OF GRAPH. A FREQUENCY RESPONSE CURVE (FRC) is drawn as the rant's
 spectra are — 20 to 20,000 Hz along the bottom, every doubling the same
-width — on the same scale (X0, X1, F0, F1), so spectrum.js can play the
-sounds under them and draw what is heard over them. An OLFACTORY RESPONSE
-CURVE (ORC) is the owner's: Bright Dark units (BD) from -8192 to 8192 along
-the bottom, spaced by THE CUBE ROOT ("my version": neither the logarithm nor
-a straight line, in between), and Arbitrary Intensity (AI) from 0 to 100%
-going up, on the axis at 0.
+width (FX0, FX1, F0, F1); each live line says where its scale stands
+(data-x0, data-x1), so spectrum.js can play the sounds under them and draw
+what is heard over them. An OLFACTORY RESPONSE CURVE (ORC) is the owner's:
+Bright Dark units (BD) from -8192 to 8192 along the bottom, spaced by THE
+CUBE ROOT ("a visually appealing intermediate", 2026-12-12; it was "my
+version": neither the logarithm nor a straight line, in between), and
+Arbitrary Intensity (AI) from 0 to 100% going up, on the axis at 0.
 
 WHERE A CURVE COMES FROM. Naxos, Black Sea and De Profundis' six notes are
 the owner's own curves, drawn in Paint (images/Theories/Theory 4/), read off
@@ -54,10 +55,7 @@ N = 561                          # samples across, u = -1 .. 1 (orc.js keeps the
 US = np.linspace(-1, 1, N)
 P_STEP = 2 * PMAX / (N - 1)      # the width of one sample, in cube-root units
 
-W = 640
-OX0, OX1 = 56, 604
-OC = (OX0 + OX1) / 2
-OH = (OX1 - OX0) / 2
+F0, F1 = 20.0, 20000.0
 
 # The thresholds (the owner's, change 4 and the calculator's list).
 REGIONS = [
@@ -78,14 +76,6 @@ def u_of(bd):
 
 def bd_of(u):
     return math.copysign(MAXBD * abs(u) ** 3, u)
-
-
-def ox(bd):
-    return OC + u_of(bd) * OH
-
-
-def oxu(u):
-    return OC + u * OH
 
 
 def n(v):
@@ -204,69 +194,125 @@ BLACK_SEA_NOTES = [("Salt", 259), ("Ambergris", 285), ("Ozonic notes", 351), ("W
                    ("Ylang-Ylang", 890), ("Orange Blossom", 934), ("Myrtle", 1225), ("Bergamot", 1297)]
 
 
-# ------------------------------------------------------------- the FRC scale
-X0, X1 = 58, 604
-F0, F1 = 20.0, 20000.0
+# ------------------------------------------------------------------ drawing
+# Every diagram since 2026-12-12 is drawn LARGER (the owner: "make the
+# template bigger, the numbers a little clearer, make sure there are never any
+# overlaps between elements and words ... more room between different
+# elements"): 760 wide, the width of the writing, its numbers and words in the
+# o-* classes (bigger and brighter than the ed-* the other essays use), and
+# NOTHING WRITTEN ON A LINE — every word stands in a lane of its own above,
+# under or beside what it names.
+#
+# THE THREE REGIONS ARE ALWAYS THE SAME THREE COLOURS (the owner: "make sure
+# you're thematically consistent; especially with the intermediate dark and
+# bright areas"): dark (o-dark), intermediate (o-mid) and bright (o-bright),
+# their overlaps hatched in the two colours they share — here, in the
+# calculator, and in every palette (the colours are the page's own CSS
+# variables, so the palette chooser at the top right changes them all).
+W = 760
+OX0, OX1 = 92, 716
+OC = (OX0 + OX1) / 2
+OH = (OX1 - OX0) / 2
+FX0, FX1 = 92, 716           # the frequency curves' own ends (spectrum.js reads them off the page)
+
+
+def ox(bd):
+    return OC + u_of(bd) * OH
+
+
+def oxu(u):
+    return OC + u * OH
+
+
+def esc(t):
+    from html import escape
+    return escape(t)
+
+
+def text(x, y, s, cls="o-word", anchor="middle", extra=""):
+    return '<text class="%s" x="%s" y="%s" text-anchor="%s"%s>%s</text>' % (cls, n(x), n(y), anchor, extra, s)
+
+
+def svg(h, body, live=None, cls="", label=None, defs=""):
+    rows = [] if live is None else (live if isinstance(live, list) else [live])
+    lv = "".join('<path class="spec-live" d="" data-row="%d" data-top="%s" data-base="%s" data-x0="%s" data-x1="%s"/>'
+                 % (i, t, b, FX0, FX1) for i, (t, b) in enumerate(rows))
+    aria = ' role="img" aria-hidden="true"' if label is None else ' role="img" aria-label="%s"' % esc(label)
+    return '<div class="orc-wide"><svg class="orc-svg%s" viewBox="0 0 %d %d"%s>%s%s%s</svg></div>' % (
+        (" " + cls) if cls else "", W, h, aria, defs, body, lv)
+
+
+def hatches(key):
+    """The two overlaps' hatching, for one diagram (an id of its own)."""
+    return ('<defs>'
+            '<pattern id="%s-dm" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+            '<rect class="o-fill-dark" width="7" height="7"/><rect class="o-fill-mid" width="3.5" height="7"/></pattern>'
+            '<pattern id="%s-bm" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+            '<rect class="o-fill-bright" width="7" height="7"/><rect class="o-fill-mid" width="3.5" height="7"/></pattern>'
+            '</defs>') % (key, key)
+
+
+# The five stretches of the axis, each in its region's colour (an overlap in
+# the hatching of the two it shares).
+PARTS = [("abs-dark", -8192, -256, "dark"), ("dark-mid", -256, -32, "dm"), ("abs-mid", -32, 32, "mid"),
+         ("bright-mid", 32, 256, "bm"), ("abs-bright", 256, 8192, "bright")]
+
+
+def part_fill(kind, key):
+    return {"dark": 'class="o-fill-dark"', "mid": 'class="o-fill-mid"', "bright": 'class="o-fill-bright"',
+            "dm": 'fill="url(#%s-dm)"' % key, "bm": 'fill="url(#%s-bm)"' % key}[kind]
+
+
+# ---------------------------------------------------------- the FRC's frame
 TICKS = [(20, "20"), (50, "50"), (100, "100"), (200, "200"), (500, "500"),
          (1000, "1k"), (2000, "2k"), (5000, "5k"), (10000, "10k"), (20000, "20k")]
 
 
 def x_of(f):
-    return X0 + (X1 - X0) * math.log10(f / F0) / math.log10(F1 / F0)
+    return FX0 + (FX1 - FX0) * math.log10(f / F0) / math.log10(F1 / F0)
 
 
 def f_of(t):
     return F0 * (F1 / F0) ** t
 
 
-def hot(say, body, cls=""):
-    """Something in a diagram that says what it is when pointed at."""
-    from html import escape
-    return ('<g class="orc-hot%s" tabindex="0" data-explain="%s"><title>%s</title>%s</g>'
-            % ((" " + cls) if cls else "", escape(say), escape(say), body))
-
-
-def svg(h, body, live=None, cls="", label=None):
-    rows = [] if live is None else (live if isinstance(live, list) else [live])
-    lv = "".join('<path class="spec-live" d="" data-row="%d" data-top="%s" data-base="%s"/>' % (i, t, b)
-                 for i, (t, b) in enumerate(rows))
-    aria = ' role="img" aria-hidden="true"' if label is None else ' role="img" aria-label="%s"' % label
-    return '<svg class="orc-svg%s" viewBox="0 0 %d %d"%s>%s%s</svg>' % (
-        (" " + cls) if cls else "", W, h, aria, body, lv)
-
-
-def text(x, y, s, cls="ed-small", anchor="middle", extra=""):
-    return '<text class="%s" x="%s" y="%s" text-anchor="%s"%s>%s</text>' % (cls, n(x), n(y), anchor, extra, s)
-
-
-def frc_frame(top, base, ticks=True, db=False, loud=True):
-    out = ['<path class="ed-axis" d="M%s %s V%s H%s"/>' % (X0, top - 8, base, X1)]
+def frc_frame(top, base, db=False, words=True):
+    """The axes of a frequency response curve: how loud up the left (the
+    word "louder" on every one, the owner's), the pitch along the bottom."""
+    out = ['<path class="o-axis" d="M%s %s V%s H%s"/>' % (FX0, top - 10, base, FX1)]
+    out.append('<path class="o-arrow" d="M%s %s l-4 8 h8 z"/>' % (FX0, top - 16))
+    if not db:
+        # the template's faint lines, without its numbers (the owner: "make
+        # sure the curves follow the template")
+        for k in range(1, 7):
+            y = base - k / 6 * (base - top)
+            out.append('<path class="o-grid" d="M%s %s H%s"/>' % (FX0, n(y), FX1))
     if db:
         for k in range(0, 7):
             y = base - k / 6 * (base - top)
-            out.append('<path class="orc-grid" d="M%s %s H%s"/>' % (X0, n(y), X1))
-            out.append(text(X0 - 8, y + 3, "%d" % (k * 10), "ed-tiny", "end"))
-        out.append(text(X0 - 8, top - 14, "dB", "ed-tiny", "end"))
-    elif loud:
-        out.append(text(X0 - 8, top + 3, "louder", "ed-tiny", "end"))
-        out.append('<path class="ed-arrow-s" d="M%s %s l-3 6 h6 z"/>' % (X0, top - 12))
-    if ticks:
-        out.append('<g class="ed-ticks">' + "".join('<path d="M%s %s v5"/>' % (n(x_of(f)), base) for f, _ in TICKS) + "</g>")
-        out += [text(x_of(f), base + 18, t, "ed-tiny") for f, t in TICKS]
-        out.append(text(X1 + 14, base + 18, "Hz", "ed-tiny", "start"))
-        out.append(text(X0, base + 38, "← deep", "ed-small", "start"))
-        out.append(text(X1, base + 38, "bright →", "ed-small", "end"))
+            if k:
+                out.append('<path class="o-grid" d="M%s %s H%s"/>' % (FX0, n(y), FX1))
+            out.append(text(FX0 - 12, y + 4.5, "%d" % (k * 10), "o-num", "end"))
+        out.append(text(FX0 - 12, top - 22, "louder (dB)", "o-word", "end"))
+    else:
+        out.append(text(FX0 - 12, top + 2, "louder", "o-word", "end"))
+    out.append('<g class="o-ticks">' + "".join('<path d="M%s %s v6"/>' % (n(x_of(f)), base) for f, _ in TICKS) + "</g>")
+    out += [text(x_of(f), base + 22, t, "o-num") for f, t in TICKS]
+    out.append(text(FX1 + 22, base + 22, "Hz", "o-num", "start"))
+    if words:
+        out.append(text(FX0, base + 46, "← deep", "o-word", "start"))
+        out.append(text(FX1, base + 46, "bright →", "o-word", "end"))
     return "".join(out)
 
 
-def frc_area(fn, top, base, cls="ed-spec", steps=320):
+def frc_area(fn, top, base, cls="o-curve", steps=400):
     pts = []
     for i in range(steps + 1):
         f = f_of(i / steps)
         a = max(0.0, min(1.0, fn(f)))
         pts.append((x_of(f), base - a * (base - top)))
     line = "M" + " L".join("%s %s" % (n(x), n(y)) for x, y in pts)
-    fill = line + " L%s %s L%s %s Z" % (n(X1), n(base), n(X0), n(base))
+    fill = line + " L%s %s L%s %s Z" % (n(FX1), n(base), n(FX0), n(base))
     return '<path class="%s-fill" d="%s"/><path class="%s" d="%s"/>' % (cls, fill, cls, line)
 
 
@@ -275,238 +321,232 @@ def hill(fc, h, s, flat=2):
     return lambda f: h * math.exp(-0.5 * abs((math.log10(f) - lc) / s) ** flat)
 
 
-def slope(fc, h, s_lo, s_hi):
-    """A hill steep below fc and long above it."""
-    lc = math.log10(fc)
-    return lambda f: h * math.exp(-0.5 * ((math.log10(f) - lc) / (s_lo if f < fc else s_hi)) ** 2)
-
-
-def frc_line(f, h, top, base, cls="ed-spec-line"):
+def frc_line(f, h, top, base, cls="o-line"):
     x, y = x_of(f), base - h * (base - top)
-    return ('<path class="%s" d="M%s %s V%s"/><circle class="%s-dot" cx="%s" cy="%s" r="2.6"/>'
+    return ('<path class="%s" d="M%s %s V%s"/><circle class="%s-dot" cx="%s" cy="%s" r="3.4"/>'
             % (cls, n(x), base, n(y), cls, n(x), n(y)))
 
 
-def plays(*buttons):
-    """The sounds under a diagram, for spectrum.js (hidden without it)."""
-    return '<p class="spec-plays">%s</p>' % "".join(
-        '<button class="spec-play" type="button" data-play="%s"%s hidden>%s</button>'
-        % (spec, (' data-row="%d"' % row) if row else "", say) for spec, say, row in buttons)
+def panels_frc(rows, h=150, gap=64, top0=44, db=False):
+    """Frequency curves one under another, each a whole frame of its own."""
+    out, places = [], []
+    for i, draw in enumerate(rows):
+        top = top0 + i * (h + gap)
+        base = top + h - 70
+        places.append((top, base))
+        out.append(frc_frame(top, base, db=db, words=(i == len(rows) - 1)))
+        out.append(draw(top, base))
+    return "".join(out), places, top0 + len(rows) * (h + gap) - gap + 10
 
 
-TOP, BASE = 34, 160
-H1 = 212
-
-
+# ------------------------------------------------------------------ FRCs
 def frc_template():
-    """The template: a sound's curve, everything in it saying what it is."""
-    top, base = 40, 206
+    top, base = 56, 300
     parts = [hill(110, 0.58, 0.32), hill(900, 0.46, 0.5, 3), hill(5200, 0.52, 0.16), hill(14000, 0.2, 0.12)]
 
     def fn(f):
         v = sum(p(f) for p in parts) - 0.16 * math.exp(-0.5 * ((math.log10(f) - math.log10(2500)) / 0.09) ** 2)
         return max(0.02, min(0.92, v))
-    out = [frc_frame(top, base, db=True)]
-    out.append(hot("The X axis: pitch, in hertz (Hz). Deep sounds on the left, bright ones on the right. "
-                   "Every doubling of the hertz is one equal step to the right.",
-                   '<path class="orc-hot-line" d="M%s %s H%s"/>' % (X0, base, X1) +
-                   '<rect class="orc-hot-pad" x="%s" y="%s" width="%s" height="26"/>' % (X0, base - 4, X1 - X0)))
-    out.append(hot("The Y axis: intensity, in decibels (dB). Higher means more intense. "
-                   "Every 10 dB up is ten times the intensity.",
-                   '<path class="orc-hot-line" d="M%s %s V%s"/>' % (X0, base, top - 8) +
-                   '<rect class="orc-hot-pad" x="%s" y="%s" width="44" height="%s"/>' % (X0 - 40, top - 22, base - top + 22)))
-    out.append(hot("The curve: how intense the sound is at every pitch. Read it like a landscape: "
-                   "the higher the line above a pitch, the more of the sound is there.",
-                   frc_area(fn, top, base, "ed-spec")))
-    for f, h, say in [(110, None, "A peak in the deep end: a lot of low, deep sound (the bass)."),
-                      (2500, None, "A dip: less of the sound at these pitches than either side of them."),
-                      (5200, None, "A peak in the bright end: a lot of high, bright sound.")]:
-        y = base - fn(f) * (base - top)
-        out.append(hot(say, '<circle class="orc-hot-dot" cx="%s" cy="%s" r="5"/>' % (n(x_of(f)), n(y))))
-    out.append(hot("20 Hz: about the deepest sound a person can hear.",
-                   text(x_of(20), base + 18, "20", "ed-tiny orc-hot-text") +
-                   '<rect class="orc-hot-pad" x="%s" y="%s" width="22" height="18"/>' % (n(x_of(20) - 11), base + 5)))
-    out.append(hot("20,000 Hz (20k): about the highest sound a person can hear.",
-                   '<rect class="orc-hot-pad" x="%s" y="%s" width="26" height="18"/>' % (n(x_of(20000) - 13), base + 5)))
-    out.append(hot("Each line across is 10 dB: ten times the intensity of the line under it.",
-                   '<rect class="orc-hot-pad" x="%s" y="%s" width="30" height="%s"/>' % (X0 - 30, top - 2, base - top + 4)))
-    return svg(base + 50, "".join(out), cls="orc-explained",
-               label="A frequency response curve: pitch in hertz from 20 to 20000 along the bottom, intensity in decibels going up, and a curve with a peak in the deep end, a dip, and a peak in the bright end")
+    out = frc_frame(top, base, db=True) + frc_area(fn, top, base)
+    out += text(FX1, top - 22, "pitch (Hz) along the bottom", "o-word", "end")
+    return svg(base + 62, out, label="A frequency response curve: pitch in hertz from 20 to 20000 along the bottom, intensity in decibels going up, and a curve with a peak in the deep end, a dip, and a peak in the bright end")
 
 
 def frc_axes():
-    """Both axes exponential: the pitch doubling at every step, the decibels
-    ten times the intensity at every ten."""
+    """Both axes exponential: every step along the pitch doubles the hertz;
+    every 10 dB up is ten times the intensity."""
     out = []
-    # the pitch: 55 Hz to 14080 Hz, every octave the same width
-    base = 70
+    # the pitch
+    out.append(text(FX0, 30, "PITCH · THE X AXIS", "o-title", "start"))
+    base = 130
     fs = [55, 110, 220, 440, 880, 1760, 3520, 7040, 14080]
-    out.append('<path class="ed-axis" d="M%s %s H%s"/>' % (X0, base, X1))
-    out.append(text(X0, 22, "pitch (the X axis)", "ed-label", "start"))
+    xs = {f: FX0 + 20 + i * (FX1 - FX0 - 40) / (len(fs) - 1) for i, f in enumerate(fs)}
+    out.append('<path class="o-axis" d="M%s %s H%s"/>' % (FX0, base, FX1))
     for f in fs:
-        x = x_of(f)
-        out.append('<path class="orc-tick" d="M%s %s v-6"/>' % (n(x), base))
-        out.append(text(x, base + 16, str(f), "ed-tiny"))
+        out.append('<path class="o-tick" d="M%s %s v-8"/>' % (n(xs[f]), base))
+        out.append(text(xs[f], base + 24, str(f), "o-num"))
     for a, b in [(440, 880), (880, 1760)]:
-        xa, xb = x_of(a) + 2, x_of(b) - 2
-        out.append('<path class="orc-brace" d="M%s %s v-5 H%s v5"/>' % (n(xa), base - 14, n(xb)))
-        out.append(text((xa + xb) / 2, base - 23, "×2", "ed-accent"))
-    out.append(text((x_of(440) + x_of(1760)) / 2, base + 36, "440 → 880 is the same step as 880 → 1760", "ed-small"))
-    # the decibels: 10, 20, 30 dB and the intensity they stand for, in squares
-    y0 = 140
-    out.append(text(X0, y0 - 6, "intensity (the Y axis)", "ed-label", "start"))
-    rows = [(10, 1), (20, 10), (30, 100)]
-    for i, (db, k) in enumerate(rows):
-        yy = y0 + 22 + i * 64
-        out.append(text(X0 + 30, yy + 4, "%d dB" % db, "ed-accent", "end"))
-        out.append(text(X0 + 30, yy + 18, "×%d" % k if k > 1 else "×1", "ed-tiny", "end"))
-        cols = 25
+        xa, xb = xs[a] + 3, xs[b] - 3
+        out.append('<path class="o-brace" d="M%s %s v-7 H%s v7"/>' % (n(xa), base - 22, n(xb)))
+        out.append(text((xa + xb) / 2, base - 36, "×2", "o-call"))
+    out.append(text(OC, base + 56, "440 → 880 is the same step as 880 → 1760", "o-word"))
+    # the intensity, well under it
+    y0 = 262
+    out.append(text(FX0, y0, "INTENSITY · THE Y AXIS", "o-title", "start"))
+    rows = [(10, 1, y0 + 54), (20, 10, y0 + 120), (30, 100, y0 + 186)]
+    per, pitch, x0 = 20, 12, 300
+    for db, k, yy in rows:
+        out.append(text(x0 - 56, yy + 5, "%d dB" % db, "o-call", "end"))
+        out.append(text(x0 - 16, yy + 5, "×%d" % k, "o-num", "end"))
         for j in range(k):
-            cx, cy = X0 + 46 + (j % cols) * 9, yy - 8 + (j // cols) * 9
-            out.append('<rect class="orc-sq" x="%s" y="%s" width="6" height="6"/>' % (cx, n(cy)))
-    out.append(text(X0 + 290, y0 + 62, "+10 dB: ten times the intensity", "ed-small", "start"))
-    out.append(text(X0 + 290, y0 + 80, "+20 dB: a hundred times", "ed-small", "start"))
-    return svg(y0 + 22 + 2 * 64 + 40, "".join(out),
+            cx = x0 + (j % per) * pitch
+            cy = yy - 4 + (j // per) * pitch
+            out.append('<rect class="o-sq" x="%s" y="%s" width="8.5" height="8.5"/>' % (cx, cy))
+    (_, _, y1), (_, _, y2), (_, _, y3) = rows
+    # +10 dB: on the right, joining the first row to the second
+    bx = x0 + per * pitch + 24
+    out.append('<path class="o-brace" d="M%s %s h8 V%s h-8"/>' % (bx, y1 + 1, y2 + 1))
+    out.append(text(bx + 22, (y1 + y2) / 2 + 6, "+10 dB:", "o-call", "start"))
+    out.append(text(bx + 22, (y1 + y2) / 2 + 26, "ten times the intensity", "o-word", "start"))
+    # +20 dB: on the left, joining the first row to the third
+    lx = x0 - 110
+    out.append('<path class="o-brace" d="M%s %s h-8 V%s h8"/>' % (lx, y1 + 1, y3 + 1))
+    out.append(text(lx - 22, (y1 + y3) / 2 - 4, "+20 dB:", "o-call", "end"))
+    out.append(text(lx - 22, (y1 + y3) / 2 + 16, "a hundred times", "o-word", "end"))
+    return svg(y3 + 96, "".join(out),
                label="Two rulers. The pitch: 55 to 14080 hertz, every doubling the same width, so 440 to 880 is the same step as 880 to 1760. The intensity: 10, 20 and 30 decibels, one square, ten squares and a hundred squares")
 
 
 def frc_drag():
-    """One pure tone, to be dragged along the pitch and played."""
-    top, base = TOP, BASE
+    top, base = 56, 236
     out = [frc_frame(top, base)]
     x = x_of(440)
     y = base - 0.6 * (base - top)
-    out.append('<rect class="orc-drag-hit" x="%s" y="%s" width="%s" height="%s"/>' % (X0, top - 10, X1 - X0, base - top + 10))
+    out.append('<rect class="orc-drag-hit" x="%s" y="%s" width="%s" height="%s"/>' % (FX0, top - 12, FX1 - FX0, base - top + 12))
     out.append('<g class="orc-drag-tone" data-f="440" data-x0="%s" data-x1="%s" data-f0="%s" data-f1="%s">'
-               '<path class="ed-spec-line" d="M%s %s V%s"/>'
-               '<circle class="orc-drag-ring" cx="%s" cy="%s" r="11"/><circle class="ed-spec-line-dot" cx="%s" cy="%s" r="4"/>'
-               '<text class="ed-accent orc-drag-say" x="%s" y="%s" text-anchor="middle">440 Hz</text></g>'
-               % (X0, X1, n(F0), n(F1), n(x), base, n(y), n(x), n(y), n(x), n(y), n(x), n(y - 18)))
-    return svg(H1, "".join(out), (top, base), cls="orc-drag",
+               '<path class="o-line" d="M%s %s V%s"/>'
+               '<circle class="orc-drag-ring" cx="%s" cy="%s" r="13"/><circle class="o-line-dot" cx="%s" cy="%s" r="4.5"/>'
+               '<text class="o-call orc-drag-say" x="%s" y="%s" text-anchor="middle">440 Hz</text></g>'
+               % (FX0, FX1, n(F0), n(F1), n(x), base, n(y), n(x), n(y), n(x), n(y), n(x), n(y - 22)))
+    return svg(base + 62, "".join(out), (top, base), cls="orc-drag",
                label="A pure tone at 440 hertz, one line, which can be dragged deeper to the left or brighter to the right")
 
 
-def frc_80():
-    rows = [("intensity x", 0.36), ("intensity 2x", 0.72)]
-    out, places = [], []
-    h, gap, top0 = 70, 40, 28
-    for i, (name, a) in enumerate(rows):
-        top = top0 + i * (h + gap)
-        base = top + h
-        places.append((top, base))
-        out.append(frc_frame(top, base, ticks=(i == 1), loud=False))
-        out.append(text(X0 - 8, base - a * h + 4, "2x" if i else "x", "ed-accent", "end"))
-        out.append('<path class="ed-lead" d="M%s %s H%s" stroke-dasharray="2 4"/>' % (X0, n(base - a * h), n(x_of(80))))
-        out.append(frc_line(80, a, top, base))
-        out.append(text(X1, top + 2, "80 Hz, %s" % name, "ed-label", "end"))
-    return svg(top0 + 2 * h + gap + 52, "".join(out), places,
-               label="Two curves, each one line at 80 hertz: the first as tall as x, the second twice as tall, 2x")
+def frc_5k():
+    def row(a, say):
+        return lambda top, base: (
+            frc_line(5000, a, top, base)
+            + '<path class="o-lead" d="M%s %s H%s"/>' % (FX0, n(base - a * (base - top)), n(x_of(5000)))
+            + text(FX0 + 8, base - a * (base - top) - 10, say, "o-call", "start")
+            + text(FX1, top - 18, "5000 Hz · intensity " + say, "o-title", "end"))
+    body, places, h = panels_frc([row(0.36, "x"), row(0.72, "2x")], h=200, gap=60)
+    return svg(h, body, places, label="Two curves, each one line at 5000 hertz: the first as tall as x, the second twice as tall, 2x")
 
 
-def frc_60_600():
-    out = frc_frame(TOP, BASE) + frc_line(60, 0.55, TOP, BASE) + frc_line(600, 0.55, TOP, BASE)
-    y = BASE - 0.55 * (BASE - TOP)
-    out += '<path class="ed-lead" d="M%s %s H%s" stroke-dasharray="2 4"/>' % (X0, n(y), n(x_of(600)))
-    out += text(x_of(60) + 8, y - 8, "60 Hz", "ed-accent", "start") + text(x_of(600) + 8, y - 8, "600 Hz", "ed-accent", "start")
-    return svg(H1, out, (TOP, BASE), label="One curve with two lines of the same height, at 60 and at 600 hertz")
+def frc_600_6000():
+    top, base = 56, 236
+    a = 0.55
+    out = frc_frame(top, base) + frc_line(600, a, top, base) + frc_line(6000, a, top, base)
+    y = base - a * (base - top)
+    out += '<path class="o-lead" d="M%s %s H%s"/>' % (FX0, n(y), n(x_of(6000)))
+    out += text(x_of(600), y - 14, "600 Hz", "o-call") + text(x_of(6000), y - 14, "6000 Hz", "o-call")
+    return svg(base + 62, out, (top, base), label="One curve with two lines of the same height, at 600 and at 6000 hertz")
 
 
 def frc_band():
+    top, base = 66, 246
     fn = hill(1000, 0.66, 0.26, 3)
-    out = frc_frame(TOP, BASE) + frc_area(fn, TOP, BASE)
-    out += text(x_of(1000), BASE - 0.66 * (BASE - TOP) - 10, "a band: many frequencies at once", "ed-accent")
-    return svg(H1, out, (TOP, BASE), label="A band: a hill of sound round 1000 hertz, covering the frequencies either side of it")
+    out = frc_frame(top, base) + frc_area(fn, top, base)
+    out += text(x_of(1000), base - 0.66 * (base - top) - 16, "a band: many frequencies at once", "o-call")
+    return svg(base + 62, out, (top, base), label="A band: a hill of sound round 1000 hertz, covering the frequencies either side of it")
+
+
+def legend(x, y, items):
+    """A key at the right of a graph: a swatch of each curve, and what it is."""
+    out = []
+    for i, (cls, say) in enumerate(items):
+        yy = y + i * 22
+        out.append('<rect class="%s" x="%s" y="%s" width="22" height="9" rx="2"/>' % (cls, n(x), n(yy - 8)))
+        out.append(text(x + 30, yy + 1, say, "o-word", "start"))
+    return "".join(out)
 
 
 def frc_band_vary():
-    panels = [
-        ("width", [hill(1000, 0.6, 0.1, 3)], [hill(1000, 0.6, 0.42, 3)], "narrow", "wide"),
-        ("intensity", [hill(1000, 0.3, 0.26, 3)], [hill(1000, 0.78, 0.26, 3)], "quiet", "intense"),
-        ("shape", [hill(1000, 0.6, 0.26, 2)], [slope(450, 0.7, 0.08, 0.5)], "a bell", "a slope"),
-    ]
-    out, places = [], []
-    h, gap, top0 = 74, 46, 30
-    for i, (name, a, b, sa, sb) in enumerate(panels):
-        top = top0 + i * (h + gap)
-        base = top + h
-        places.append((top, base))
-        out.append(frc_frame(top, base, ticks=(i == len(panels) - 1), loud=(i == 0)))
-        out.append(text(X0, top - 12, "the %s changes" % name, "ed-label", "start"))
-        out.append(frc_area(a[0], top, base, "ed-spec-dim"))
-        out.append(frc_area(b[0], top, base, "ed-spec"))
-        out.append(text(X1, top + 6, "%s (faint) · %s" % (sa, sb), "ed-small", "end"))
-    return svg(top0 + 3 * h + 2 * gap + 52, "".join(out), places,
-               label="Three pairs of bands. The width changes: a narrow band and a wide one. The intensity changes: a quiet band and an intense one. The shape changes: a bell and a slope")
+    def intensity(top, base):
+        return (frc_area(hill(1000, 0.3, 0.26, 3), top, base, "o-faint")
+                + frc_area(hill(1000, 0.78, 0.26, 3), top, base)
+                + text(FX0 + 4, top - 22, "THE INTENSITY CHANGES", "o-title", "start")
+                + legend(FX1 - 150, top - 26, [("o-swatch-faint", "quiet"), ("o-swatch", "intense")]))
+
+    def width(top, base):
+        return (frc_area(hill(1000, 0.62, 0.1, 3), top, base, "o-faint")
+                + frc_area(hill(1000, 0.62, 0.42, 3), top, base)
+                + text(FX0 + 4, top - 22, "THE SHAPE OR WIDTH CHANGES", "o-title", "start")
+                + legend(FX1 - 150, top - 26, [("o-swatch-faint", "narrow"), ("o-swatch", "wide")]))
+    body, places, h = panels_frc([intensity, width], h=230, gap=90, top0=64)
+    return svg(h, body, places, label="Two pairs of bands. The intensity changes: a quiet band, faint, and an intense one. The shape or width changes: a narrow band, faint, and a wide one")
 
 
 def frc_sum():
-    a = hill(500, 0.36, 0.2, 3)
-    b = hill(1400, 0.36, 0.2, 3)
-    rows = [("first sound, x", [a], None), ("second sound, x", [b], None), ("together", [a, b], True)]
-    out, places = [], []
-    h, gap, top0 = 70, 34, 28
-    for i, (name, fns, both) in enumerate(rows):
-        top = top0 + i * (h + gap)
-        base = top + h
-        places.append((top, base))
-        out.append(frc_frame(top, base, ticks=(i == 2), loud=(i == 0)))
-        out.append(text(X1, top + 2, name, "ed-label", "end"))
-        if both:
-            out.append(frc_area(a, top, base, "ed-spec-dim"))
-            out.append(frc_area(b, top, base, "ed-spec-dim"))
-            out.append(frc_area(lambda f: a(f) + b(f), top, base))
-            fx = math.sqrt(500 * 1400)
-            yy = base - (a(fx) + b(fx)) * h
-            out.append(text(fx and x_of(fx), yy - 10, "the overlap: x + x = 2x", "ed-accent"))
-        else:
-            out.append(frc_area(fns[0], top, base))
-        if i < 2:
-            out.append('<text class="ed-plus" x="%s" y="%s" text-anchor="middle">%s</text>' % (n(X0 - 30), n(base + gap / 2 + 8), "+" if i == 0 else "="))
-    return svg(top0 + 3 * h + 2 * gap + 52, "".join(out), places,
-               label="Two bands, each of intensity x, one round 500 hertz and one round 1400. Together their overlap adds up: x plus x is 2x")
+    """Two sounds of intensity x, and the two together: where they overlap
+    they add up, louder (the owner: "remove the plus and equal sign")."""
+    a = hill(620, 0.36, 0.17, 3)
+    b = hill(1150, 0.36, 0.17, 3)
+
+    def level(top, base, v, say):
+        y = base - v * (base - top)
+        return ('<path class="o-lead" d="M%s %s H%s"/>' % (FX0, n(y), FX1)
+                + text(FX1 + 8, y + 5, say, "o-call", "start"))
+
+    def one(fn, say):
+        return lambda top, base: (level(top, base, 0.36, "x") + frc_area(fn, top, base)
+                                  + text(FX0 + 4, top - 22, say, "o-title", "start"))
+
+    def both(top, base):
+        fx = math.sqrt(620 * 1150)
+        peak = a(fx) + b(fx)
+        return (level(top, base, 0.36, "x") + level(top, base, 0.72, "2x")
+                + frc_area(a, top, base, "o-faint") + frc_area(b, top, base, "o-faint")
+                + frc_area(lambda f: a(f) + b(f), top, base)
+                + text(FX0 + 4, top - 22, "TOGETHER", "o-title", "start")
+                + text(x_of(1500), base - 0.54 * (base - top) + 5, "← where they overlap: louder", "o-call", "start"))
+    body, places, h = panels_frc([one(a, "THE FIRST SOUND · INTENSITY X"), one(b, "THE SECOND SOUND · INTENSITY X"), both],
+                                 h=220, gap=74, top0=64)
+    return svg(h, body, places,
+               label="Two bands, each of intensity x, one round 620 hertz and one round 1150. Together, where they overlap, they add up and are louder, nearly 2x")
 
 
-# --------------------------------------------------------------- ORC frames
+# ---------------------------------------------------------- the ORC's frame
 XT = [-8192, -2048, -256, -32, 0, 32, 256, 2048, 8192]
 
 
-def orc_frame(top, base, labels=True, ticks=True, ai=True, words=True, small=False):
-    out = ['<path class="ed-axis" d="M%s %s H%s"/>' % (OX0, base, OX1)]
-    out.append('<path class="ed-axis orc-zero" d="M%s %s V%s"/>' % (n(OC), base, top - 8))
-    if ticks:
-        tk = []
-        for k in range(0, 14):
-            for s in (1, -1):
-                tk.append('<path d="M%s %s v4"/>' % (n(ox(s * 2 ** k)), base))
-        tk.append('<path d="M%s %s v6"/>' % (n(OC), base))
-        out.append('<g class="ed-ticks">' + "".join(tk) + "</g>")
-    if labels:
-        for v in XT:
-            out.append(text(ox(v), base + 17, ("−%d" % -v) if v < 0 else str(v), "ed-tiny"))
-        out.append(text(OX1 + 18, base + 17, "BD", "ed-tiny", "start"))
-    if words:
-        out.append(text(OX0, base + (34 if labels else 18), "← dark", "ed-small", "start"))
-        out.append(text(OC, base + (34 if labels else 18), "intermediate", "ed-small"))
-        out.append(text(OX1, base + (34 if labels else 18), "bright →", "ed-small", "end"))
-    if ai:
-        step = 20 if not small else 50
+def orc_frame(top, base, key, labels=True, words=True, grid=True, strip=True, lane=0):
+    """The Olfactory Response Curve's frame: AI % up the left, every 10% a
+    faint line; BD along the bottom with a tick for every doubling; the axis
+    at 0; and under it THE STRIP — the five stretches of the axis in their
+    regions' colours — then the numbers, then the words."""
+    out = []
+    if grid:
         for k in range(10, 101, 10):
             y = base - k / 100 * (base - top)
-            out.append('<path class="orc-tick" d="M%s %s h-4"/>' % (n(OC), n(y)))
-            if k % step == 0:
-                out.append(text(OC - 7, y + 3, "%d" % k, "ed-tiny", "end"))
-        out.append(text(OC + 6, top - 6, "AI %", "ed-tiny", "start"))
-    return "".join(out)
+            out.append('<path class="o-grid" d="M%s %s H%s"/>' % (OX0, n(y), OX1))
+    for k in range(0, 101, 20):
+        y = base - k / 100 * (base - top)
+        out.append(text(OX0 - 12, y + 4.5, "%d" % k, "o-num", "end"))
+    out.append(text(OX0 - 12, top - 18, "AI %", "o-word", "end"))
+    out.append('<path class="o-axis" d="M%s %s V%s"/>' % (OX0, base, top - 6))
+    out.append('<path class="o-axis" d="M%s %s H%s"/>' % (OX0, base, OX1))
+    out.append('<path class="o-zero" d="M%s %s V%s"/>' % (n(OC), base, top - 6))
+    tk = []
+    for k in range(0, 14):
+        for sgn in (1, -1):
+            tk.append('<path d="M%s %s v5"/>' % (n(ox(sgn * 2 ** k)), base))
+    tk.append('<path d="M%s %s v7"/>' % (n(OC), base))
+    out.append('<g class="o-ticks">' + "".join(tk) + "</g>")
+    y = base + 8
+    if strip:
+        for name, a, b, kind in PARTS:
+            out.append('<rect %s x="%s" y="%s" width="%s" height="6"/>' % (part_fill(kind, key), n(ox(a)), y, n(ox(b) - ox(a))))
+        y += 6
+    if labels:
+        for v in XT:
+            out.append(text(ox(v), y + 18, ("−%d" % -v) if v < 0 else str(v), "o-num"))
+        out.append(text(OX1 + 26, y + 18, "BD", "o-num", "start"))
+        y += 18
+    if words:
+        out.append(text(OX0, y + 26, "← dark", "o-word o-dark-ink", "start"))
+        out.append(text(OC, y + 26, "intermediate", "o-word o-mid-ink"))
+        out.append(text(OX1, y + 26, "bright →", "o-word o-bright-ink", "end"))
+        y += 26
+    return "".join(out), y
 
 
 def pts(ys, top, base):
     return [(oxu(u), base - y / 100 * (base - top)) for u, y in zip(US, ys)]
 
 
-def orc_curve(ys, top, base, cls="ed-spec", fill=True, whole=False):
+def orc_curve(ys, top, base, cls="o-curve", fill=True, whole=False):
     p = pts(ys, top, base)
-    # leave the flat zero either side off the line, so it does not sit on the
-    # axis — but a mean is drawn the whole way, every point worked out
     nz = [i for i, y in enumerate(ys) if y > 0.05]
     if not nz and not whole:
         return ""
@@ -518,7 +558,7 @@ def orc_curve(ys, top, base, cls="ed-spec", fill=True, whole=False):
     return out + '<path class="%s" d="%s"/>' % (cls, line)
 
 
-def shade(ys, a, b, top, base, cls="orc-shade"):
+def shade(ys, a, b, top, base, attr):
     """The area under ys from a to b BD, filled."""
     ua, ub = sorted((u_of(a), u_of(b)))
 
@@ -526,68 +566,116 @@ def shade(ys, a, b, top, base, cls="orc-shade"):
         return float(np.interp(u, US, ys))
     us = [ua] + [u for u in US if ua < u < ub] + [ub]
     line = " L".join("%s %s" % (n(oxu(u)), n(base - at(u) / 100 * (base - top))) for u in us)
-    return '<path class="%s" d="M%s %s L%s L%s %s Z"/>' % (cls, n(oxu(ua)), base, line, n(oxu(ub)), base)
+    return '<path %s d="M%s %s L%s L%s %s Z"/>' % (attr, n(oxu(ua)), base, line, n(oxu(ub)), base)
 
 
-def mark_at(bd, top, base, say, cls="orc-threshold"):
-    x = ox(bd)
-    return ('<path class="%s" d="M%s %s V%s"/>' % (cls, n(x), base + 4, top - 4) +
-            text(x, top - 10, say, "ed-accent"))
+def marks(items, top, base):
+    """Dashed lines up from the axis, each named in the lane over the graph —
+    never on a line: a name that would run into the one before goes a row up."""
+    out, placed = [], []
+    for v, say in items:
+        x = ox(v)
+        out.append('<path class="o-threshold" d="M%s %s V%s"/>' % (n(x), base + 4, top - 4))
+        if not say:
+            continue
+        wdt = 8 * len(say) + 10
+        row = 0
+        while any(abs(px - x) < (wdt + pw) / 2 and pr == row for px, pr, pw in placed):
+            row += 1
+        placed.append((x, row, wdt))
+        # a name at either end of the axis is set beside its line rather
+        # than over it, so it never runs past the frame into its numbers
+        if x - wdt / 2 < OX0 + 4:
+            out.append(text(x - 4, top - 12 - row * 20, say, "o-call", "start"))
+        elif x + wdt / 2 > OX1 - 4:
+            out.append(text(x + 4, top - 12 - row * 20, say, "o-call", "end"))
+        else:
+            out.append(text(x, top - 12 - row * 20, say, "o-call"))
+    return "".join(out)
 
 
-# ------------------------------------------------------------------ ORC: 1-5
-def orc_reflect():
+def orc_graph(key, ys=None, top=70, h=230, shades=(), marked=(), title=None, extra="", curve_cls="o-curve",
+              whole=False, behind=""):
+    """One Olfactory Response Curve on the template, at the size every one
+    is drawn at."""
+    base = top + h
+    frame, y = orc_frame(top, base, key)
+    out = [behind, frame]
+    for a, b, attr in shades:
+        out.append(shade(ys, a, b, top, base, attr))
+    if ys is not None:
+        out.append(orc_curve(ys, top, base, curve_cls, fill=not shades, whole=whole))
+    out.append(marks(marked, top, base))
+    if title:
+        out.append(text(OX1, 22, title, "o-title", "end"))
+    out.append(extra)
+    return "".join(out), y, base
+
+
+def overlap_zones(key, top, base, words=False, y_word=None):
+    """The two overlaps as hatched columns behind a graph."""
     out = []
-    # the positive axis alone, as sound has it: 0 to 8192, dark at the low end
-    y1 = 58
-    xa, xb = OC - 4, OX1
-    out.append(text(OX0, 22, "before: one side, as in sound", "ed-label", "start"))
-    out.append('<path class="ed-axis" d="M%s %s H%s"/>' % (n(OX0 + 60), y1, OX1))
+    for a, b, kind in [(-256, -32, "dm"), (32, 256, "bm")]:
+        out.append('<rect %s class="o-zone" x="%s" y="%s" width="%s" height="%s"/>' % (
+            part_fill(kind, key), n(ox(a)), top, n(ox(b) - ox(a)), base - top))
+    return "".join(out)
 
-    def half(v):  # 0..8192 across the whole width (cube root)
-        return OX0 + 60 + (u_of(v) if v > 0 else 0) * (OX1 - OX0 - 60)
-    for k in [0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]:
-        out.append('<path class="orc-tick" d="M%s %s v-5"/>' % (n(half(k)), y1))
-    for k in [0, 64, 512, 4096, 8192]:
-        out.append(text(half(k), y1 + 15, str(k), "ed-tiny"))
-    out.append(text(half(0), y1 + 32, "dark here: low on the positive scale", "ed-small", "start"))
-    out.append(text(OX1, y1 - 12, "bright", "ed-small", "end"))
-    # the mirror
-    y2 = 170
-    out.append(text(OX0, y2 - 60, "after: reflected through 0", "ed-label", "start"))
-    out.append('<path class="ed-axis" d="M%s %s H%s"/>' % (OX0, y2, OX1))
-    out.append('<path class="ed-axis orc-zero" d="M%s %s V%s"/>' % (n(OC), y2 + 6, y2 - 44))
-    for k in [2 ** j for j in range(14)]:
-        for s in (1, -1):
-            out.append('<path class="orc-tick" d="M%s %s v-5"/>' % (n(ox(s * k)), y2))
-    for k in [64, 512, 4096, 8192]:
-        out.append(text(ox(k), y2 + 15, str(k), "ed-tiny"))
-        out.append(text(ox(-k), y2 + 15, "−%d" % k, "ed-tiny"))
-    for k in [64, 512, 4096]:
-        xa, xb = ox(-k), ox(k)
-        out.append('<path class="orc-mirror" d="M%s %s Q%s %s %s %s"/>' % (
-            n(xa), y2 - 8, n(OC), n(y2 - 8 - 0.16 * (xb - xa)), n(xb), y2 - 8))
-    out.append(text(OC, y2 + 15, "0", "ed-tiny"))
-    out.append(text(OX0, y2 + 34, "← dark: now the negative values", "ed-accent", "start"))
-    out.append(text(OC, y2 + 52, "intermediate: 0", "ed-small"))
-    out.append(text(OX1, y2 + 34, "bright: the positive →", "ed-accent", "end"))
-    return svg(y2 + 64, "".join(out),
-               label="Before: one axis from 0 to 8192, dark at its low end and bright at its high end. After: the axis reflected through 0, from minus 8192 to 8192, the dark now on the negative side, intermediate at 0 and bright on the positive side")
+
+# ------------------------------------------------------------ ORC: 1 to 5
+def orc_reflect():
+    """The frequency curve's own axis, 20 to 20000 Hz, reflected so the deep
+    end is the far negative: dark on the left, intermediate at 0, bright on
+    the right."""
+    key = "rf"
+    y = 170
+    gap = 46                          # from 0 to ±20 Hz, either side
+    half = OH - gap
+
+    def at(f):
+        u = math.log10(abs(f) / F0) / math.log10(F1 / F0)
+        return OC + math.copysign(gap + u * half, f)
+    out = [text(OX0, 34, "THE X AXIS OF A FREQUENCY RESPONSE CURVE, REFLECTED", "o-title", "start")]
+    # the regions, as a band of colour under the axis
+    out.append('<defs><linearGradient id="%s-g" x1="0" x2="1"><stop offset="0" class="o-stop-dark"/>'
+               '<stop offset="0.5" class="o-stop-mid"/><stop offset="1" class="o-stop-bright"/></linearGradient></defs>' % key)
+    out.append('<rect x="%s" y="%s" width="%s" height="12" rx="3" fill="url(#%s-g)"/>' % (OX0, y + 52, OX1 - OX0, key))
+    out.append('<path class="o-axis" d="M%s %s H%s"/>' % (OX0, y, OX1))
+    out.append('<path class="o-zero" d="M%s %s V%s"/>' % (n(OC), y + 8, y - 60))
+    minor = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
+    for f in minor:
+        for sgn in (1, -1):
+            out.append('<path class="o-tick" d="M%s %s v-8"/>' % (n(at(sgn * f)), y))
+    for f, say in [(20, "20"), (200, "200"), (2000, "2k"), (20000, "20k")]:
+        out.append(text(at(f), y + 26, say, "o-num"))
+        out.append(text(at(-f), y + 26, "−" + say, "o-num"))
+    out.append(text(OC, y + 26, "0", "o-num"))
+    out.append(text(OX1 + 26, y + 26, "Hz", "o-num", "start"))
+    out.append(text(OX0, y + 96, "dark: the negative values", "o-word o-dark-ink", "start"))
+    out.append(text(OC, y + 96, "intermediate: 0", "o-word o-mid-ink"))
+    out.append(text(OX1, y + 96, "bright: the positive values", "o-word o-bright-ink", "end"))
+    out.append(text(at(-2000), y - 30, "the deep end, now on the far left", "o-word", "middle"))
+    out.append(text(at(2000), y - 30, "the bright end, on the right", "o-word", "middle"))
+    return svg(y + 130, "".join(out),
+               label="A frequency response curve's axis from minus 20000 to 20000 hertz: the dark on the negative side, intermediate at 0 and the bright on the positive side")
 
 
 def orc_scales():
+    """The same values spaced three ways; every one says its number when it
+    is pointed at."""
     out = []
-    rows = [("Log-spaced: every tick doubles", "log"), ("Linear: true distances", "lin"), ("My version", "mine")]
+    rows = [("LOGARITHMIC REPRESENTATION", "log"), ("LINEAR: TRUE DISTANCES", "lin"),
+            ("A VISUALLY APPEALING INTERMEDIATE", "mine")]
     vals = [2 ** k for k in range(0, 14)]
+    gap = 130
     for i, (name, how) in enumerate(rows):
-        y = 52 + i * 84
-        out.append(text(OX0, y - 26, name, "ed-label" if how != "mine" else "ed-label orc-mine", "start"))
-        out.append('<path class="ed-axis" d="M%s %s H%s"/>' % (OX0, y, OX1))
+        y = 74 + i * gap
+        out.append(text(OX0, y - 34, name, "o-title" + (" o-mid-ink" if how == "mine" else ""), "start"))
+        out.append('<path class="o-axis" d="M%s %s H%s"/>' % (OX0, y, OX1))
 
         def at(v):
             if v == 0:
                 return OC
-            s = 1 if v > 0 else -1
+            sgn = 1 if v > 0 else -1
             a = abs(v)
             if how == "log":
                 u = (math.log2(a) + 1) / 14
@@ -595,154 +683,161 @@ def orc_scales():
                 u = a / 8192
             else:
                 u = u_of(a)
-            return OC + s * u * OH
+            return OC + sgn * u * OH
         for v in vals:
-            for s in (1, -1):
-                cls = "orc-dot-mine" if how == "mine" else "orc-dot"
-                out.append('<circle class="%s" cx="%s" cy="%s" r="2.3"/>' % (cls, n(at(s * v)), y))
-        out.append('<circle class="orc-dot-zero" cx="%s" cy="%s" r="3.4"/>' % (n(OC), y))
-        shown = {"log": [1, 16, 256, 8192], "lin": [1024, 2048, 4096, 8192], "mine": [32, 256, 2048, 8192]}[how]
+            for sgn in (1, -1):
+                x = at(sgn * v)
+                say = ("−%d" % v) if sgn < 0 else str(v)
+                out.append('<g class="orc-node" tabindex="0" data-value="%s"><title>%s</title>'
+                           '<circle class="orc-node-hit" cx="%s" cy="%s" r="9"/>'
+                           '<circle class="%s" cx="%s" cy="%s" r="4"/></g>'
+                           % (say, say, n(x), y, "o-dot-mine" if how == "mine" else "o-dot", n(x), y))
+        out.append('<g class="orc-node" tabindex="0" data-value="0"><title>0</title><circle class="orc-node-hit" cx="%s" cy="%s" r="9"/>'
+                   '<circle class="o-dot-zero" cx="%s" cy="%s" r="5.5"/></g>' % (n(OC), y, n(OC), y))
+        shown = {"log": [1, 16, 256, 8192], "lin": [2048, 4096, 8192], "mine": [32, 256, 2048, 8192]}[how]
         for v in shown:
-            out.append(text(at(v), y + 17, str(v), "ed-tiny"))
-            out.append(text(at(-v), y + 17, "−%d" % v, "ed-tiny"))
-        out.append(text(OC, y + 17, "0", "ed-tiny"))
+            out.append(text(at(v), y + 28, str(v), "o-num"))
+            out.append(text(at(-v), y + 28, "−%d" % v, "o-num"))
+        out.append(text(OC, y + 28, "0", "o-num"))
         if how == "lin":
-            out.append(text(OC, y + 34, "here, ±1 to ±512 all stand within a few pixels of 0", "ed-small"))
-    return svg(52 + 2 * 84 + 40, "".join(out),
-               label="The same values, plus and minus 1 to 8192, on three rulers: log-spaced, where every tick doubles and they stand evenly; linear, where they crowd at 0; and my version, the cube root, in between")
+            out.append(text(OC, y + 54, "here, ±1 to ±512 all stand within a few pixels of 0", "o-word"))
+    return svg(74 + 2 * gap + 60, "".join(out),
+               label="The same values, plus and minus 1 to 8192, on three rulers: logarithmic, where they stand evenly; linear, where they crowd at 0; and a visually appealing intermediate, the cube root")
 
 
 def orc_axes():
-    top, base = 36, 236
-    out = [orc_frame(top, base, words=True)]
-    for k in range(10, 101, 10):
-        y = base - k / 100 * (base - top)
-        out.append('<path class="orc-grid" d="M%s %s H%s"/>' % (OX0, n(y), OX1))
-    out.append(text(OX1, top + 16, "each 10% up: ten times the intensity", "ed-small", "end"))
-    out.append(text(OX1, base - 10, "each step along: ×2", "ed-small", "end"))
-    return svg(base + 50, "".join(out),
-               label="The new axes. Along the bottom, Bright Dark units from minus 8192 to 8192, every tick double the one before, spaced by my version. Going up at 0, Arbitrary Intensity from 0 to 100 percent in steps of 10, each ten times the one under it")
-
-
-def region_bars(y0, small=False):
-    """The three regions as bars under an axis, their overlaps marked."""
-    out = []
-    rows = [("dark", -8192, -32, 0), ("intermediate", -256, 256, 1), ("bright", 32, 8192, 0)]
-    for name, a, b, lvl in rows:
-        y = y0 + lvl * 16
-        out.append('<path class="orc-region orc-region-%s" d="M%s %s H%s"/>' % (name, n(ox(a)), n(y), n(ox(b))))
-        out.append('<path class="orc-region-end" d="M%s %s v-5 M%s %s v-5"/>' % (n(ox(a)), n(y + 2.5), n(ox(b)), n(y + 2.5)))
-    return "".join(out)
+    key = "ax"
+    top, h = 70, 280
+    body, y, base = orc_graph(key, top=top, h=h)
+    out = [body]
+    # one step along: ×2
+    xa, xb = ox(256), ox(512)
+    out.append('<path class="o-brace" d="M%s %s v-8 H%s v8"/>' % (n(xa), base - 16, n(xb)))
+    out.append(text((xa + xb) / 2, base - 32, "one step: ×2", "o-call"))
+    # one step up: ×10
+    ya, yb = base - 0.4 * h, base - 0.5 * h
+    out.append('<path class="o-brace" d="M%s %s h8 V%s h-8"/>' % (OX0 + 14, n(ya), n(yb)))
+    out.append(text(OX0 + 32, (ya + yb) / 2 + 5, "10% up: ten times the intensity", "o-call", "start"))
+    out.append(text(OX1, 22, "BRIGHT DARK UNITS ALONG · ARBITRARY INTENSITY UP", "o-title", "end"))
+    return svg(y + 24, "".join(out), defs=hatches(key),
+               label="The new axes. Along the bottom, Bright Dark units from minus 8192 to 8192, every tick double the one before. Going up, Arbitrary Intensity from 0 to 100 percent in steps of 10, each ten times the one under it")
 
 
 def orc_thresholds():
-    top, base = 30, 150
-    out = [orc_frame(top, base, ai=False, words=False)]
-    y0 = base + 40
-    out.append(region_bars(y0))
-    out.append(text(ox(-1100), y0 - 10, "dark: −8192 to −32 · 8 steps", "ed-accent"))
-    out.append(text(OC, y0 + 36, "intermediate: −256 to 256 · 18 steps", "ed-accent"))
-    out.append(text(ox(1100), y0 - 10, "bright: 32 to 8192 · 8 steps", "ed-accent"))
-    for a, b in [(-256, -32), (32, 256)]:
-        out.append('<rect class="orc-overlap" x="%s" y="%s" width="%s" height="%s"/>' % (
-            n(ox(a)), top, n(ox(b) - ox(a)), base - top))
-    out.append(text(ox(-90), top + 14, "overlap", "ed-tiny"))
-    out.append(text(ox(90), top + 14, "overlap", "ed-tiny"))
-    for v in (-256, -32, 32, 256):
-        out.append('<path class="orc-threshold" d="M%s %s V%s"/>' % (n(ox(v)), top, base))
-    return svg(y0 + 50, "".join(out),
+    key = "th"
+    top, base = 40, 250
+    out = [overlap_zones(key, top, base)]
+    rows = [("dark", -8192, -32, "dark", "dark: −8192 to −32 · 8 steps", "right"),
+            ("intermediate", -256, 256, "mid", "intermediate: −256 to 256 · 18 steps", "right"),
+            ("bright", 32, 8192, "bright", "bright: 32 to 8192 · 8 steps", "left")]
+    for i, (name, a, b, kind, say, side) in enumerate(rows):
+        yy = top + 26 + i * 62
+        out.append('<rect %s x="%s" y="%s" width="%s" height="22" rx="3"/>' % (part_fill(kind, key), n(ox(a)), yy, n(ox(b) - ox(a))))
+        if side == "right":
+            out.append(text(ox(b) + 12, yy + 16, say, "o-word o-%s-ink" % kind, "start"))
+        else:
+            out.append(text(ox(a) - 12, yy + 16, say, "o-word o-%s-ink" % kind, "end"))
+    out.append('<path class="o-axis" d="M%s %s H%s"/>' % (OX0, base, OX1))
+    for k in range(0, 14):
+        for sgn in (1, -1):
+            out.append('<path class="o-tick" d="M%s %s v6"/>' % (n(ox(sgn * 2 ** k)), base))
+    for v in XT:
+        out.append(text(ox(v), base + 24, ("−%d" % -v) if v < 0 else str(v), "o-num"))
+    out.append(text(OX1 + 26, base + 24, "BD", "o-num", "start"))
+    # the overlaps named under the axis, in a row of their own
+    for a, b, say, anchor in [(-256, -32, "dark–intermediate overlap", "end"), (32, 256, "bright–intermediate overlap", "start")]:
+        cx = (ox(a) + ox(b)) / 2
+        out.append('<path class="o-lead" d="M%s %s V%s"/>' % (n(cx), base + 32, base + 48))
+        out.append(text(cx + (8 if anchor == "start" else -8), base + 62, say, "o-word", anchor))
+    return svg(base + 80, "".join(out), defs=hatches(key),
                label="The thresholds. Dark from minus 8192 to minus 32, eight steps; bright from 32 to 8192, eight steps; intermediate from minus 256 to 256, eighteen steps. Between minus 256 and minus 32, and between 32 and 256, intermediate overlaps the dark and the bright")
 
 
+def hot(say, body, cls=""):
+    """Something in a diagram that says what it is when pointed at."""
+    return ('<g class="orc-hot%s" tabindex="0" data-explain="%s"><title>%s</title>%s</g>'
+            % ((" " + cls) if cls else "", esc(say), esc(say), body))
+
+
 def orc_final():
-    top, base = 36, 236
-    out = [orc_frame(top, base)]
-    y0 = base + 58
-    out.append(region_bars(y0))
-    out.append(text(ox(-1100), y0 - 10, "dark", "ed-accent"))
-    out.append(text(OC, y0 + 32, "intermediate", "ed-accent"))
-    out.append(text(ox(1100), y0 - 10, "bright", "ed-accent"))
+    key = "fn"
+    top, h = 70, 280
+    base = top + h
+    body, y, _ = orc_graph(key, top=top, h=h, behind=overlap_zones(key, top, base))
+    out = [body]
     out.append(hot("The X axis: Bright Dark units (BD). Negative is dark, positive is bright, 0 is intermediate. "
                    "Every step along doubles the BD: one step darker or brighter.",
-                   '<path class="orc-hot-line" d="M%s %s H%s"/><rect class="orc-hot-pad" x="%s" y="%s" width="%s" height="24"/>'
+                   '<path class="orc-hot-line" d="M%s %s H%s"/><rect class="orc-hot-pad" x="%s" y="%s" width="%s" height="44"/>'
                    % (OX0, base, OX1, OX0, base - 4, OX1 - OX0)))
     out.append(hot("The Y axis: Arbitrary Intensity (AI), as a percentage. Like the decibel, each 10% up is ten "
                    "times the intensity, so 40% to 60% is ten times harder than 40% to 50%.",
-                   '<path class="orc-hot-line" d="M%s %s V%s"/><rect class="orc-hot-pad" x="%s" y="%s" width="30" height="%s"/>'
-                   % (n(OC), base, top - 8, n(OC - 26), top - 12, base - top + 12)))
-    out.append(hot("The dark region: from −8192 to −32 BD, eight steps.",
-                   '<rect class="orc-hot-pad" x="%s" y="%s" width="%s" height="18"/>' % (n(ox(-8192)), y0 - 18, n(ox(-32) - ox(-8192)))))
-    out.append(hot("The intermediate region: from −256 to 256 BD, eighteen steps. It overlaps the dark and the bright on purpose: "
-                   "the regions bleed into one another.",
-                   '<rect class="orc-hot-pad" x="%s" y="%s" width="%s" height="34"/>' % (n(ox(-256)), y0 + 6, n(ox(256) - ox(-256)))))
-    out.append(hot("The bright region: from 32 to 8192 BD, eight steps.",
-                   '<rect class="orc-hot-pad" x="%s" y="%s" width="%s" height="18"/>' % (n(ox(32)), y0 - 18, n(ox(8192) - ox(32)))))
-    for v, say in [(-256, "−256 BD: where the absolutely dark ends and the dark-intermediate overlap begins."),
-                   (-32, "−32 BD: where the dark ends and the absolutely intermediate begins."),
-                   (32, "32 BD: where the bright begins and the absolutely intermediate ends."),
-                   (256, "256 BD: where the bright-intermediate overlap ends and the absolutely bright begins.")]:
-        out.append(hot(say, '<path class="orc-threshold" d="M%s %s V%s"/><rect class="orc-hot-pad" x="%s" y="%s" width="10" height="%s"/>'
-                       % (n(ox(v)), top, base, n(ox(v) - 5), top, base - top)))
-    out.append(hot("±8192 BD (2 to the 13th): the darkest and the brightest the graph goes.",
-                   '<rect class="orc-hot-pad" x="%s" y="%s" width="30" height="18"/><rect class="orc-hot-pad" x="%s" y="%s" width="30" height="18"/>'
-                   % (n(ox(-8192) - 15), base + 5, n(ox(8192) - 15), base + 5)))
-    return svg(y0 + 44, "".join(out), cls="orc-explained",
-               label="The Olfactory Response Curve: Bright Dark units from minus 8192 to 8192 along the bottom, Arbitrary Intensity from 0 to 100 percent going up at 0, and under it the dark, intermediate and bright regions with their overlaps")
+                   '<path class="orc-hot-line" d="M%s %s V%s"/><rect class="orc-hot-pad" x="%s" y="%s" width="56" height="%s"/>'
+                   % (OX0, base, top - 6, OX0 - 50, top - 30, h + 30)))
+    for (a, b, kind, say) in [(-8192, -256, "dark", "Absolutely dark: from −8192 to −256 BD, where only the dark region reaches."),
+                              (-256, -32, "dm", "The dark-intermediate overlap: from −256 to −32 BD, where the dark and the intermediate bleed into one another."),
+                              (-32, 32, "mid", "Absolutely intermediate: from −32 to 32 BD."),
+                              (32, 256, "bm", "The bright-intermediate overlap: from 32 to 256 BD, where the intermediate and the bright bleed into one another."),
+                              (256, 8192, "bright", "Absolutely bright: from 256 to 8192 BD, where only the bright region reaches.")]:
+        out.append(hot(say, '<rect class="orc-hot-pad" x="%s" y="%s" width="%s" height="%s"/>' % (n(ox(a)), top, n(ox(b) - ox(a)), h)))
+    return svg(y + 24, "".join(out), cls="orc-explained", defs=hatches(key),
+               label="The Olfactory Response Curve: Bright Dark units from minus 8192 to 8192 along the bottom, Arbitrary Intensity from 0 to 100 percent going up, the dark, intermediate and bright regions in their colours and their overlaps hatched")
 
 
 # ------------------------------------------------------------- application
 def dior(which):
-    top, base = 36, 196
+    key = "d" + which[0]
     if which == "cologne":
-        ys = band_bd(256, 7000, 78)
-        say, at = "Dior Homme Cologne", 1600
+        ys, say, at = band_bd(256, 7000, 78), "Dior Homme Cologne", 1500
     else:
-        ys = band_bd(-7000, -256, 70)
-        say, at = "Dior Homme Parfum", -1600
-    out = orc_frame(top, base) + orc_curve(ys, top, base)
-    out += text(ox(at), base - float(np.interp(u_of(at), US, ys)) / 100 * (base - top) - 10, say, "ed-accent")
-    return svg(base + 46, out, label="The Olfactory Response Curve of %s: a band from %s" % (
+        ys, say, at = band_bd(-7000, -256, 70), "Dior Homme Parfum", -1500
+    top, h = 70, 240
+    body, y, base = orc_graph(key, ys, top=top, h=h)
+    yv = base - float(np.interp(u_of(at), US, ys)) / 100 * h
+    body += text(ox(at), yv - 18, say, "o-call")
+    return svg(y + 24, body, defs=hatches(key), label="The Olfactory Response Curve of %s: a band from %s" % (
         say, "256 to 7000 BD, bright, and nothing dark" if which == "cologne" else "minus 7000 to minus 256 BD, dark, and nothing bright"))
 
 
-def pinned(ys, notes, top, base, rows=3, faint=None):
-    """A curve with its notes let down under it as labels on thin lines."""
-    out = [orc_frame(top, base, labels=True, words=False)]
-    out.append(orc_curve(ys, top, base))
-    lane = base + 30
-    placed = []   # (x, row)
-    items = sorted(notes, key=lambda t: t[1])
-    for name, bd, *rest in items:
+def pinned(key, ys, notes):
+    """A curve with its notes let down under it as labels on thin lines, in
+    rows with room between them."""
+    top, h = 56, 240
+    base = top + h
+    frame, y = orc_frame(top, base, key)
+    out = [frame, orc_curve(ys, top, base)]
+    lane = y + 30
+    placed = []
+    for name, bd, *rest in sorted(notes, key=lambda t: t[1]):
         x = ox(bd)
-        wdt = 6.4 * len(name) + 10
+        wdt = 8.2 * len(name) + 16
         row = 0
-        while any(abs(px - x) < (wdt + pw) / 2 + 4 and pr == row for px, pr, pw in placed):
+        while any(abs(px - x) < (wdt + pw) / 2 + 10 and pr == row for px, pr, pw in placed):
             row += 1
         placed.append((x, row, wdt))
-        yv = base - float(np.interp(u_of(bd), US, ys)) / 100 * (base - top)
-        ly = lane + 14 + row * 20
+        yv = base - float(np.interp(u_of(bd), US, ys)) / 100 * h
+        ly = lane + 18 + row * 30
         dashed = bool(rest and rest[0] == "dashed")
-        out.append('<path class="orc-pin%s" d="M%s %s V%s"/>' % (" orc-pin-dashed" if dashed else "", n(x), n(yv), n(ly - 10)))
-        out.append('<circle class="orc-pin-head" cx="%s" cy="%s" r="2.4"/>' % (n(x), n(yv)))
-        out.append(text(x, ly, name, "ed-small orc-pin-name" + (" orc-pin-say" if dashed else "")))
+        # the line goes down to the axis, and on from under the axis's
+        # numbers and words to the name: never across a word
+        cls = "orc-pin%s" % (" orc-pin-dashed" if dashed else "")
+        out.append('<path class="%s" d="M%s %s V%s M%s %s V%s"/>' % (cls, n(x), n(yv), base, n(x), n(y + 10), n(ly - 14)))
+        out.append('<circle class="orc-pin-head" cx="%s" cy="%s" r="3"/>' % (n(x), n(yv)))
+        out.append(text(x, ly, name, "o-word orc-pin-name" + (" orc-pin-say" if dashed else "")))
     deepest = max(r for _, r, _ in placed)
-    out.append(text(OX0, base + 17, "", "ed-tiny"))
-    return "".join(out), lane + 14 + deepest * 20 + 28
+    return "".join(out), lane + 18 + deepest * 30 + 24
 
 
 def naxos():
-    ys = CURVES["naxos"]
     notes = [(nm, place("naxos", px)) for nm, px in NAXOS_NOTES]
-    body, h = pinned(ys, notes, 30, 190)
-    return svg(h, body, label="Xerjoff Naxos on the Olfactory Response Curve: a broad hill across the middle, darker on the left with tobacco leaf, tonka bean, vanilla, honey and cinnamon, and brighter on the right with jasmine sambac, cashmeran, lavender, bergamot and lemon")
+    body, h = pinned("nx", CURVES["naxos"], notes)
+    return svg(h, body, defs=hatches("nx"), label="Xerjoff Naxos on the Olfactory Response Curve: a broad hill across the middle, darker on the left with tobacco leaf, tonka bean, vanilla, honey and cinnamon, and brighter on the right with jasmine sambac, cashmeran, lavender, bergamot and lemon")
 
 
 def black_sea():
-    ys = CURVES["black-sea"]
     notes = [(nm, place("black-sea", px)) for nm, px in BLACK_SEA_NOTES]
     notes.append(("ambroxan", bd_of(0.7), "dashed"))
-    body, h = pinned(ys, notes, 30, 190)
-    return svg(h, body, label="Black Sea by Lorenzo Pazzaglia on the Olfactory Response Curve: a tall hill on the dark side with salt, ambergris, the ozonic, watery and sea notes, oakmoss, algae, patchouli and white musk; a middle height round ylang-ylang and orange blossom; and a low hill on the bright side with myrtle and bergamot, its upper end the ambroxan")
+    body, h = pinned("bs", CURVES["black-sea"], notes)
+    return svg(h, body, defs=hatches("bs"), label="Black Sea by Lorenzo Pazzaglia on the Olfactory Response Curve: a tall hill on the dark side with salt, ambergris, the ozonic, watery and sea notes, oakmoss, algae, patchouli and white musk; a middle height round ylang-ylang and orange blossom; and a low hill on the bright side with myrtle and bergamot, its upper end the ambroxan")
 
 
 # ------------------------------------------------------------------ areas
@@ -750,26 +845,22 @@ def arbitrary():
     return np.clip(bump(-0.52, 58, 0.2) + bump(-0.08, 36, 0.12) + bump(0.5, 44, 0.16) + bump(-0.95, 9, 0.05), 0, 100)
 
 
-AUC_TOP, AUC_BASE = 62, 222
-
-
-def auc_graph(ys, shades, marks=(), say="Arbitrary curve", h=None, extra=""):
-    top, base = AUC_TOP, AUC_BASE
-    out = [orc_frame(top, base)]
-    for a, b, cls in shades:
-        out.append(shade(ys, a, b, top, base, cls))
-    out.append(orc_curve(ys, top, base, fill=False))
-    for item in marks:
-        v, s = item[0], item[1]
-        anchor = item[2] if len(item) > 2 else "middle"
-        x = ox(v)
-        out.append('<path class="orc-threshold" d="M%s %s V%s"/>' % (n(x), base + 4, top - 4))
-        if s:
-            dx = {"end": -3, "start": 3}.get(anchor, 0)
-            out.append(text(x + dx, top - 10, s, "ed-accent", anchor))
-    out.append(text(OX1, 18, say, "ed-label", "end"))
-    out.append(extra)
-    return svg(base + 46, "".join(out), label=say)
+def auc_graph(key, ys, shades, marked=(), title="Arbitrary curve", legend_items=None):
+    top, h = 96, 240
+    body, y, base = orc_graph(key, ys, top=top, h=h, shades=shades, marked=marked, title=title)
+    out = [body]
+    if legend_items:
+        x = OX0
+        yy = y + 34
+        for i, (attr, say) in enumerate(legend_items):
+            if x + 230 > OX1 + 40:
+                x = OX0
+                yy += 26
+            out.append('<rect %s x="%s" y="%s" width="22" height="12" rx="2"/>' % (attr, n(x), n(yy - 10)))
+            out.append(text(x + 30, yy + 1, say, "o-word", "start"))
+            x += 30 + 8.2 * len(say) + 26
+        y = yy + 6
+    return svg(y + 24, "".join(out), defs=hatches(key), label=title)
 
 
 def pct(a, b):
@@ -777,44 +868,70 @@ def pct(a, b):
 
 
 # ---------------------------------------------------------------- mean curve
-ZERO = 0.5      # AI% under which a curve is nothing there (orc.js keeps the same)
+# THE MEAN, worked out at EVERY WHOLE BD FROM −8192 TO 8192 (16,385 of them;
+# the owner, 2026-12-12: "i actually want you to do that for all BD values,
+# even despite the fact that the screen doesnt have them ... while keeping
+# error minimal"), and at the 561 points the graph is drawn with, by one rule
+# (orc.js keeps the same, and footnote 6 says it in words):
+#   * a layer is read at a BD along the straight line between the two drawn
+#     points either side of it (it is drawn as those points, so reading it
+#     any other way would be inventing it);
+#   * the layers' heights there are averaged, a layer at 0 left out (the
+#     owner's rule), a layer only just above 0 counting in proportion to its
+#     height, in full from SOFT, so a note rising from the axis eases into
+#     the average instead of halving it at once;
+#   * and that is smoothed by a bell SMOOTH drawn points wide (in the graph's
+#     own spacing), worked out by adding up KERNEL readings across it at
+#     every BD — exact for the bell, not rounded to the drawn points.
+SOFT = 10.0      # AI%: from here up a layer counts in full
+SMOOTH = 4.0     # the bell's width (sigma), in drawn points
+KERNEL = 41      # readings across the bell, ±3 sigma
+STEP_U = 2.0 / (N - 1)
+SIGMA_U = SMOOTH * STEP_U
+BD_ALL = np.arange(-8192, 8193)
 
 
-# THE MEAN, at every one of the N points from −8192 to 8192 (orc.js keeps
-# the same, and footnote 6 of the page says it in words):
-#   * at each point, the layers' heights there are averaged, and a layer
-#     that is 0 there is left out (the owner's rule);
-#   * a layer only just above 0 counts in proportion to its height, up to
-#     SOFT, so that a note's curve rising from the axis eases into the
-#     average instead of halving it at once — which made the mean jump
-#     wherever a note began or ended;
-#   * and the result is smoothed over its neighbours, a gentle bell SMOOTH
-#     points wide either way, so no jump is left.
-SOFT = 8.0       # AI%: from here up a layer counts in full
-SMOOTH = 2.0     # points: the smoothing bell's width (sigma)
-SMOOTH_REACH = 6
+def raw_mean_at(layers, u):
+    """The owner's average, softened at 0, at places u (any array)."""
+    uc = np.clip(u, -1, 1)
+    num = np.zeros_like(uc, dtype=float)
+    den = np.zeros_like(uc, dtype=float)
+    for ys in layers:
+        v = np.interp(uc, US, ys)
+        w = np.clip(v / SOFT, 0, 1)
+        num += w * v
+        den += w
+    return np.where(den > 1e-9, num / np.maximum(den, 1e-9), 0.0)
+
+
+def mean_at(layers, u):
+    d = np.linspace(-3 * SIGMA_U, 3 * SIGMA_U, KERNEL)
+    k = np.exp(-0.5 * (d / SIGMA_U) ** 2)
+    k /= k.sum()
+    vals = raw_mean_at(layers, u[:, None] + d[None, :])
+    return (vals * k[None, :]).sum(axis=1)
 
 
 def mean_of(layers):
-    stack = np.array(layers, dtype=float)
-    w = np.clip(stack / SOFT, 0, 1)
-    tot = (w * stack).sum(axis=0)
-    wt = w.sum(axis=0)
-    raw = np.where(wt > 1e-9, tot / np.maximum(wt, 1e-9), 0.0)
-    k = np.exp(-0.5 * (np.arange(-SMOOTH_REACH, SMOOTH_REACH + 1) / SMOOTH) ** 2)
-    k /= k.sum()
-    pad = np.pad(raw, SMOOTH_REACH, mode="edge")
-    return np.convolve(pad, k, mode="valid")
+    """The mean at the drawn points (what is drawn)."""
+    return mean_at(layers, US)
+
+
+def mean_every(layers):
+    """The mean at every whole BD from −8192 to 8192."""
+    u = np.sign(BD_ALL) * np.abs(BD_ALL) ** (1 / 3) / PMAX
+    return mean_at(layers, u)
 
 
 def mean_blank():
-    top, base = 30, 170
-    out = orc_frame(top, base, ai=True)
-    y = base + 56
-    out += '<rect class="orc-label-box" x="%s" y="%s" width="300" height="30" rx="2"/>' % (n(OC - 150), y)
-    out += text(OC - 138, y + 19, "note or accord:", "ed-small", "start")
-    out += '<path class="orc-label-line" d="M%s %s H%s"/>' % (n(OC - 22), y + 21, n(OC + 138))
-    return svg(y + 44, out, label="An empty Olfactory Response Curve, with a box under it to name the note or accord it is for")
+    key = "mb"
+    top, h = 56, 220
+    body, y, base = orc_graph(key, top=top, h=h)
+    yy = y + 30
+    body += '<rect class="orc-label-box" x="%s" y="%s" width="360" height="38" rx="3"/>' % (n(OC - 180), yy)
+    body += text(OC - 164, yy + 24, "note or accord:", "o-word", "start")
+    body += '<path class="orc-label-line" d="M%s %s H%s"/>' % (n(OC - 30), yy + 27, n(OC + 164))
+    return svg(yy + 62, body, defs=hatches(key), label="An empty Olfactory Response Curve, with a box under it to name the note or accord it is for")
 
 
 def kbump(uc, h, w):
@@ -828,141 +945,88 @@ SAMPLE_LAYERS = [("Vanilla", kbump(-0.42, 56, 0.34)),
                  ("Bergamot", kbump(0.55, 62, 0.28))]
 
 
-def mean_layers():
-    out, wd = [], 640
-    k = len(SAMPLE_LAYERS)
-    for i, (name, ys) in enumerate(SAMPLE_LAYERS):
-        dx, dy = i * 26, (k - 1 - i) * 26
-        top, base = 26 + dy, 150 + dy
-        g = ('<g class="orc-paper" transform="translate(%s 0)">' % dx +
-             '<rect class="orc-paper-sheet" x="%s" y="%s" width="%s" height="%s"/>' % (OX0 - 10, top - 18, OX1 - OX0 - 40, base - top + 44) +
-             '<path class="ed-axis" d="M%s %s H%s"/>' % (OX0, base, OX1 - 50) +
-             '<path class="ed-axis" d="M%s %s V%s"/>' % (n(OC - 25), base, top) +
-             text(OX0, top - 4, name, "ed-label", "start") + "</g>")
-        out.append(g)
-    # the last, in front, with its curve
-    name, ys = SAMPLE_LAYERS[-1]
-    return svg(220, "".join(out))
-
-
-def panels(items, h=150, gap=30, cls="ed-spec"):
-    """Curves one under another, each on the whole template — its ticks, its
-    numbers, its AI% — and named over its top left."""
+def stacked(key, items, h=200, gap=56, top0=44, cls="o-curve"):
+    """Curves one under another, each on the whole template, at full size,
+    named over its top left."""
     out = []
+    y0 = top0
     for i, (name, ys) in enumerate(items):
-        y0 = 18 + i * (h + gap)
-        top, base = y0 + 26, y0 + h - 34
-        last = i == len(items) - 1
-        out.append(orc_frame(top, base, labels=True, words=last, small=True))
+        top = y0 + 40
+        base = top + h
+        frame, y = orc_frame(top, base, key, words=(i == len(items) - 1))
+        out.append(frame)
         out.append(orc_curve(ys, top, base, cls))
-        out.append(text(OX0, y0 + 8, name, "ed-label", "start"))
-    return "".join(out), 18 + len(items) * (h + gap) - gap + 18
-
-
-def mean_layers2():
-    """Three ORCs, one for each note, side by side."""
-    out = []
-    cw = 196
-    for i, (name, ys) in enumerate(SAMPLE_LAYERS):
-        x0 = 14 + i * (cw + 14)
-        top, base = 34, 144
-        out.append('<rect class="orc-paper-sheet" x="%s" y="10" width="%s" height="170"/>' % (x0, cw))
-        c = x0 + cw / 2
-        hw = cw / 2 - 10
-        out.append('<path class="ed-axis" d="M%s %s H%s"/>' % (x0 + 10, base, x0 + cw - 10))
-        out.append('<path class="ed-axis" d="M%s %s V%s"/>' % (n(c), base, top - 4))
-        p = [(c + u * hw, base - y / 100 * (base - top)) for u, y in zip(US, ys)]
-        nz = [j for j, y in enumerate(ys) if y > 0.05]
-        a, b = nz[0], nz[-1]
-        line = "M" + " L".join("%s %s" % (n(x), n(y)) for x, y in p[a:b + 1])
-        out.append('<path class="ed-spec-fill" d="%s L%s %s L%s %s Z"/><path class="ed-spec" d="%s"/>' % (
-            line, n(p[b][0]), base, n(p[a][0]), base, line))
-        out.append(text(x0 + 12, 166, "note or accord:", "ed-tiny", "start"))
-        out.append(text(x0 + cw - 12, 166, name, "ed-accent", "end"))
-    return svg(190, "".join(out), label="Three Olfactory Response Curves, one for each note: vanilla on the dark side, iris in the middle and bergamot on the bright side")
+        out.append(text(OX0, y0 + 4, name, "o-title", "start"))
+        y0 = y + gap
+    return "".join(out), y0 - gap + 20
 
 
 def mean_layers3():
-    body, h = panels([("note or accord: " + name, ys) for name, ys in SAMPLE_LAYERS])
-    return svg(h, body, label="Three Olfactory Response Curves, one for each note, each with its increments: vanilla on the dark side, iris in the middle and bergamot on the bright side")
-
-
-def mean_average():
-    top, base = 36, 210
-    out = [orc_frame(top, base)]
-    for name, ys in SAMPLE_LAYERS:
-        out.append(orc_curve(ys, top, base, "ed-spec-dim"))
-    m = mean_of([ys for _, ys in SAMPLE_LAYERS])
-    out.append(orc_curve(m, top, base, "ed-spec", fill=False, whole=True))
-    # one X, and the Y of each curve there
-    u = -0.26
-    x = oxu(u)
-    vals = [float(np.interp(u, US, ys)) for _, ys in SAMPLE_LAYERS]
-    out.append('<path class="orc-threshold" d="M%s %s V%s"/>' % (n(x), base + 4, top - 2))
-    for (name, _), v in zip(SAMPLE_LAYERS, vals):
-        y = base - v / 100 * (base - top)
-        out.append('<circle class="orc-pin-head" cx="%s" cy="%s" r="3"/>' % (n(x), n(y)))
-        out.append(text(x - 8, y + 3, "%s %s" % (name, "%.0f%%" % v if v > 0.5 else "0"), "ed-tiny", "end"))
-    nz = [v for v in vals if v > 0.5]
-    mv = sum(nz) / len(nz)
-    y = base - mv / 100 * (base - top)
-    out.append('<circle class="orc-mean-dot" cx="%s" cy="%s" r="4"/>' % (n(x), n(y)))
-    out.append(text(x + 10, y + 4, "mean %.0f%%" % mv, "ed-accent", "start"))
-    MEAN_EXAMPLE.update(u=u, bd=bd_of(u), vals=vals, mean=mv)
-    out.append(text(OX1, 14, "the three notes, and their mean", "ed-label", "end"))
-    return svg(base + 46, "".join(out), label="The three notes' curves faintly, one place along the bottom marked on all three — vanilla, iris, and bergamot, which is 0 there — and the mean of those that are not 0 drawn bold")
+    body, h = stacked("ml", [("NOTE OR ACCORD: " + name.upper(), ys) for name, ys in SAMPLE_LAYERS], h=170)
+    return svg(h, body, defs=hatches("ml"), label="Three Olfactory Response Curves, one for each note: vanilla on the dark side, iris in the middle and bergamot on the bright side")
 
 
 MEAN_EXAMPLE = {}
 MEAN_DP = []
 
+
+def mean_average():
+    key = "ma"
+    top, h = 70, 260
+    base = top + h
+    frame, y = orc_frame(top, base, key)
+    out = [frame]
+    for name, ys in SAMPLE_LAYERS:
+        out.append(orc_curve(ys, top, base, "o-faint"))
+    m = mean_of([ys for _, ys in SAMPLE_LAYERS])
+    out.append(orc_curve(m, top, base, "o-curve", fill=False, whole=True))
+    # one X, and the Y of each curve there
+    u = -0.26
+    x = oxu(u)
+    vals = [float(np.interp(u, US, ys)) for _, ys in SAMPLE_LAYERS]
+    out.append('<path class="o-threshold" d="M%s %s V%s"/>' % (n(x), base + 4, top - 2))
+    for (name, ys) in SAMPLE_LAYERS:
+        j = int(np.argmax(ys))
+        out.append(text(oxu(US[j]), base - ys[j] / 100 * h - 12, name, "o-word"))
+    for (name, _), v in zip(SAMPLE_LAYERS, vals):
+        yv = base - v / 100 * h
+        out.append('<circle class="orc-pin-head" cx="%s" cy="%s" r="3.6"/>' % (n(x), n(yv)))
+    nz = [v for v in vals if v > 0.5]
+    mv = sum(nz) / len(nz)
+    yv = base - mv / 100 * h
+    out.append('<circle class="orc-mean-dot" cx="%s" cy="%s" r="5"/>' % (n(x), n(yv)))
+    # what is read at the line, written to the left of it, one under another
+    lines = ["%s %d%%" % (nm, round(v)) if v > 0.5 else "%s 0" % nm for (nm, _), v in zip(SAMPLE_LAYERS, vals)]
+    for i, say in enumerate(lines + ["mean %d%%" % round(mv)]):
+        out.append(text(x - 14, top + 16 + i * 22, say, "o-call" if i == len(lines) else "o-word", "end"))
+    MEAN_EXAMPLE.update(u=u, bd=bd_of(u), vals=vals, mean=mv)
+    out.append(text(OX1, 22, "THE THREE NOTES, AND THEIR MEAN", "o-title", "end"))
+    return svg(y + 24, "".join(out), defs=hatches(key), label="The three notes' curves faintly, one place along the bottom marked on all three — vanilla, iris, and bergamot, which is 0 there — and the mean of those that are not 0 drawn bold")
+
+
 DP_NOTES = [("chrysanthemums", "Chrysanthemums"), ("green-notes", "Green Notes"), ("violets", "Violets"),
             ("soil-tincture", "Soil Tincture"), ("incense", "Incense"), ("plum-tree", "Plum Tree")]
 
 
-def dp_notes_old():
-    out = []
-    cw, chh = 300, 150
-    for i, (key, name) in enumerate(DP_NOTES):
-        col, row = i % 2, i // 2
-        x0, y0 = 14 + col * (cw + 12), 8 + row * (chh + 16)
-        top, base = y0 + 30, y0 + chh - 30
-        c, hw = x0 + cw / 2, cw / 2 - 14
-        out.append('<rect class="orc-paper-sheet" x="%s" y="%s" width="%s" height="%s"/>' % (x0, y0, cw, chh))
-        out.append('<path class="ed-axis" d="M%s %s H%s"/>' % (n(c - hw), base, n(c + hw)))
-        out.append('<path class="ed-axis" d="M%s %s V%s"/>' % (n(c), base, top - 6))
-        ys = CURVES[key]
-        p = [(c + u * hw, base - y / 100 * (base - top) * 1.0) for u, y in zip(US, ys)]
-        nz = [j for j, y in enumerate(ys) if y > 0.05]
-        a, b = nz[0], nz[-1]
-        line = "M" + " L".join("%s %s" % (n(x), n(y)) for x, y in p[a:b + 1])
-        out.append('<path class="ed-spec-fill" d="%s L%s %s L%s %s Z"/><path class="ed-spec" d="%s"/>' % (
-            line, n(p[b][0]), base, n(p[a][0]), base, line))
-        out.append(text(x0 + 12, y0 + 18, name, "ed-label", "start"))
-        out.append(text(c - hw, base + 16, "dark", "ed-tiny", "start"))
-        out.append(text(c + hw, base + 16, "bright", "ed-tiny", "end"))
-    return svg(8 + 3 * (chh + 16), "".join(out),
-               label="De Profundis' six notes, each on an Olfactory Response Curve of its own, as the owner drew them: chrysanthemums, green notes, violets, soil tincture, incense and plum tree")
-
-
 def dp_notes():
-    """De Profundis' six notes, each on the whole template, as the owner drew
-    them (at their word: "add them to the template that you made for the
-    ORC. it shouldnt just be lines, add the increments and stuff")."""
-    body, h = panels([(name, CURVES[key]) for key, name in DP_NOTES])
-    return svg(h, body, label="De Profundis' six notes, each on an Olfactory Response Curve of its own with its increments, as the owner drew them: chrysanthemums, green notes, violets, soil tincture, incense and plum tree")
+    body, h = stacked("dp", [(name.upper(), CURVES[key]) for key, name in DP_NOTES], h=180, gap=64)
+    return svg(h, body, defs=hatches("dp"),
+               label="De Profundis' six notes, each on an Olfactory Response Curve of its own with its increments, as the owner drew them: chrysanthemums, green notes, violets, soil tincture, incense and plum tree")
 
 
 def dp_mean():
-    top, base = 36, 210
-    out = [orc_frame(top, base)]
-    for key, _ in DP_NOTES:
-        out.append(orc_curve(CURVES[key], top, base, "ed-spec-dim", fill=False))
+    key = "dm"
+    top, h = 70, 280
+    base = top + h
+    frame, y = orc_frame(top, base, key)
+    out = [frame]
+    for k, _ in DP_NOTES:
+        out.append(orc_curve(CURVES[k], top, base, "o-faint", fill=False))
     m = mean_of([CURVES[k] for k, _ in DP_NOTES])
     MEAN_DP[:] = list(m)
     out.append(orc_curve(m, top, base, whole=True))
-    out.append(text(OX1, 14, "De Profundis, the mean curve", "ed-label", "end"))
-    return svg(base + 46, "".join(out), label="De Profundis: its six notes' curves faintly, and their mean curve drawn over them")
+    out.append(text(OX1, 22, "DE PROFUNDIS · THE MEAN CURVE", "o-title", "end"))
+    return svg(y + 24, "".join(out), defs=hatches(key), label="De Profundis: its six notes' curves faintly, and their mean curve drawn over them")
 
 
 # --------------------------------------------------------------- the page
@@ -996,36 +1060,36 @@ def build():
     for key, label, a, b in REGIONS:
         nums["part-" + key] = "%.1f%%" % pct(A[key], total)
 
-    partition = [("abs-dark", -8192, -256, "orc-shade-1"), ("dark-mid", -256, -32, "orc-shade-2"),
-                 ("abs-mid", -32, 32, "orc-shade-3"), ("bright-mid", 32, 256, "orc-shade-2"),
-                 ("abs-bright", 256, 8192, "orc-shade-1")]
-    parts_extra = ""
-    for key, a, b, _ in partition:
-        mid = bd_of((u_of(a) + u_of(b)) / 2)
-        parts_extra += text(ox(mid), AUC_BASE - 7, "%.0f%%" % pct(A[key], total), "ed-tiny orc-part-say")
+    def fill(kind, key):
+        return part_fill(kind, key)
+    parts_legend = lambda key: [(fill(kind, key), "%s %.1f%%" % (
+        {"abs-dark": "absolute dark", "dark-mid": "dark–intermediate", "abs-mid": "absolute intermediate",
+         "bright-mid": "bright–intermediate", "abs-bright": "absolute bright"}[name], pct(A[name], total)))
+        for name, a, b, kind in PARTS]
 
     D = {
-        "frc-template": frc_template, "frc-axes": frc_axes, "frc-drag": frc_drag, "frc-80": frc_80,
-        "frc-60-600": frc_60_600, "frc-band": frc_band, "frc-band-vary": frc_band_vary, "frc-sum": frc_sum,
+        "frc-template": frc_template, "frc-axes": frc_axes, "frc-drag": frc_drag, "frc-5k": frc_5k,
+        "frc-600-6000": frc_600_6000, "frc-band": frc_band, "frc-band-vary": frc_band_vary, "frc-sum": frc_sum,
         "orc-reflect": orc_reflect, "orc-scales": orc_scales, "orc-axes": orc_axes,
         "orc-thresholds": orc_thresholds, "orc-final": orc_final,
         "dior-cologne": lambda: dior("cologne"), "dior-parfum": lambda: dior("parfum"),
         "naxos": naxos, "black-sea": black_sea,
-        "auc-dark": lambda: auc_graph(ys, [(-8192, -32, "orc-shade")], [(-32, "−32 BD")],
-                                      "Arbitrary curve, shaded under −32 BD"),
-        "auc-total": lambda: auc_graph(ys, [(-8192, 8192, "orc-shade-all")], [], "the whole area: 100%"),
-        "auc-ratio": lambda: auc_graph(ys, [(-8192, 8192, "orc-shade-all"), (-8192, -32, "orc-shade")], [(-32, "−32 BD")],
-                                       "%s of the whole" % nums["sel-pct"]),
-        "auc-overlap": lambda: auc_graph(ys, [(-256, -32, "orc-shade")], [(-256, "−256", "end"), (-32, "−32", "start")],
-                                         "the dark-intermediate overlap"),
-        "auc-parts": lambda: auc_graph(ys, [(a, b, c) for _, a, b, c in partition],
-                                       [(-256, "−256", "end"), (-32, "−32", "start"), (32, "32", "end"), (256, "256", "start")],
-                                       "the five parts", extra=parts_extra.replace('y="196"', 'y="196"')),
-        "auc-note": lambda: auc_graph(ys, [(500, 1000, "orc-shade")], [(500, "500", "end"), (1000, "1000", "start")],
-                                      "a note between 500 and 1000 BD"),
-        "auc-note-dark": lambda: auc_graph(ys, [(-8192, -32, "orc-shade-all"), (-8000, -7000, "orc-shade")],
-                                           [(-8000, "−8000 to −7000", "start"), (-7000, ""), (-32, "−32")],
-                                           "a note between −8000 and −7000 BD"),
+        "auc-dark": lambda: auc_graph("a1", ys, [(-8192, -32, 'class="o-fill-dark o-shade"')], [(-32, "−32 BD")],
+                                      "ARBITRARY CURVE, SHADED UNDER −32 BD"),
+        "auc-total": lambda: auc_graph("a2", ys, [(-8192, 8192, 'class="o-shade-all"')], [], "THE WHOLE AREA: 100%"),
+        "auc-ratio": lambda: auc_graph("a3", ys, [(-8192, 8192, 'class="o-shade-all"'), (-8192, -32, 'class="o-fill-dark o-shade"')],
+                                       [(-32, "−32 BD")], "%s OF THE WHOLE" % nums["sel-pct"]),
+        "auc-overlap": lambda: auc_graph("a4", ys, [(-256, -32, 'fill="url(#a4-dm)" class="o-shade"')], [(-256, "−256"), (-32, "−32")],
+                                         "THE DARK–INTERMEDIATE OVERLAP"),
+        "auc-parts": lambda: auc_graph("a5", ys, [(a, b, fill(kind, "a5") + ' class="o-shade"' if kind in ("dm", "bm") else 'class="o-fill-%s o-shade"' % kind)
+                                                  for name, a, b, kind in PARTS],
+                                       [(-256, "−256"), (-32, "−32"), (32, "32"), (256, "256")], "THE FIVE PARTS",
+                                       legend_items=parts_legend("a5")),
+        "auc-note": lambda: auc_graph("a6", ys, [(500, 1000, 'class="o-fill-note o-shade"')], [(500, "500"), (1000, "1000")],
+                                      "A NOTE BETWEEN 500 AND 1000 BD"),
+        "auc-note-dark": lambda: auc_graph("a7", ys, [(-8192, -32, 'class="o-fill-dark o-shade-soft"'), (-8000, -7000, 'class="o-fill-note o-shade"')],
+                                           [(-8000, "−8000"), (-7000, ""), (-32, "−32")],
+                                           "A NOTE BETWEEN −8000 AND −7000 BD"),
         "mean-blank": mean_blank, "mean-layers": mean_layers3, "mean-average": mean_average,
         "dp-notes": dp_notes, "dp-mean": dp_mean,
     }
@@ -1035,6 +1099,7 @@ def build():
         "mean-vanilla": "%.0f%%" % MEAN_EXAMPLE["vals"][0], "mean-iris": "%.0f%%" % MEAN_EXAMPLE["vals"][1],
         "mean-bergamot": "0", "mean-value": "%.0f%%" % MEAN_EXAMPLE["mean"],
     })
+    every = mean_every([CURVES[k] for k, _ in DP_NOTES])
     examples = {
         "layers": [{"label": name, "y": [round(float(v), 2) for v in CURVES[key]]} for key, name in DP_NOTES],
         "naxos": {"label": "Xerjoff Naxos", "y": [round(float(v), 2) for v in CURVES["naxos"]],
@@ -1043,6 +1108,9 @@ def build():
                      "notes": [{"name": nm, "bd": round(place("black-sea", px), 1)} for nm, px in BLACK_SEA_NOTES]},
         "arbitrary": [round(float(v), 2) for v in ys],
         "n": N,
+        # De Profundis' mean at a few whole BD, to hold the calculator to the
+        # tool's own arithmetic (a test reads it)
+        "meanCheck": [[int(b), round(float(every[b + 8192]), 4)] for b in (-8192, -4000, -900, -200, -33, -1, 0, 1, 7, 64, 700, 3000, 8192)],
     }
     return out, nums, examples
 

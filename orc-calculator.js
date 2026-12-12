@@ -25,18 +25,27 @@
 //     intermediate, and the two overlaps, each as a share of the whole; each
 //     pressed shades its area. A custom area, from one BD to another, as a
 //     share of the whole and — if it lies inside one of the eight — of that
-//     one (if it does not, it says so). Under it, a scientific calculator,
-//     "just in case".
+//     one (if it does not, it says so). (A scientific calculator stood under
+//     it, "just in case", until the owner's "remove the calculator just in
+//     case part", 2026-12-12.)
 //
 //   3 MEAN-CURVE — layers: "Add new layer" makes a curve to draw and to
 //     label with its note or accord; New note keeps it and starts another,
 //     Done keeps it and stops. Every one kept stands at the right of the
 //     window as a stack of papers, each pulled out into a window of its own
 //     (dragged by its bar, as a plugin's window is in FL Studio), to look at,
-//     edit or throw away. Generate Mean Curve averages them, X by X, every 0
-//     left out; Show constituent ORCs takes it apart into its layers in
-//     three dimensions, scrolled through; and the area under the mean's
-//     curve can be worked out as in 2. Saved and opened as an .orc.json.
+//     edit or throw away. Generate Mean Curve averages them at every whole BD
+//     from −8192 to 8192, every 0 left out (orc.js's meanEvery); Show
+//     constituent ORCs takes it apart into its layers in three dimensions,
+//     each on its own axis with its increments, scrolled through a layer at a
+//     time, a rail on the right saying which; and the area under the mean's
+//     curve can be worked out as in 2. Saved and opened as an .orc.json (the
+//     mean written at every whole BD).
+//
+// ITS COLOURS ARE THE PAGE'S (2026-12-12): the curve, the notes and the three
+// regions — dark, intermediate, bright, the overlaps hatched in the two they
+// share — read off the page's CSS variables, so a colour template chosen at
+// the top right draws them again ("orc:palette").
 //
 // Pointed at, every section and every control says what it does.
 //
@@ -48,7 +57,7 @@
   const ORC = window.ORC;
   if (!page || !enter || !ORC) return;
 
-  const { N, REGIONS, uOf, bdOf, area, meanOf, inside } = ORC;
+  const { N, REGIONS, uOf, bdOf, area, meanOf, meanEvery, inside } = ORC;
   const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const el = (tag, cls, html) => {
@@ -74,23 +83,25 @@
   // when you hover it in the calculator, and if its too long then at the
   // bottom of the page").
   // ============================================================
-  const MEAN_SAY = "The mean: at each of 561 points from \u22128192 to 8192, the layers\u2019 heights are averaged, a layer that is 0 there left out; a layer just above 0 counts in proportion to its height (in full from 8%), and the result is smoothed over its neighbours, so it has no jumps. The whole of it is written out at the foot of this page.";
-  const AREA_SAY = "The area: the curve is read at 561 points from \u22128192 to 8192, and the area between two of them is the average of their heights times the distance between them, added up over the stretch (in square units: across in the steps of the axis, up in AI %). The whole of it is written out at the foot of this page.";
+  const MEAN_SAY = "The mean: at every whole BD from \u22128192 to 8192, the layers\u2019 heights are averaged, a layer that is 0 there left out; a layer just above 0 counts in proportion to its height (in full from 10%), and the result is smoothed over the places around it, so it has no jumps. The whole of it is written out under \u2018How the calculator works its numbers out\u2019 at the foot of the calculator.";
+  const AREA_SAY = "The area: the curve is read at 561 points from \u22128192 to 8192, and the area between two of them is the average of their heights times the distance between them, added up over the stretch (in square units: across in the steps of the axis, up in AI %). The whole of it is written out under \u2018How the calculator works its numbers out\u2019 at the foot of the calculator.";
+  // A dropdown since 2026-12-12 (the owner: "\u201cHow the calculator works its
+  // numbers out\u201d should be a dropdown thing").
   const MATHS =
-    '<section class="orc-maths" aria-labelledby="orc-maths-name">' +
-      '<h3 class="orc-part-name" id="orc-maths-name">How the calculator works its numbers out</h3>' +
+    '<details class="orc-maths">' +
+      '<summary class="orc-part-name orc-maths-name">How the calculator works its numbers out</summary>' +
       "<h4>The points</h4>" +
-      "<p>Every curve is read at 561 points, spread evenly along the axis as it is drawn, from \u22128192 to 8192 BD. The axis is drawn by the cube root of the BD (my version: between the logarithm and a straight line), so a point is the cube root of its BD over the cube root of 8192, which is about 20.16: 0 BD is the middle, 1 BD is one step out from it, 8 BD two, 64 BD four, 512 BD eight and 8192 BD about twenty. Drawing writes one height for each point, so there is only ever one value of Y for every X.</p>" +
+      "<p>Every curve is read at 561 points, spread evenly along the axis as it is drawn, from \u22128192 to 8192 BD. The axis is drawn by the cube root of the BD (a visually appealing intermediate between the logarithm and a straight line), so a point is the cube root of its BD over the cube root of 8192, which is about 20.16: 0 BD is the middle, 1 BD is one step out from it, 8 BD two, 64 BD four, 512 BD eight and 8192 BD about twenty. Drawing writes one height for each point, so there is only ever one value of Y for every X.</p>" +
       "<h4>The areas</h4>" +
       "<p>The area under a curve from one BD to another is measured on the graph as it is drawn: across in those steps (from 0 to 1 BD is one), and up in AI %. Between two neighbouring points the area is the average of their two heights times the distance between them (the trapezoid rule), and these are added up along the stretch; where the stretch begins or ends between two points, the height there is read off the straight line between them. A square unit is one step across by 1% up. Each of the eight regions is the area over its own stretch, and a share of the whole is that area over the area of the whole curve, from \u22128192 to 8192, times 100.</p>" +
       "<h4>A ratio</h4>" +
       "<p>A custom area set against one of the eight regions is its area over that region\u2019s area, times 100 \u2014 but only if it lies inside the region\u2019s own limits: total bright 32 to 8192, total dark \u22128192 to \u221232, total intermediate \u2212256 to 256, absolute dark \u22128192 to \u2212256, absolute intermediate \u221232 to 32, absolute bright 256 to 8192, the dark-intermediate overlap \u2212256 to \u221232 and the bright-intermediate overlap 32 to 256. Outside them, it says it cannot be worked out.</p>" +
       "<h4>The mean curve</h4>" +
-      "<p>The mean is worked out at every one of the 561 points, from \u22128192 to 8192, so it covers the whole axis. At each point the heights of the layers there are averaged, and a layer that is 0 there is left out: 10, 20, 30, 40 and 0 average to (10 + 20 + 30 + 40) \u00f7 4 = 25. Leaving the zeros out on its own makes the mean jump wherever a layer begins or ends, because the number of layers being averaged changes there, so two things smooth it:</p>" +
-      "<ol><li>A layer only just above 0 counts in proportion to its height, in full from 8% upwards: at 2% it counts a quarter. The mean at a point is then the sum of each height times how much it counts, over the sum of how much they count. A layer rising from the axis eases into the average rather than halving it at once; wherever every layer there is above 8%, this is the plain average of the ones that are not 0.</li>" +
-      "<li>The result is then smoothed: each point is averaged with the six either side of it, the nearer counting more (a bell curve two points wide), so no jump is left.</li></ol>" +
-      "<p>The layers shown apart in depth are the same layers, set one behind the other; nothing about them is changed.</p>" +
-    "</section>";
+      "<p>The mean is worked out at every whole BD from \u22128192 to 8192 \u2014 all 16,385 of them \u2014 even where the screen is too small to show them apart; the graph is drawn through 561 of them. At each BD every layer is read where it stands, between the two points it was drawn through, along the straight line joining them, and the heights of the layers there are averaged, a layer that is 0 there being left out: 10, 20, 30, 40 and 0 average to (10 + 20 + 30 + 40) \u00f7 4 = 25. Leaving the zeros out on its own makes the mean jump wherever a layer begins or ends, because the number of layers being averaged changes there, so two things smooth it:</p>" +
+      "<ol><li>A layer only just above 0 counts in proportion to its height, in full from 10% upwards: at 2.5% it counts a quarter. The mean at a BD is then the sum of each height times how much it counts, over the sum of how much they count. A layer rising from the axis eases into the average rather than halving it at once; wherever every layer there is above 10%, this is the plain average of the ones that are not 0.</li>" +
+      "<li>The result is then smoothed: each BD is averaged with the places around it, out to about twelve drawn points either side, the nearer counting more (a bell curve four drawn points wide), worked out from 41 readings across the bell at every BD, so nothing is rounded off to the drawn points and no jump is left.</li></ol>" +
+      "<p>Export writes the mean at every whole BD, as well as the layers. The layers shown apart in depth are the same layers, set one behind the other; nothing about them is changed.</p>" +
+    "</details>";
 
   // ============================================================
   // THE CALCULATOR'S SHELL
@@ -108,7 +119,7 @@
     "</header>" +
     '<div class="calc-models orc-modes" role="tablist" aria-label="The sections of the calculator">' +
       '<button class="calc-model orc-mode-tab" type="button" role="tab" data-mode="draw" data-say="1, Default: draw your own Olfactory Response Curve and put notes on it as pins, each with a bleed that widens it from a single line into a range. Save it, and open it again later.">1 &middot; Default</button>' +
-      '<button class="calc-model orc-mode-tab" type="button" role="tab" data-mode="area" data-say="2, Area under the Curve: draw a curve and see how much of it is dark, bright and intermediate, absolutely and in the overlaps, or measure any stretch of it you choose. A scientific calculator is under it, just in case.">2 &middot; Area under the Curve</button>' +
+      '<button class="calc-model orc-mode-tab" type="button" role="tab" data-mode="area" data-say="2, Area under the Curve: draw a curve and see how much of it is dark, bright and intermediate, absolutely and in the overlaps, or measure any stretch of it you choose, and set it against one of the eight.">2 &middot; Area under the Curve</button>' +
       '<button class="calc-model orc-mode-tab" type="button" role="tab" data-mode="mean" data-say="3, Mean-Curve: draw one curve for each note or accord, label them, and average them into one mean curve, which can be taken apart into its layers in three dimensions.">3 &middot; Mean-Curve</button>' +
     "</div>" +
     '<p class="calc-say orc-say" aria-live="polite">Point at a section to see what it does.</p>' +
@@ -204,7 +215,63 @@
   // THE GRAPH — one Olfactory Response Curve on a canvas: its frame, its
   // curve, what is shaded, its pins; drawn on by the hand when it may be.
   // ============================================================
-  const REGION_SHADE = { dark: "rgba(120, 132, 156, 0.07)", bright: "rgba(222, 230, 242, 0.05)", over: "rgba(142, 180, 226, 0.07)" };
+  // ============================================================
+  // THE PAGE'S COLOURS, read off its CSS variables (a colour template chosen
+  // at the top right changes them, and every graph is drawn again).
+  // ============================================================
+  const COL = {};
+  const rgbOf = (hex, d) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+    if (!m) return d;
+    const v = parseInt(m[1], 16);
+    return ((v >> 16) & 255) + "," + ((v >> 8) & 255) + "," + (v & 255);
+  };
+  function readColours() {
+    const cs = getComputedStyle(page);
+    const get = (n, d) => rgbOf(cs.getPropertyValue(n), d);
+    COL.accent = get("--orc-accent", "142,180,226");
+    COL.curve = get("--orc-curve", "196,216,241");
+    COL.ink = get("--orc-ink", "227,232,240");
+    COL.ink2 = get("--orc-ink-2", "174,182,196");
+    COL.dark = get("--orc-dark", "91,103,184");
+    COL.mid = get("--orc-mid", "142,180,226");
+    COL.bright = get("--orc-bright", "230,238,250");
+    COL.note = get("--orc-note", "217,180,106");
+    // the word "dark" in the dark's colour, lifted so it can be read
+    COL.darkInk = COL.dark.split(",").map((v) => Math.round(+v + (255 - v) * 0.35)).join(",");
+    hatchCache.clear();
+  }
+  const rgba = (k, a) => "rgba(" + COL[k] + "," + a + ")";
+  // An overlap, hatched in the two colours it shares.
+  const hatchCache = new Map();
+  function hatch(c, kind, a) {
+    const key = kind + a;
+    if (hatchCache.has(key)) return hatchCache.get(key);
+    const t = document.createElement("canvas");
+    t.width = t.height = 8;
+    const x = t.getContext("2d");
+    x.fillStyle = rgba(kind === "dm" ? "dark" : "bright", a);
+    x.fillRect(0, 0, 8, 8);
+    x.strokeStyle = rgba("mid", Math.min(1, a * 1.3));
+    x.lineWidth = 3;
+    x.beginPath();
+    for (let k = -8; k <= 16; k += 8) { x.moveTo(k, 8); x.lineTo(k + 8, 0); }
+    x.stroke();
+    const pat = c.createPattern(t, "repeat");
+    hatchCache.set(key, pat);
+    return pat;
+  }
+  // The five stretches of the axis, each in its region's colour.
+  const PARTS = [[-8192, -256, "dark"], [-256, -32, "dm"], [-32, 32, "mid"], [32, 256, "bm"], [256, 8192, "bright"]];
+  const paintOf = (c, kind, a) => (kind === "dm" || kind === "bm" ? hatch(c, kind, a) : rgba(kind, a));
+  const GRAPHS = new Set(), DEPTHS = new Set();
+  readColours();
+  window.addEventListener("orc:palette", () => {
+    readColours();
+    GRAPHS.forEach((g) => g.draw());
+    DEPTHS.forEach((d) => d.draw());
+    try { stack.sync(); } catch (e) { /* the stack is not made yet */ }
+  });
   const TICKS = [-8192, -2048, -256, -32, 0, 32, 256, 2048, 8192];
   const BLEED_MOST = 0.32;   // a bleed of 100 is this much of the half-width either side
 
@@ -231,8 +298,9 @@
       W: 0, H: 0,
     };
     const ctx = canvas.getContext("2d");
+    GRAPHS.add(g);
     let dpr = 1;
-    const M = o.small ? { l: 14, r: 14, t: 14, b: 18 } : { l: 40, r: 40, t: 26, b: 48 };
+    const M = o.small ? { l: 14, r: 14, t: 14, b: 18 } : { l: 48, r: 44, t: 30, b: 60 };
     let cx = 0, hw = 0, top = 0, base = 0;
     const xOfU = (u) => cx + u * hw;
     const uOfX = (x) => (x - cx) / hw;
@@ -252,26 +320,22 @@
     };
 
     function frame(c) {
-      const W = g.W;
-      // the regions, faintly: dark, the overlaps, bright
-      c.fillStyle = REGION_SHADE.dark;
-      c.fillRect(xOfU(-1), top, xOfU(uOf(-32)) - xOfU(-1), base - top);
-      c.fillStyle = REGION_SHADE.bright;
-      c.fillRect(xOfU(uOf(32)), top, xOfU(1) - xOfU(uOf(32)), base - top);
-      c.fillStyle = REGION_SHADE.over;
-      c.fillRect(xOfU(uOf(-256)), top, xOfU(uOf(-32)) - xOfU(uOf(-256)), base - top);
-      c.fillRect(xOfU(uOf(32)), top, xOfU(uOf(256)) - xOfU(uOf(32)), base - top);
+      // the regions, faintly, in their colours: dark, the overlaps, bright
+      PARTS.forEach(([a, b, kind]) => {
+        c.fillStyle = paintOf(c, kind, 0.06);
+        c.fillRect(xOfU(uOf(a)), top, xOfU(uOf(b)) - xOfU(uOf(a)), base - top);
+      });
       // the grid, every 10%
-      c.strokeStyle = "rgba(150, 160, 176, 0.1)";
+      c.strokeStyle = rgba("ink2", 0.12);
       c.lineWidth = 1;
       c.beginPath();
       for (let k = 10; k <= 100; k += 10) { const y = Math.round(yOfV(k)) + 0.5; c.moveTo(xOfU(-1), y); c.lineTo(xOfU(1), y); }
       c.stroke();
       // the axes
-      c.strokeStyle = "rgba(150, 160, 176, 0.6)";
+      c.strokeStyle = rgba("ink2", 0.7);
       c.beginPath();
       c.moveTo(xOfU(-1), Math.round(base) + 0.5); c.lineTo(xOfU(1), Math.round(base) + 0.5);
-      c.moveTo(Math.round(cx) + 0.5, base); c.lineTo(Math.round(cx) + 0.5, top - 6);
+      c.moveTo(Math.round(xOfU(-1)) + 0.5, base); c.lineTo(Math.round(xOfU(-1)) + 0.5, top - 6);
       // the ticks, every doubling either side
       for (let k = 0; k <= 13; k++) {
         for (const s of [1, -1]) {
@@ -280,23 +344,35 @@
         }
       }
       c.stroke();
+      // 0, dotted, up the middle
+      c.setLineDash([2, 3]);
+      c.beginPath(); c.moveTo(Math.round(cx) + 0.5, base); c.lineTo(Math.round(cx) + 0.5, top - 4); c.stroke();
+      c.setLineDash([]);
+      // the strip under the axis: the five parts in their colours
+      PARTS.forEach(([a, b, kind]) => {
+        c.fillStyle = paintOf(c, kind, 0.9);
+        c.fillRect(xOfU(uOf(a)), base + 6, xOfU(uOf(b)) - xOfU(uOf(a)), o.small ? 3 : 5);
+      });
       if (o.small) return;
-      c.fillStyle = "#6f7685";
-      c.font = "10px 'IBM Plex Mono', monospace";
+      c.fillStyle = rgba("ink", 0.92);
+      c.font = "11.5px 'IBM Plex Mono', monospace";
       c.textAlign = "center";
       c.textBaseline = "alphabetic";
-      TICKS.forEach((v) => c.fillText(v < 0 ? "−" + -v : String(v), xOfU(uOf(v)), base + 17));
-      c.textAlign = "left"; c.fillText("BD", xOfU(1) + 14, base + 17);
-      c.fillStyle = "#8d94a3";
+      TICKS.forEach((v) => c.fillText(v < 0 ? "−" + -v : String(v), xOfU(uOf(v)), base + 26));
+      c.textAlign = "left"; c.fillText("BD", xOfU(1) + 22, base + 26);
+      c.font = "12px 'IBM Plex Sans', sans-serif";
+      c.fillStyle = rgba("darkInk", 1);
+      c.fillText("← dark", xOfU(-1), base + 46);
+      c.fillStyle = rgba("mid", 1);
+      c.textAlign = "center"; c.fillText("intermediate", cx, base + 46);
+      c.fillStyle = rgba("bright", 1);
+      c.textAlign = "right"; c.fillText("bright →", xOfU(1), base + 46);
+      c.fillStyle = rgba("ink", 0.85);
       c.font = "11px 'IBM Plex Mono', monospace";
-      c.fillText("← dark", xOfU(-1), base + 36);
-      c.textAlign = "center"; c.fillText("intermediate", cx, base + 36);
-      c.textAlign = "right"; c.fillText("bright →", xOfU(1), base + 36);
-      c.fillStyle = "#6f7685";
-      c.font = "10px 'IBM Plex Mono', monospace";
-      for (let k = 20; k <= 100; k += 20) c.fillText(String(k), cx - 6, yOfV(k) + 3);
-      c.textAlign = "left"; c.fillText("AI %", cx + 6, top - 8);
-      void W;
+      c.textAlign = "right";
+      for (let k = 0; k <= 100; k += 20) c.fillText(String(k), xOfU(-1) - 8, yOfV(k) + 4);
+      c.fillText("AI %", xOfU(-1) - 4, top - 12);
+      c.textAlign = "left";
     }
 
     function curvePath(c, ys, whole) {
@@ -328,17 +404,23 @@
     g.paint = function (c, withNames) {
       frame(c);
       g.ghosts.forEach((gh) => {
-        c.strokeStyle = "rgba(207, 214, 226, 0.32)";
+        c.strokeStyle = rgba("ink2", 0.38);
         c.lineWidth = 1;
         if (curvePath(c, gh)) c.stroke();
       });
       // the whole area faintly, then what is shaded
-      c.fillStyle = "rgba(142, 180, 226, 0.1)";
+      c.fillStyle = rgba("accent", 0.1);
       fillUnder(c, g.ys, -8192, 8192);
       g.shades.forEach((s) => {
-        c.fillStyle = s.strong ? "rgba(142, 180, 226, 0.5)" : "rgba(142, 180, 226, 0.22)";
-        fillUnder(c, g.ys, s.a, s.b);
-        c.strokeStyle = "#8eb4e2";
+        // a shaded area in the colours of the regions it crosses
+        const lo = Math.min(s.a, s.b), hi = Math.max(s.a, s.b);
+        PARTS.forEach(([a, b, kind]) => {
+          const pa = Math.max(lo, a), pb = Math.min(hi, b);
+          if (pb <= pa) return;
+          c.fillStyle = paintOf(c, kind, s.strong ? 0.62 : 0.26);
+          fillUnder(c, g.ys, pa, pb);
+        });
+        c.strokeStyle = rgba("accent", 1);
         c.setLineDash([4, 3]);
         c.lineWidth = 1;
         c.beginPath();
@@ -352,24 +434,24 @@
         const u = uOf(p.bd);
         const w = (p.bleed / 100) * BLEED_MOST;
         if (w > 0.002) {
-          c.fillStyle = "rgba(217, 180, 106, 0.22)";
+          c.fillStyle = rgba("note", 0.24);
           fillUnder(c, g.ys, bdOf(Math.max(-1, u - w)), bdOf(Math.min(1, u + w)));
         }
         const x = xOfU(u), y = yOfV(ORC.at(g.ys, u));
-        c.strokeStyle = "rgba(217, 180, 106, 0.85)";
+        c.strokeStyle = rgba("note", 0.85);
         c.lineWidth = 1;
         c.beginPath(); c.moveTo(x, y); c.lineTo(x, g.H); c.stroke();
-        c.fillStyle = "#d9b46a";
+        c.fillStyle = rgba("note", 1);
         c.beginPath(); c.arc(x, y, 3, 0, Math.PI * 2); c.fill();
       });
       if (withNames) {
-        c.fillStyle = "#e8ecf3";
+        c.fillStyle = rgba("ink", 1);
         c.font = "11px 'IBM Plex Mono', monospace";
         c.textAlign = "center";
         g.pins.forEach((p, i) => c.fillText(p.name || "note", xOfU(uOf(p.bd)), g.H - 4 - (i % 2) * 13));
       }
       // the curve
-      c.strokeStyle = o.accent || "#8eb4e2";
+      c.strokeStyle = o.accent || rgba("curve", 1);
       c.lineWidth = o.small ? 1.4 : 2;
       c.lineJoin = "round";
       if (curvePath(c, g.ys, o.whole)) c.stroke();
@@ -799,135 +881,6 @@
   }
 
   // ============================================================
-  // JUST IN CASE — a scientific calculator. Its arithmetic is read here,
-  // never handed to the browser to run.
-  // ============================================================
-  function Scientific(host) {
-    const box = el("div", "orc-sci");
-    box.innerHTML =
-      '<h3 class="orc-part-name">Just in case</h3>' +
-      '<div class="orc-sci-body">' +
-        '<input class="orc-sci-in" type="text" inputmode="text" spellcheck="false" autocomplete="off" aria-label="The sum to work out" placeholder="0">' +
-        '<p class="orc-sci-out" aria-live="polite">&nbsp;</p>' +
-        '<div class="orc-sci-keys"></div>' +
-      "</div>";
-    host.appendChild(box);
-    const input = box.querySelector(".orc-sci-in");
-    const outp = box.querySelector(".orc-sci-out");
-    const keys = box.querySelector(".orc-sci-keys");
-    let deg = true, ans = 0;
-    const K = [
-      ["Deg", "mode"], ["(", "("], [")", ")"], ["!", "!"], ["C", "clear"], ["⌫", "back"],
-      ["sin", "sin("], ["cos", "cos("], ["7", "7"], ["8", "8"], ["9", "9"], ["÷", "÷"],
-      ["tan", "tan("], ["√", "√("], ["4", "4"], ["5", "5"], ["6", "6"], ["×", "×"],
-      ["ln", "ln("], ["log", "log("], ["1", "1"], ["2", "2"], ["3", "3"], ["−", "−"],
-      ["π", "π"], ["e", "e"], ["0", "0"], [".", "."], ["xʸ", "^"], ["+", "+"],
-      ["Ans", "Ans"], ["x²", "^2"], ["%", "%"], ["EXP", "E"], ["=", "eq"],
-    ];
-    K.forEach(([label, put]) => {
-      const b = el("button", "orc-sci-key", label);
-      b.type = "button";
-      if (put === "eq") b.classList.add("orc-sci-eq");
-      if (/^[0-9.]$/.test(put)) b.classList.add("orc-sci-num");
-      b.addEventListener("click", () => {
-        if (put === "mode") { deg = !deg; b.textContent = deg ? "Deg" : "Rad"; work(false); return; }
-        if (put === "clear") { input.value = ""; outp.innerHTML = "&nbsp;"; input.focus(); return; }
-        if (put === "back") { input.value = input.value.slice(0, -1); work(false); input.focus(); return; }
-        if (put === "eq") { work(true); input.focus(); return; }
-        const at = input.selectionStart == null ? input.value.length : input.selectionStart;
-        const end = input.selectionEnd == null ? at : input.selectionEnd;
-        input.value = input.value.slice(0, at) + put + input.value.slice(end);
-        input.setSelectionRange(at + put.length, at + put.length);
-        input.focus();
-        work(false);
-      });
-      keys.appendChild(b);
-    });
-    input.addEventListener("input", () => work(false));
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); work(true); } });
-
-    function work(commit) {
-      const s = input.value.trim();
-      if (!s) { outp.innerHTML = "&nbsp;"; return; }
-      let v;
-      try { v = evaluate(s, deg, ans); } catch (err) { outp.textContent = commit ? err.message : ""; outp.classList.toggle("is-bad", !!commit); return; }
-      outp.classList.remove("is-bad");
-      const shown = Math.abs(v) >= 1e12 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(8) : String(Math.round(v * 1e10) / 1e10);
-      outp.textContent = "= " + shown;
-      if (commit) { ans = v; input.value = String(shown); }
-    }
-    return { box, evaluate: (s) => evaluate(s, deg, ans) };
-  }
-
-  /** A sum, read and worked out: + − × ÷ ^ ! %, brackets, sin cos tan (and
-      asin acos atan), ln log √ abs, π e Ans, 2E3, and 2π for 2×π. */
-  function evaluate(src, deg, ans) {
-    const s = src.replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/π/g, "pi").replace(/√/g, "sqrt").replace(/\s+/g, "");
-    const toks = [];
-    let i = 0;
-    while (i < s.length) {
-      const c = s[i];
-      const num = /^(\d+\.?\d*|\.\d+)(E[+-]?\d+)?/i.exec(s.slice(i));
-      if (num && !/^e[a-z]/i.test(s.slice(i)) && /[\d.]/.test(c)) { toks.push({ t: "n", v: parseFloat(num[0]) }); i += num[0].length; continue; }
-      const id = /^[a-z]+/i.exec(s.slice(i));
-      if (id) { toks.push({ t: "id", v: id[0].toLowerCase() }); i += id[0].length; continue; }
-      if ("+-*/^()!%".includes(c)) { toks.push({ t: c }); i++; continue; }
-      throw new Error("That cannot be read: “" + c + "”.");
-    }
-    let k = 0;
-    const peek = () => toks[k];
-    const eat = (t) => { if (toks[k] && toks[k].t === t) { k++; return true; } return false; };
-    const rad = (x) => (deg ? (x * Math.PI) / 180 : x);
-    const inv = (x) => (deg ? (x * 180) / Math.PI : x);
-    const FN = {
-      sin: (x) => Math.sin(rad(x)), cos: (x) => Math.cos(rad(x)), tan: (x) => Math.tan(rad(x)),
-      asin: (x) => inv(Math.asin(x)), acos: (x) => inv(Math.acos(x)), atan: (x) => inv(Math.atan(x)),
-      ln: Math.log, log: Math.log10, sqrt: Math.sqrt, abs: Math.abs,
-    };
-    const CONST = { pi: Math.PI, e: Math.E, ans: ans };
-    const fact = (n) => { if (n < 0 || n !== Math.floor(n) || n > 170) throw new Error("A factorial needs a whole number from 0 to 170."); let r = 1; for (let j = 2; j <= n; j++) r *= j; return r; };
-    const starts = (tk) => tk && (tk.t === "n" || tk.t === "id" || tk.t === "(");
-    function expr() {
-      let v = term();
-      for (;;) { if (eat("+")) v += term(); else if (eat("-")) v -= term(); else return v; }
-    }
-    function term() {
-      let v = unary();
-      for (;;) {
-        if (eat("*")) v *= unary();
-        else if (eat("/")) v /= unary();
-        else if (starts(peek())) v *= unary();      // 2π, 3(4), 2sin(30)
-        else return v;
-      }
-    }
-    function unary() { if (eat("-")) return -unary(); if (eat("+")) return unary(); return power(); }
-    function power() { const b = post(); if (eat("^")) return Math.pow(b, unary()); return b; }
-    function post() {
-      let v = prim();
-      for (;;) { if (eat("!")) v = fact(v); else if (eat("%")) v /= 100; else return v; }
-    }
-    function prim() {
-      const tk = toks[k++];
-      if (!tk) throw new Error("The sum ends too soon.");
-      if (tk.t === "n") return tk.v;
-      if (tk.t === "(") { const v = expr(); if (!eat(")")) throw new Error("A bracket is not closed."); return v; }
-      if (tk.t === "id") {
-        if (tk.v in FN) {
-          if (eat("(")) { const v = expr(); if (!eat(")")) throw new Error("A bracket is not closed."); return FN[tk.v](v); }
-          return FN[tk.v](unary());
-        }
-        if (tk.v in CONST) return CONST[tk.v];
-        throw new Error("“" + tk.v + "” is not something this calculator knows.");
-      }
-      throw new Error("That cannot be read here: “" + tk.t + "”.");
-    }
-    const v = expr();
-    if (k < toks.length) throw new Error("That cannot be read past “" + (toks[k].v || toks[k].t) + "”.");
-    if (!isFinite(v)) throw new Error("That has no answer (it is too big, or divides by nothing).");
-    return v;
-  }
-
-  // ============================================================
   // THE SECTIONS
   // ============================================================
   const sections = { draw: null, area: null, mean: null };
@@ -1018,8 +971,7 @@
           else savePNG("measured.png", g.png("Olfactory Response Curve"));
         },
       });
-      const sci = Scientific(root);
-      return { root, g, areas, sci, resize: () => g.resize() };
+      return { root, g, areas, resize: () => g.resize() };
     },
 
     // ---- 3 · MEAN-CURVE ----
@@ -1051,7 +1003,7 @@
             '<button class="orc-tool orc-explode" type="button" aria-pressed="false" data-say="Show constituent ORCs: take the mean curve apart into the layers it was made from, one behind the other in three dimensions. Scroll on it to go through them.">Show constituent ORCs</button></div>' +
           '<div class="orc-mean-graph"></div>' +
           '<div class="orc-depth" hidden><canvas class="orc-depth-canvas" role="img" aria-label="The layers of the mean curve, one behind the other"></canvas>' +
-            '<p class="orc-depth-tip">Scroll on it, or drag, to go through the layers.</p></div>' +
+            '<p class="orc-depth-tip">Scroll on it, or drag, to go through the layers one at a time (on a phone, swipe sideways); the rail on the right says which is in front, and goes to any you press.</p></div>' +
           '<button class="orc-tool orc-reveal" type="button" aria-expanded="false" data-say="Reveal area under the curve math: measure the mean curve as in section 2.">Reveal area under the curve math</button>' +
           '<div class="orc-mean-areas" hidden></div>' +
         "</div>";
@@ -1189,10 +1141,14 @@
       }
       root.querySelector(".orc-io-in").addEventListener("click", () => pickFile(importLayers));
       root.querySelector(".orc-io-out").addEventListener("click", () => {
+        const ls = stack.layers.map((l) => l.ys);
+        const every = ls.length ? meanEvery(ls) : null;
         const data = { type: TYPE_MANY, version: 1, units: { x: "BD", y: "AI %" },
           layers: stack.layers.map((l) => ({ label: l.label, points: pointsOf(l.ys) })),
-          mean: stack.layers.length ? pointsOf(meanOf(stack.layers.map((l) => l.ys))) : [] };
-        save("mean-curve.orc.json", JSON.stringify(data, null, 1), "application/json");
+          mean: ls.length ? pointsOf(meanOf(ls)) : [],
+          // the mean at every whole BD, from −8192 to 8192: ai[0] is −8192
+          meanEveryBD: every ? { from: -ORC.MAX, to: ORC.MAX, step: 1, ai: Array.from(every, (v) => Math.round(v * 1000) / 1000) } : null };
+        save("mean-curve.orc.json", JSON.stringify(data), "application/json");
       });
 
       counted();
@@ -1254,9 +1210,13 @@
     const c = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
     c.clearRect(0, 0, W, H);
-    c.strokeStyle = "rgba(150, 160, 176, 0.5)";
+    c.strokeStyle = rgba("ink2", 0.5);
     c.beginPath(); c.moveTo(6, H - 8.5); c.lineTo(W - 6, H - 8.5); c.moveTo(W / 2 + 0.5, H - 8); c.lineTo(W / 2 + 0.5, 6); c.stroke();
-    c.strokeStyle = "#8eb4e2";
+    PARTS.forEach(([a, b, kind]) => {
+      c.fillStyle = paintOf(c, kind, 0.85);
+      c.fillRect(6 + (uOf(a) + 1) / 2 * (W - 12), H - 6, (uOf(b) - uOf(a)) / 2 * (W - 12), 2.5);
+    });
+    c.strokeStyle = rgba("curve", 1);
     c.lineWidth = 1.5;
     c.beginPath();
     for (let i = 0; i < N; i++) {
@@ -1334,17 +1294,43 @@
 
   // ============================================================
   // THE CONSTITUENT ORCs, IN DEPTH — the mean curve taken apart into its
-  // layers, one behind the other along a Z axis, in perspective; scrolled
-  // (or dragged) through. Plain canvas: no library needed for a few curves.
+  // layers, one behind the other along a Z axis, in perspective. Plain
+  // canvas: no library needed for a few curves.
+  //
+  // Since 2026-12-12 (the owner: "make sure that the graphs are shown with
+  // the increments (at least somewhat). also fix the scrolling mechanism,
+  // and add a scrolling indicator on the right"):
+  //   * EVERY LAYER ON ITS OWN AXIS: a tick at every doubling of the BD, the
+  //     strip of the three regions under it, the AI % going up its left
+  //     edge, and the one in front numbered (BD along, AI % up);
+  //   * IT GOES A LAYER AT A TIME: the wheel or a trackpad carries it
+  //     smoothly and it settles on the nearest layer once let go (SNAP_MS);
+  //     at the first or the last, the page scrolls on; a mouse drags it up
+  //     and down, a finger sideways (so the page still scrolls under a
+  //     finger going up and down); the arrow keys step;
+  //   * THE RAIL on its right: a mark for every layer, named, the one in
+  //     front lit and a bar showing where you are, each pressed to go to it.
   // ============================================================
   function Depth(canvas) {
+    const box = canvas.parentElement;
     const c = canvas.getContext("2d");
     let layers = [], mean = null, W = 0, H = 0, dpr = 1;
-    let at = 0, goal = 0, open = 0, t0 = 0, raf = 0;
-    const GAP = 0.75;           // between two layers, in the width of half a curve
+    let at = 0, goal = 0, open = 0, t0 = 0, raf = 0, snapT = 0;
+    const GAP = 0.9;            // between two layers, in the width of half a curve
+    const SNAP_MS = 170;        // after the wheel stops, it settles on a layer
+    const WHEEL_PER = 140;      // px of wheel to go one layer
+    // the rail
+    const rail = el("nav", "orc-depth-rail");
+    rail.setAttribute("aria-label", "The layers, front to back");
+    rail.innerHTML = '<span class="orc-depth-bar" aria-hidden="true"><span class="orc-depth-thumb"></span></span><ol class="orc-depth-marks"></ol><p class="orc-depth-count" aria-live="polite"></p>';
+    canvas.after(rail);
+    const marks = rail.querySelector(".orc-depth-marks");
+    const thumbEl = rail.querySelector(".orc-depth-thumb");
+    const count = rail.querySelector(".orc-depth-count");
+
     function size() {
-      W = canvas.parentElement.clientWidth || 600;
-      H = Math.round(Math.max(300, Math.min(520, W * 0.62)));
+      W = canvas.clientWidth || canvas.parentElement.clientWidth || 600;
+      H = Math.round(Math.max(320, Math.min(540, W * 0.66)));
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
@@ -1352,18 +1338,19 @@
       draw();
     }
     // A point in the world — x across (−1 to 1), y up (0 to 1), z back from
-    // the first layer — seen from in front, a little to the right and above,
-    // the camera moved back along z by the scroll.
-    const YAW = 0.5, PITCH = 0.36, DIST = 3.4;
+    // the layer in front — seen from in front, a little to the right and
+    // above.
+    const YAW = 0.42, PITCH = 0.3, DIST = 3.1;
     function project(x, y, z) {
-      const zz = z - at;
+      const zz = z;
       const cy = Math.cos(YAW), sy = Math.sin(YAW), cp = Math.cos(PITCH), sp = Math.sin(PITCH);
       const X1 = x * cy + zz * sy, Z1 = -x * sy + zz * cy;
       const Y2 = y * cp + Z1 * sp, Z2 = -y * sp + Z1 * cp;
       const Zc = Z2 + DIST;
-      const f = Math.min(W * 0.9, H * 1.5) * 0.62 / Math.max(0.45, Zc);
-      return [W * 0.4 + X1 * f, H * 0.78 - Y2 * f, Zc];
+      const f = Math.min(W * 1.05, H * 1.8) * 0.6 / Math.max(0.45, Zc);
+      return [W * 0.4 + X1 * f, H * 0.84 - Y2 * f, Zc];
     }
+    const line = (p, q) => { c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); };
     function draw() {
       if (!W) return;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1372,26 +1359,63 @@
       if (!L) return;
       const k = REDUCE ? 1 : open;
       const ease = k < 1 ? k * k * (3 - 2 * k) : 1;
-      // the Z axis, along the bottom of the layers
-      const zEnd = (L - 1) * GAP * ease + 0.6;
-      const a = project(-1, 0, -0.4), b = project(-1, 0, zEnd);
-      c.strokeStyle = "rgba(150, 160, 176, 0.45)";
+      // the Z axis, along the left foot of the layers
+      const zOf = (i) => (i - at) * GAP * ease;
+      const a = project(-1, 0, Math.max(-0.4, zOf(0) - 0.3)), b = project(-1, 0, zOf(L - 1) + 0.5);
+      c.strokeStyle = rgba("ink2", 0.45);
       c.lineWidth = 1;
-      c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
-      c.fillStyle = "#6f7685";
-      c.font = "10px 'IBM Plex Mono', monospace";
-      c.fillText("Z", b[0] - 4, b[1] - 6);
+      c.beginPath(); line(a, b); c.stroke();
+      c.fillStyle = rgba("ink2", 0.8);
+      c.font = "11px 'IBM Plex Mono', monospace";
+      c.textAlign = "left";
+      c.fillText("Z", b[0] - 4, b[1] - 8);
       // back to front
       const order = layers.map((l, i) => i).sort((p, q) => q - p);
       order.forEach((i) => {
-        const z = i * GAP * ease;
-        if (project(0, 0, z)[2] < 0.7) return;      // gone past the camera
-        const near = Math.max(0, 1 - Math.abs(z - at) / (GAP * 1.6));
+        const z = zOf(i);
+        if (z < -GAP * 0.95) return;                     // gone past the front
+        const fade = z < 0 ? Math.max(0, 1 + z / (GAP * 0.95)) : 1;
+        const near = Math.max(0, 1 - Math.abs(z) / (GAP * 1.2));
+        const far = Math.max(0.25, 1 - Math.max(0, z) / (GAP * (L + 1)));
+        const ink = fade * far;
         const ys = layers[i].ys;
-        // its floor and its zero line
-        const f0 = project(-1, 0, z), f1 = project(1, 0, z), c0 = project(0, 0, z), c1 = project(0, 1, z);
-        c.strokeStyle = "rgba(150, 160, 176, " + (0.25 + 0.3 * near) + ")";
-        c.beginPath(); c.moveTo(f0[0], f0[1]); c.lineTo(f1[0], f1[1]); c.moveTo(c0[0], c0[1]); c.lineTo(c1[0], c1[1]); c.stroke();
+        const f0 = project(-1, 0, z), f1 = project(1, 0, z);
+        // its floor, its ticks at every doubling, and the regions' strip
+        c.strokeStyle = rgba("ink2", (0.35 + 0.45 * near) * ink);
+        c.lineWidth = 1;
+        c.beginPath();
+        line(f0, f1);
+        const yTop = project(-1, 1, z);
+        line(f0, yTop);
+        for (let kk = 0; kk <= 13; kk++) {
+          for (const sg of [1, -1]) {
+            const u = uOf(sg * Math.pow(2, kk));
+            line(project(u, 0, z), project(u, -0.035, z));
+          }
+        }
+        for (let v = 0.2; v <= 1.001; v += 0.2) line(project(-1, v, z), project(-1.03, v, z));
+        c.stroke();
+        PARTS.forEach(([pa, pb, kind]) => {
+          const p0 = project(uOf(pa), -0.05, z), p1 = project(uOf(pb), -0.05, z), p2 = project(uOf(pb), -0.075, z), p3 = project(uOf(pa), -0.075, z);
+          c.fillStyle = paintOf(c, kind, 0.85 * ink);
+          c.beginPath(); c.moveTo(p0[0], p0[1]); c.lineTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.lineTo(p3[0], p3[1]); c.closePath(); c.fill();
+        });
+        // the one in front, numbered
+        if (near > 0.55) {
+          c.globalAlpha = Math.min(1, (near - 0.55) / 0.35) * fade;
+          c.fillStyle = rgba("ink", 0.9);
+          c.font = "11px 'IBM Plex Mono', monospace";
+          c.textAlign = "center";
+          [-8192, -256, 0, 256, 8192].forEach((v) => {
+            const p = project(uOf(v), -0.16, z);
+            c.fillText(v < 0 ? "−" + -v : String(v), p[0], p[1]);
+          });
+          c.textAlign = "right";
+          [0, 50, 100].forEach((v) => { const p = project(-1.06, v / 100, z); c.fillText(String(v), p[0], p[1] + 4); });
+          const lab = project(-1.06, 1.12, z);
+          c.fillText("AI %", lab[0], lab[1]);
+          c.globalAlpha = 1;
+        }
         // the curve, filled
         c.beginPath();
         c.moveTo(f0[0], f0[1]);
@@ -1401,74 +1425,117 @@
         }
         c.lineTo(f1[0], f1[1]);
         c.closePath();
-        c.fillStyle = "rgba(142, 180, 226, " + (0.08 + 0.16 * near) + ")";
+        c.fillStyle = rgba("accent", (0.07 + 0.18 * near) * ink);
         c.fill();
         c.beginPath();
         for (let j = 0; j < N; j += 2) {
           const p = project(ORC.uAt(j), ys[j] / 100, z);
           if (j) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]);
         }
-        c.strokeStyle = "rgba(142, 180, 226, " + (0.45 + 0.55 * near) + ")";
-        c.lineWidth = 1 + near;
+        c.strokeStyle = rgba("curve", (0.4 + 0.6 * near) * ink);
+        c.lineWidth = 1 + 1.2 * near;
         c.stroke();
         // its name, on the right of it
-        c.fillStyle = "rgba(232, 236, 243, " + (0.45 + 0.55 * near) + ")";
-        c.font = (11 + Math.round(near * 2)) + "px 'IBM Plex Mono', monospace";
+        c.fillStyle = rgba(near > 0.5 ? "ink" : "ink2", (0.5 + 0.5 * near) * ink);
+        c.font = (near > 0.5 ? "600 " : "") + (12 + Math.round(near * 2)) + "px 'IBM Plex Sans', sans-serif";
         c.textAlign = "left";
-        c.fillText(layers[i].label, f1[0] + 10, f1[1] + 4);
+        c.fillText(layers[i].label, f1[0] + 12, f1[1] + 4);
       });
       // the mean, in front of them all, fading as they come apart
       if (mean && ease < 1) {
         c.beginPath();
         for (let j = 0; j < N; j += 2) {
-          const p = project(ORC.uAt(j), mean[j] / 100, -0.001);
+          const p = project(ORC.uAt(j), mean[j] / 100, zOf(0) - 0.001);
           if (j) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]);
         }
-        c.strokeStyle = "rgba(241, 245, 251, " + (1 - ease) + ")";
+        c.strokeStyle = rgba("ink", 1 - ease);
         c.lineWidth = 2;
         c.stroke();
       }
       c.textAlign = "left";
+      placeRail();
+    }
+    function laidRail() {
+      marks.innerHTML = "";
+      layers.forEach((L, i) => {
+        const li = el("li");
+        const b = el("button", "orc-depth-mark");
+        b.type = "button";
+        b.textContent = L.label;
+        b.title = L.label;
+        b.addEventListener("click", () => { goal = i; go(); });
+        li.appendChild(b);
+        marks.appendChild(li);
+      });
+      thumbEl.style.height = (100 / Math.max(1, layers.length)) + "%";
+    }
+    let shown = -1;
+    function placeRail() {
+      const L = layers.length;
+      if (!L) return;
+      thumbEl.style.top = (L > 1 ? (at / (L - 1)) * (100 - 100 / L) : 0) + "%";
+      const i = Math.max(0, Math.min(L - 1, Math.round(at)));
+      if (i !== shown) {
+        shown = i;
+        marks.querySelectorAll(".orc-depth-mark").forEach((b, k) => b.classList.toggle("is-front", k === i));
+        count.textContent = (i + 1) + " / " + L + " · " + layers[i].label;
+      }
     }
     function tick(now) {
       raf = 0;
       if (!t0) t0 = now;
-      open = Math.min(1, (now - t0) / 1100);
-      at += (goal - at) * 0.16;
+      open = REDUCE ? 1 : Math.min(1, (now - t0) / 1100);
+      at = REDUCE ? goal : at + (goal - at) * 0.18;
+      if (Math.abs(goal - at) < 0.001) at = goal;
       draw();
-      if (open < 1 || Math.abs(goal - at) > 0.002) raf = requestAnimationFrame(tick);
+      if (open < 1 || at !== goal) raf = requestAnimationFrame(tick);
     }
     function go() { if (!raf) raf = requestAnimationFrame(tick); }
-    const most = () => Math.max(0, (layers.length - 1) * GAP);
+    const most = () => Math.max(0, layers.length - 1);
+    const settle = () => { goal = Math.max(0, Math.min(most(), Math.round(goal))); go(); };
     canvas.addEventListener("wheel", (e) => {
-      const next = Math.max(0, Math.min(most(), goal + e.deltaY * 0.004));
-      if (next === goal) return;          // at either end, the page scrolls on
+      const dy = (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1) * (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX);
+      const next = Math.max(0, Math.min(most(), goal + dy / WHEEL_PER));
+      // at the first or the last layer, going further, the page scrolls on
+      if (Math.abs(next - goal) < 1e-6 && (goal <= 0 || goal >= most())) return;
       e.preventDefault();
       goal = next;
       go();
+      window.clearTimeout(snapT);
+      snapT = window.setTimeout(settle, SNAP_MS);
     }, { passive: false });
     let drag = null;
-    canvas.addEventListener("pointerdown", (e) => { drag = { y: e.clientY, g: goal }; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* gone */ } });
+    canvas.addEventListener("pointerdown", (e) => {
+      drag = { x: e.clientX, y: e.clientY, g: goal, touch: e.pointerType === "touch" };
+      if (!drag.touch) { try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* gone */ } }
+    });
     canvas.addEventListener("pointermove", (e) => {
       if (!drag) return;
-      goal = Math.max(0, Math.min(most(), drag.g + (drag.y - e.clientY) * 0.012));
+      const d = drag.touch ? (drag.x - e.clientX) : (drag.y - e.clientY);
+      goal = Math.max(0, Math.min(most(), drag.g + d / 90));
       go();
     });
-    const up = () => { drag = null; };
+    const up = () => { if (drag) { drag = null; settle(); } };
     canvas.addEventListener("pointerup", up);
     canvas.addEventListener("pointercancel", up);
     canvas.tabIndex = 0;
     canvas.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown" || e.key === "ArrowRight") { goal = Math.min(most(), goal + GAP); go(); e.preventDefault(); }
-      if (e.key === "ArrowUp" || e.key === "ArrowLeft") { goal = Math.max(0, goal - GAP); go(); e.preventDefault(); }
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") { goal = Math.min(most(), Math.round(goal) + 1); go(); e.preventDefault(); }
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") { goal = Math.max(0, Math.round(goal) - 1); go(); e.preventDefault(); }
+      if (e.key === "Home") { goal = 0; go(); e.preventDefault(); }
+      if (e.key === "End") { goal = most(); go(); e.preventDefault(); }
     });
-    return {
-      build(ls, m) { layers = ls.slice(); mean = m; at = goal = 0; open = 0; t0 = 0; size(); go(); },
+    const d = {
+      build(ls, m) { layers = ls.slice(); mean = m; at = goal = 0; open = 0; t0 = 0; shown = -1; laidRail(); size(); go(); },
       stop() { if (raf) cancelAnimationFrame(raf); raf = 0; },
       size,
+      draw,
+      go: (i) => { goal = Math.max(0, Math.min(most(), i)); go(); },
       get at() { return at; },
       get count() { return layers.length; },
     };
+    DEPTHS.add(d);
+    return d;
   }
 
   // For the tests: the sections as they stand.
@@ -1478,7 +1545,6 @@
     section: (m) => sections[m],
     stack: () => stack.layers,
     windows: () => windows.length,
-    evaluate: (s, deg) => evaluate(s, deg !== false, 0),
     read: readFile,
   };
 

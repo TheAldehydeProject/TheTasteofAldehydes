@@ -61,6 +61,20 @@
   const WEB_REACH = 58;
   const WEB_EACH = 2;
   const WEB_INK = 0.09;
+  // SMOOTH, NOT CHOPPY (2026-12-12 — the owner, on Theory 4: "the
+  // particles move weirdly and choppily"). Three things made them so, and
+  // all three are gone: every speck was snapped to a whole pixel, so a slow
+  // drift went in little jumps; the lines were worked out afresh every
+  // frame, joining whichever specks happened to be nearest, so they popped
+  // on and off and swapped partners; and a speck carried off the top of the
+  // window by the scroll vanished there and blinked in at the foot. Now a
+  // speck stands where it is, to the fraction of a pixel; each keeps the
+  // same partners (its nearest at its own place, WEB_EACH of them, chosen
+  // when the window is sized) and a line fades as the two draw apart
+  // (WEB_BANDS); and a speck fades out over the last EDGE_FADE pixels of the
+  // window before it wraps, and in over the first after.
+  const WEB_BANDS = 3;
+  const EDGE_FADE = 56;
 
   const SIGHT = 26;            // how long a corner sight's arms are
   const SIGHT_IN = 34;         // and how far in from the corner it stands
@@ -72,7 +86,15 @@
 
   const WHITE = "238,241,246";
   const STEEL = "150,160,176";
-  const ACCENT = "142,180,226";
+  // The sights' colour: the steel blue, or a page's own (Theory 4's colour
+  // templates set --orc-field-rgb and say so with an "orc:palette" event,
+  // 2026-12-12).
+  let ACCENT = "142,180,226";
+  const readAccent = () => {
+    const v = getComputedStyle(document.body).getPropertyValue("--orc-field-rgb").trim();
+    if (v) ACCENT = v.replace(/\s+/g, "");
+  };
+  readAccent();
 
   // ============================================================
   // A SEEDED FIELD
@@ -113,6 +135,29 @@
     }
   }
 
+  // Each speck's partners: its WEB_EACH nearest where it stands at rest, in
+  // the window's own pixels, kept for as long as the window is that size.
+  let pairs = [];
+  function pairUp() {
+    pairs = [];
+    const home = specks.map((s) => [s.u * width, s.v * height]);
+    const taken = new Array(specks.length).fill(0);
+    const near = [];
+    for (let i = 0; i < specks.length; i++) {
+      for (let j = i + 1; j < specks.length; j++) {
+        const d = Math.hypot(home[i][0] - home[j][0], home[i][1] - home[j][1]);
+        if (d < WEB_REACH * 1.6) near.push([d, i, j]);
+      }
+    }
+    near.sort((a, b) => a[0] - b[0]);
+    near.forEach(([, i, j]) => {
+      if (taken[i] >= WEB_EACH || taken[j] >= WEB_EACH) return;
+      pairs.push([i, j]);
+      taken[i]++;
+      taken[j]++;
+    });
+  }
+
   function resize() {
     if (!field) return;
     // A PHONE DRAWS AT A LOWER RATIO. Every canvas here is capped at
@@ -132,6 +177,7 @@
     field.style.height = height + "px";
     paint = field.getContext("2d");
     paint.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (specks.length) pairUp();
   }
 
   // Where a speck stands on the window right now: its own place,
@@ -160,44 +206,45 @@
 
     const seen = specks.map((s) => placeOf(s, down, clock));
 
-    // The lines first, so the specks are drawn over their own ends.
-    // Each speck carries at most WEB_EACH of them: joining every pair
-    // within reach turns a field into a scribble wherever the specks
-    // happen to crowd.
-    paint.strokeStyle = "rgba(" + STEEL + "," + WEB_INK + ")";
+    // How much of a speck shows: all of it, but for the last EDGE_FADE
+    // pixels before the top or the foot of the window, where it wraps.
+    const shows = (p) => Math.max(0, Math.min(1, Math.min(p.y, height - p.y) / EDGE_FADE));
+
+    // The lines first, so the specks are drawn over their own ends: each
+    // pair keeps its partners, and fades as the two draw apart.
     paint.lineWidth = 1;
-    paint.beginPath();
-    const carried = new Array(seen.length).fill(0);
-    for (let i = 0; i < seen.length; i++) {
-      if (carried[i] >= WEB_EACH) continue;
-      for (let j = i + 1; j < seen.length; j++) {
-        if (carried[i] >= WEB_EACH) break;
-        if (carried[j] >= WEB_EACH) continue;
-        const dx = seen[i].x - seen[j].x;
-        const dy = seen[i].y - seen[j].y;
-        if (Math.abs(dx) > WEB_REACH || Math.abs(dy) > WEB_REACH) continue;
-        if (Math.hypot(dx, dy) > WEB_REACH) continue;
-        paint.moveTo(seen[i].x, seen[i].y);
-        paint.lineTo(seen[j].x, seen[j].y);
-        carried[i]++;
-        carried[j]++;
-      }
+    for (let b = 0; b < WEB_BANDS; b++) {
+      const lo = b / WEB_BANDS, hi = (b + 1) / WEB_BANDS;
+      paint.strokeStyle = "rgba(" + STEEL + "," + (WEB_INK * (1 - lo)).toFixed(3) + ")";
+      paint.beginPath();
+      pairs.forEach(([i, j]) => {
+        const a = seen[i], c = seen[j];
+        const d = Math.hypot(a.x - c.x, a.y - c.y);
+        if (d > WEB_REACH) return;
+        // how far gone the line is: nearness, and the specks' own fading
+        const gone = 1 - (1 - d / WEB_REACH) * Math.min(shows(a), shows(c));
+        if (gone < lo || gone >= hi) return;
+        paint.moveTo(a.x, a.y);
+        paint.lineTo(c.x, c.y);
+      });
+      paint.stroke();
     }
-    paint.stroke();
 
     // The specks themselves, grouped into a few weights with one fill
     // each — one fill per speck is the thing that will not hold sixty
-    // frames a second.
-    const BANDS = 4;
+    // frames a second — and drawn where they are, not on a whole pixel.
+    const BANDS = 5;
     for (let b = 0; b < BANDS; b++) {
       const ink = (SPECK_INK * (b + 1)) / BANDS;
       paint.fillStyle = "rgba(" + WHITE + "," + ink.toFixed(3) + ")";
       paint.beginPath();
       seen.forEach((p) => {
-        const band = Math.min(BANDS - 1, Math.floor((p.ink / SPECK_INK) * BANDS));
+        const strength = (p.ink / SPECK_INK) * shows(p);
+        if (strength <= 0.02) return;
+        const band = Math.min(BANDS - 1, Math.floor(strength * BANDS));
         if (band !== b) return;
-        const size = Math.max(1, Math.round(p.size));
-        paint.rect(Math.round(p.x), Math.round(p.y), size, size);
+        const size = Math.max(1, p.size);
+        paint.rect(p.x - size / 2, p.y - size / 2, size, size);
       });
       paint.fill();
     }
@@ -443,6 +490,11 @@
   buildRule();
   document.body.classList.add("essay-lit");
   requestAnimationFrame(frame);
+
+  window.addEventListener("orc:palette", () => {
+    readAccent();
+    drawField(window.scrollY, REDUCE_MOTION ? 0 : (performance.now() - began) / 1000);
+  });
 
   window.addEventListener("resize", () => {
     resize();
