@@ -672,3 +672,9 @@ and turned in perspective every frame, so going through Prin Lomros' perfumes dr
 again, at the screen's full sharpness ("It does not work smoothly, especially when you open up prin
 lomros and scroll. it is also low quality"). Both are in [Perfumer Worlds, the Perfumers
 page](2026-11-10-perfumer-worlds-the-perfumers-page.md); its tests are `tests/poster.spec.js`.
+
+## 2026-12-12 — not at rest until its fonts are in
+With motion turned off the poster said it was settled (its view `turn`) before its own face had arrived; when it did,
+the names were measured and the chart drawn once more — on a slow machine, after a test had taken it for settled (*with
+motion reduced, nothing turns and nothing is drawn at rest* failed now and then for that). What `PerfumersChart.state()`
+reports as its view is `fonts` until a frame has been drawn with them (`fontsCame`, `fontsIn` in `test-pages/1/page.js`).

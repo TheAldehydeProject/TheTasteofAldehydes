@@ -2466,6 +2466,12 @@ const LEDGER_SNAPSHOT = {"perfumers":[{"id":"nicholas-nilsson","name":"Nicholas 
 
   // ---- THE CLOCK -------------------------------------------------------
   let raf = 0, last = 0, viewNow = "", seen = true;
+  // NOT AT REST UNTIL ITS FONTS ARE IN (2026-12-12): the names are measured
+  // and drawn again when the page's own face arrives, so before then the
+  // chart is not settled, whatever it looks like — on a slow machine it said
+  // it was, then drew once more (a test of the still page failed now and
+  // then for that). What it reports as its view waits for them.
+  let fontsIn = !(document.fonts && document.fonts.ready), fontsCame = fontsIn;
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   const CALM_FPS = 30, CALM_AFTER = 600;
   // SCROLLING THROUGH WHAT IS CHOSEN, SMOOTHLY (2026-11-08 — "make sure that it
@@ -2608,6 +2614,7 @@ const LEDGER_SNAPSHOT = {"perfumers":[{"id":"nicholas-nilsson","name":"Nicholas 
 
     calm = !settling && !hover && !callWait && !down && !STILL;
     const idle = running && card.hidden && !menuOpen;
+    if (fontsCame) fontsIn = true;     // (only once a frame has been drawn with them)
     if (settling || idle || callWait || xf || swayAmt > 0 && running || (v === "still" && !dofDone)) kick();
     else last = 0;
   }
@@ -3743,7 +3750,7 @@ const LEDGER_SNAPSHOT = {"perfumers":[{"id":"nicholas-nilsson","name":"Nicholas 
   showChosen();
   setView("live");
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => { widths.clear(); charsMemo.clear(); widthsEpoch++; measureGroups(); rotorDirty = chartDirty = true; kick(); });
+    document.fonts.ready.then(() => { fontsCame = true; widths.clear(); charsMemo.clear(); widthsEpoch++; measureGroups(); rotorDirty = chartDirty = true; kick(); });
   }
   kick();
 
@@ -3762,7 +3769,7 @@ const LEDGER_SNAPSHOT = {"perfumers":[{"id":"nicholas-nilsson","name":"Nicholas 
     up,
     arrange: (m) => { const b = sortBtns.find((x) => x.dataset.sort === m); if (b) b.click(); },
     state: () => ({
-      mode, n: N, view: viewNow, zoomed: zoomed(), chosen: Object.assign({}, sel, { e: sel.e ? sel.e.p.n : null }),
+      mode, n: N, view: fontsIn ? viewNow : "fonts", zoomed: zoomed(), chosen: Object.assign({}, sel, { e: sel.e ? sel.e.p.n : null }),
       rot: cam.rot, cam: Object.assign({}, cam, { z: Math.exp(cam.lz) }), sway: swayAmt, dof: cvDof.classList.contains("is-on"),
       pulses: pulses.length, clock, call: callE ? callE.p.n : null, flying,
       scroll: scrollS, count: focusList ? focusList.length : 0, at: (scrollAt() || {}).p ? scrollAt().p.n : null, viewN: viewN(),
