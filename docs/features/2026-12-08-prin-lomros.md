@@ -501,3 +501,10 @@ sure that when you click on the tab after being on another the elements dont mov
   a new note (Tangerine stands apart), Coconut new beside Coconut Milk, Lotus another spelling of White
   Lotus, Kaffir Lime Leaf a variation of Kaffir Lime.
 - **DeuxTrois** is a paragraph and its perfumes' names until the owner smells it.
+
+## 2026-12-12 — what trails the scroll keeps real time
+The spring that trails what hangs behind a scroll stepped at most 1/30 s a frame (`DT_MOST`), so on a busy machine
+(a frame of 1/5 s) it settled six times as slowly, and the test *the hand lights the jungle without pushing it* read
+the jungle still moving when it had stopped being scrolled. It is stepped through all the time a frame took now, in
+steps of `DT_MOST`, up to 0.3 s (past that, a pause); and `PrinLomros.freeze(true)`, which holds still everything
+that moves of itself for the tests, settles it too.

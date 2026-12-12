@@ -2450,6 +2450,10 @@
     }
     handMoved = false;
     const dt = Math.min(DT_MOST, lastNow ? (now - lastNow) / 1000 : 1 / 60);
+    // the time a slow frame really took (a busy machine's 1/5 s), so what
+    // trails the scroll settles in the same time however few frames are
+    // drawn (2026-12-12); past 0.3 s it is a pause, not a slow frame
+    const gone = Math.min(0.3, lastNow ? (now - lastNow) / 1000 : 1 / 60);
     lastNow = now;
     let busy = false;
     if (!REDUCE && !frozen) {
@@ -2512,10 +2516,16 @@
     const v = dt > 0 ? (y - lastScroll) / dt : 0;
     const scrolled = y !== lastScroll;
     lastScroll = y;
-    if (!REDUCE && morphT < 0) {
+    if (frozen) { lag = 0; lagV = 0; }          // held still for a test: nothing moves of itself
+    else if (!REDUCE && morphT < 0) {
       const want = clamp(-v * 0.01, -12, 12);
-      lagV += ((want - lag) * 38 - lagV * 8.5) * dt;
-      lag += lagV * dt;
+      // the spring stepped through all the time the frame took, in steps
+      // of DT_MOST (a slow frame ran it at a fraction of its speed)
+      for (let left = Math.max(dt, gone); left > 1e-6; left -= DT_MOST) {
+        const h = Math.min(DT_MOST, left);
+        lagV += ((want - lag) * 38 - lagV * 8.5) * h;
+        lag += lagV * h;
+      }
       if (Math.abs(lag) > 0.03 || Math.abs(lagV) > 0.03) busy = true;
       else { lag = 0; lagV = 0; }
     }

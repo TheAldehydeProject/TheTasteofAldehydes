@@ -2170,3 +2170,11 @@ bridge** once the library is expanded. A name is a button of its own, so the han
 not the drawing; the test that a bridge answers nothing (`note-library.spec.js`, *the centre joins every
 network*) looked for its bare stretch only by the middle nodes, and found the name. It now asks the
 page what stands at each place it tries, and takes the first where only the drawing does.
+
+## 2026-12-12 — the fades keep real time
+The drawing's fades (the networks and the centre stepping back and coming up, a middle node and the centre answering
+the hand) stepped at most 50 ms a frame with everything else, so on a busy machine they ran at a quarter of their
+pace, and the centre was read dim just after the library came apart when it should have been white (the test
+*expanding: through white …* failed now and then for it). They take the frame's real time now (`fadeDt`, up to
+0.4 s): each is a share of the way that grows with the time, so a long step never overshoots. The turning and the
+pulses keep the 50 ms step.

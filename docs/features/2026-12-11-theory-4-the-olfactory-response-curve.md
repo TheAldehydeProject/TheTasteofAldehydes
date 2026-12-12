@@ -224,6 +224,10 @@ The owner's list, one round, and what each became:
   the helix and its motifs went on drawing every frame while they faded out, taking frames from the crossing — they
   are held where they stand while they fade (`contact-sheet.js`, `motifs.js`). The three tests, three times each with
   four running at once: nine passed.
+  The full run after found the same cause in two more — Prin Lomros' scroll trail (`lomros.js`) and the Note Library's
+  fades (`network.js`), each fixed the same way (their reports say how) — and one real fault here: **a curve saved
+  and opened again came back a little wrong at its middle**, because each point's BD was written to the thousandth
+  and the three nearest 0 (±0.00037 and 0) were all written as 0. It is written to six significant figures now.
 
 ## How to test it
 - `npm test -- tests/orc.spec.js`: the 29 diagrams in order, every blank filled, none of the owner's notes to

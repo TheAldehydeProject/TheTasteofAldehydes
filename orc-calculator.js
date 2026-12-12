@@ -631,7 +631,11 @@
   // ============================================================
   const TYPE_ONE = "olfactory-response-curve";
   const TYPE_MANY = "olfactory-response-curves";
-  const pointsOf = (ys) => Array.from(ys, (v, i) => [Math.round(bdOf(ORC.uAt(i)) * 1000) / 1000, Math.round(v * 100) / 100]);
+  // Each point's BD to six significant figures (2026-12-12): to the
+  // thousandth, the three points nearest 0 (±0.00037 BD and 0) were all
+  // written as 0, and a curve opened again came back a little wrong at its
+  // middle wherever it was steep there.
+  const pointsOf = (ys) => Array.from(ys, (v, i) => [+bdOf(ORC.uAt(i)).toPrecision(6), Math.round(v * 100) / 100]);
 
   /** A curve from points of [BD, AI%], put onto the samples. */
   function samplesOf(points) {

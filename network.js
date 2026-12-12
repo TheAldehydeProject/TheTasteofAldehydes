@@ -3387,6 +3387,13 @@
       // in one step however long.
       const wall = Math.min(3600000, Math.max(0, t - (lastT || t)));
       const dt = Math.min(50, wall);
+      // THE FADES run on the clock too (2026-12-12): each is a step towards
+      // where it is going by a share that grows with the time (1 − e^−t), so
+      // a long step lands no further than the end; capped at 50ms with the
+      // rest, a page given few frames (a busy machine's 1/5 s) faded at a
+      // quarter of its pace — the centre came up dim when it should have been
+      // white (a test of it failed now and then for that).
+      const fadeDt = Math.min(400, wall);
       const step = Math.min(LOAD_STEP, wall);   // the opening, coming apart, combining: on the clock
       lastT = t;
       air(t);
@@ -3469,7 +3476,7 @@
       });
 
       // TRANSLUCENCY, eased node by node.
-      const fade = still ? 1 : 1 - Math.exp(-dt * FADE_RATE);
+      const fade = still ? 1 : 1 - Math.exp(-fadeDt * FADE_RATE);
       let dim = 0, settling = false, changed = false;
       focusNow = uTo === 1 && focus >= 0 ? focus : -1;
       tagging = cmbTo === 1 && chosen.length > 0;
@@ -3677,7 +3684,7 @@
         const c = Cw[A.k];
         // Pointed at, seeing every accord, it swells and brightens — the way
         // to its network (the bridge to it lights too).
-        A.hover = (A.hover || 0) + ((overMiddle === A.k && !flight ? 1 : 0) - (A.hover || 0)) * (still ? 1 : 1 - Math.exp(-dt * HUB_HOVER_RATE));
+        A.hover = (A.hover || 0) + ((overMiddle === A.k && !flight ? 1 : 0) - (A.hover || 0)) * (still ? 1 : 1 - Math.exp(-fadeDt * HUB_HOVER_RATE));
         A.coreGroup.position.copy(c);
         A.coreGroup.scale.setScalar((0.3 + 0.7 * show) * (1 + HUB_SWELL * 1.6 * A.hover));
         A.coreBall.material.emissiveIntensity = 0.6 + 0.9 * A.hover;
@@ -3747,7 +3754,7 @@
       // Pointed at, THE CENTRE says it is the sources: it swells a little,
       // turns redder, and its name comes up under it — and only then.
       const hoverTo = overHub && hub.visible && !flight ? 1 : 0;
-      hubHover += (hoverTo - hubHover) * (still ? 1 : 1 - Math.exp(-dt * HUB_HOVER_RATE));
+      hubHover += (hoverTo - hubHover) * (still ? 1 : 1 - Math.exp(-fadeDt * HUB_HOVER_RATE));
       if (Math.abs(hubHover - hoverTo) < 0.002) hubHover = hoverTo;
       else settling = true;
       if (hub.visible) {
