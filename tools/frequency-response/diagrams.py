@@ -244,8 +244,10 @@ def gap():
         return min(0.92, sum(p(f) for p in parts))
     out = frame(TOP, BASE) + area(total, TOP, BASE, "ed-spec")
     out += label(x_of(80), BASE - 0.86 * (BASE - TOP) - 8, "oud", "ed-small")
-    out += label(x_of(250), BASE - 0.74 * (BASE - TOP) - 12, "spices", "ed-small")
-    out += label(x_of(640), BASE - 0.36 * (BASE - TOP), "myrrh, labdanum", "ed-small", "start")
+    # the resins on the hill and the spices on its tail, swapped at the
+    # owner's word (2026-12-14, with Theory 4's version of this diagram)
+    out += label(x_of(250), BASE - 0.74 * (BASE - TOP) - 12, "myrrh, labdanum", "ed-small")
+    out += label(x_of(640), BASE - 0.36 * (BASE - TOP), "spices", "ed-small", "start")
     # the gap: nothing in the bright end
     gx0, gx1, gy = x_of(2400), X1 - 4, BASE - 0.5 * (BASE - TOP)
     out += '<path class="ed-gap" d="M%s %s v-8 H%s v8"/>' % (n(gx0), n(gy), n(gx1))

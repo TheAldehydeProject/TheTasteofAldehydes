@@ -229,9 +229,69 @@ The owner's list, one round, and what each became:
   and opened again came back a little wrong at its middle**, because each point's BD was written to the thousandth
   and the three nearest 0 (±0.00037 and 0) were all written as 0. It is written to six significant figures now.
 
+## 2026-12-14 — Intensity, Content of an ORC, the gaps drawn, footnotes 6 to 9, the calculator tidied
+Files touched: `works/theory-04.html`, `tools/orc/diagrams.py`, `orc.js`, `orc-calculator.js`, `style.css` (THEORY 4
+IS NOT DENSE's neighbours: `o-hint`, `o-bracket`, `.orc-parts-list`, the explanation line's reserved height, the
+calculator's files bar, `.orc-mean-actions`, `.orc-reveal-box`), `tools/frequency-response/diagrams.py` and the rant's
+page (its Diagram 9's labels), `tests/orc.spec.js`.
+
+The owner's third round, taking some of the suggestions list (its numbers in brackets) and more:
+
+- **The words** (2, 3, 4, 5, 8, 9, 10, 12): *against its pitch*; *negative* and *positive* for –ve and +ve; *it would
+  now be −18000 Hz, for example*; **14 steps** between 0 and 8192 (0 to 1 is one, 8192 is 2^13) and 14 increments
+  either side; **"AI" is "Intensity" everywhere** — the writing, every diagram's axis (*Intensity %*), the
+  calculator's axes, its CSV header (`BD,Intensity %`) and its files' units — and after *Nothing major has changed
+  here.* the owner's *The unit will be Arbitrary Intensity, or just simply Intensity (I).*; *whereas the Parfum*;
+  *I know that words suffice in this case* out, and *the left by a lot; meaning they start feeling darker.*; the
+  subtraction said the right way round; *and is quite close to how I would draw it, I think.* after De Profundis'
+  outcome.
+- **The five parts** (6): the owner's paragraph (*Notedly, some of the areas will overlap …*) and its two lists before
+  Diagram 12, and **Diagram 12 bracketed above** — a bracket over each of the five parts, absolute ones on the first
+  row, the overlaps on a row above with a dotted leader down, under *THE FIVE PARTS, FROM DARK TO BRIGHT*
+  (`orc_thresholds`). The graph under them is as it was.
+- **No words under an ORC's axis**: the *dark · intermediate · bright* under the coloured strip went from every ORC
+  and from the calculator's graphs ("make sure that the dark/bright that exists below the x axis of some graphs … is
+  consistent and doesnt exist there") — the strip's colours say it. The frequency curves keep *deep* and *bright*.
+- **Diagram 13 does not jump**: the line that explains what is pointed at keeps the height of its longest
+  explanation from the start (`reserve()` in `orc.js`, measured on load, on a resize and once the fonts are in); and
+  its *Point at anything on the graph to have it explained* is **written in the diagram, just above the graph**, the
+  mark before it gone.
+- **Diagram 10**: *LINEAR: TRUE DISTANCES\** and its asterisk, *here, ±1 to ±512 all stand within a few pixels of 0*.
+- **Dior moved towards the middle**: the Cologne from about −3 to past 6000, the Parfum from about −2600 to 3, each
+  over the middle a little, the Cologne reaching further into the bright than the Parfum into the dark.
+- **Content of an ORC** — a new section 04, before Application, the owner's words: an Amalfi lemon on its own
+  (Diagram 14, `orc_lemon`), with an oud and a vanilla (15, `orc_three`, and **footnote 9** — the lemon is nearly a
+  pure tone), a fuller curve of ten (16, `orc_fuller`, the parts faint and dashed, their sum bold), and the paragraph
+  about a whole fragrance.
+- **Gaps** in the owner's new words, with **the oud-centred perfume drawn as an ORC** (Diagram 19, `gap_dark`, 008's
+  Diagram 9 on Theory 4's template: oud, then myrrh and labdanum, then spices — the two switched at their word, in 008
+  too — no *a gap: nothing bright* written on it), then their two paragraphs.
+- **The footnotes** at their word: the mean's maths is **8** (it was 6), a real footnote in Diagram 31's caption and
+  where Limitations says the jumps are smoothed, and said across the axis from −8192 to 8192 — *a little less than one
+  step either side*, a few BD near 0 and a few thousand near 8192 — not in pixels; **6** is the old 7 (more
+  limitations to come), **at Limitations' own title**; **7** is the owner's new one (*… This isn't exactly a
+  limitation, and I want to make that clear.*), at the end of its first paragraph; footnote 3 says why the cube root
+  (18). **Footnote 9**, the lemon's, is numbered after them because the owner gave 6, 7 and 8 their numbers; it stands
+  out of reading order (it comes first in the page) and is put to them.
+- **Limitations before the Conclusion**; sections 01 to 11; **33 diagrams**.
+- **The appendix** opens with *For the first notion of this theory, refer to exploration 008 in explorations and
+  researches; here* (a link to the rant), and the notes' heading is *My own notes of what the axes should look like
+  and how they should be rearranged*.
+- **The calculator**: in every section the drawing tools stay above the graph and **import and export are below it**,
+  at its right (`.orc-files`); **Add new layer** and **Generate Mean Curve** are two equal buttons side by side
+  (`.orc-mean-actions`, one above the other on a phone); the *De Profundis, six layers* button is gone
+  (`OrcCalc.loadExample()` keeps it for the tests); the mean section reads in order — what it is, the two buttons, how
+  many layers, *The layer being drawn* (its tools, graph, files, label, New note and Done), *The mean curve* (Show
+  constituent ORCs beside its name, the graph, its depth), the layers' files, and the area maths; **Reveal area under
+  the curve math** opens on a movement and closes on one (`.orc-reveal-box`, its height and opacity, off with motion
+  turned off); **the names in depth never touch**: placed from the front back, a name that would touch one placed is
+  left out — the rail on the right names every one (`depth.nameBoxes` for the tests).
+
 ## How to test it
-- `npm test -- tests/orc.spec.js`: the 29 diagrams in order, every blank filled, none of the owner's notes to
-  me left, footnote 6 and the limitation; the numbers in the writing equal to `ORC.area` on the example
+- `npm test -- tests/orc.spec.js`: the 33 diagrams in order, every blank filled, none of the owner's notes to
+  me left, the third round's words (no *AI*, 14 steps, the five parts, Content of an ORC before Application,
+  Limitations before the Conclusion), the nine footnotes in their places (8 the mean's, not in pixels; 6 at
+  Limitations' title; 7 the owner's), Diagram 12's five brackets, the appendix's link to 008; the numbers in the writing equal to `ORC.area` on the example
   curve; the mean leaving 0 out (10, 20, 30, 40, 0 → 25), at every whole BD from −8192 to 8192 and agreeing with the tool's,
   and no jump left; Diagram 13 explaining what is pointed at, Diagram 1 not, Diagram 10's points saying their numbers;
   no word in a diagram over another; the five colour templates, remembered; the tone dragged, moved by a semitone with a key, played and
@@ -240,7 +300,8 @@ The owner's list, one round, and what each became:
   explained; drawing, drawing over, erasing, a pin and its bleed, starting over; nothing lost going between
   sections; a curve saved and opened again, a table opened, nonsense refused; the eight areas adding up, a
   region shaded, a ratio refused outside its region and given inside; no scientific calculator, the maths a dropdown,
-  the toolbar's two ends; a layer kept, the stack, a window dragged and edited from, the mean, its depth gone through a
+  the drawing tools above the graph and the files below it; the two buttons of the mean equal, fourteen layers' names
+  in depth never touching, the area maths opening and closing on a movement; a layer kept, the stack, a window dragged and edited from, the mean, its depth gone through a
   layer at a time and its rail, its areas, its file with the mean at every BD;
   with motion off; on a phone, no sideways scroll and a finger drawing.
 - `python3 tools/orc/diagrams.py` writes the page; run it after changing a diagram or a curve, then
@@ -254,3 +315,5 @@ The owner's list, one round, and what each became:
 - Two of the owner's lines this round stopped mid-sentence ("diagram 12 … also dont make them"; "in diagram 13 also
   represent the overlap with the"): read as *don't let them overlap* and *the overlaps hatched on it*, and put to them.
 - The station's line on the Theories page is mine.
+- Footnote 9 (the lemon's, 2026-12-14) stands first in the page and last in the list, because the owner numbered
+  6, 7 and 8 themselves; put to them.

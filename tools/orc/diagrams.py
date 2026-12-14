@@ -22,7 +22,8 @@ what is heard over them. An OLFACTORY RESPONSE CURVE (ORC) is the owner's:
 Bright Dark units (BD) from -8192 to 8192 along the bottom, spaced by THE
 CUBE ROOT ("a visually appealing intermediate", 2026-12-12; it was "my
 version": neither the logarithm nor a straight line, in between), and
-Arbitrary Intensity (AI) from 0 to 100% going up, on the axis at 0.
+Arbitrary Intensity, or simply Intensity (I), from 0 to 100% going up
+("AI" until 2026-12-14, the owner's "change AI to Intensity everywhere").
 
 WHERE A CURVE COMES FROM. Naxos, Black Sea and De Profundis' six notes are
 the owner's own curves, drawn in Paint (images/Theories/Theory 4/), read off
@@ -32,7 +33,7 @@ cross is read as the half of the axis it is (the owner drew the right a
 little longer), and the top of the upright line is 100%.
 
 AREAS ARE MEASURED ON THE GRAPH AS IT IS DRAWN: across, in the cube root of
-BD (the width from 0 to 1 BD is one), up, in AI%. A "square unit" is one of
+BD (the width from 0 to 1 BD is one), up, in Intensity %. A "square unit" is one of
 each. orc.js measures them the same way (N samples, the same rule), and a
 test holds the two to the same numbers.
 """
@@ -500,11 +501,16 @@ def frc_sum():
 XT = [-8192, -2048, -256, -32, 0, 32, 256, 2048, 8192]
 
 
-def orc_frame(top, base, key, labels=True, words=True, grid=True, strip=True, lane=0):
-    """The Olfactory Response Curve's frame: AI % up the left, every 10% a
-    faint line; BD along the bottom with a tick for every doubling; the axis
-    at 0; and under it THE STRIP — the five stretches of the axis in their
-    regions' colours — then the numbers, then the words."""
+def orc_frame(top, base, key, labels=True, words=False, grid=True, strip=True, lane=0):
+    """The Olfactory Response Curve's frame: Intensity % up the left, its
+    name turned up the side (it was "AI %" over the axis until 2026-12-14),
+    every 10% a faint line; BD along the bottom with a tick for every
+    doubling; the axis at 0; and under it THE STRIP — the five stretches of
+    the axis in their regions' colours — then the numbers. Nothing written
+    under them since 2026-12-14 (the owner: "make sure that the dark/bright
+    that exists below the x axis of some graphs ... is consistent and doesnt
+    exist there"): the strip says it. (`words` is kept so callers need not
+    change, and does nothing.)"""
     out = []
     if grid:
         for k in range(10, 101, 10):
@@ -513,7 +519,8 @@ def orc_frame(top, base, key, labels=True, words=True, grid=True, strip=True, la
     for k in range(0, 101, 20):
         y = base - k / 100 * (base - top)
         out.append(text(OX0 - 12, y + 4.5, "%d" % k, "o-num", "end"))
-    out.append(text(OX0 - 12, top - 18, "AI %", "o-word", "end"))
+    ym = (top + base) / 2
+    out.append(text(OX0 - 54, ym, "Intensity %", "o-word", "middle", ' transform="rotate(-90 %s %s)"' % (n(OX0 - 54), n(ym))))
     out.append('<path class="o-axis" d="M%s %s V%s"/>' % (OX0, base, top - 6))
     out.append('<path class="o-axis" d="M%s %s H%s"/>' % (OX0, base, OX1))
     out.append('<path class="o-zero" d="M%s %s V%s"/>' % (n(OC), base, top - 6))
@@ -533,11 +540,6 @@ def orc_frame(top, base, key, labels=True, words=True, grid=True, strip=True, la
             out.append(text(ox(v), y + 18, ("−%d" % -v) if v < 0 else str(v), "o-num"))
         out.append(text(OX1 + 26, y + 18, "BD", "o-num", "start"))
         y += 18
-    if words:
-        out.append(text(OX0, y + 26, "← dark", "o-word o-dark-ink", "start"))
-        out.append(text(OC, y + 26, "intermediate", "o-word o-mid-ink"))
-        out.append(text(OX1, y + 26, "bright →", "o-word o-bright-ink", "end"))
-        y += 26
     return "".join(out), y
 
 
@@ -663,7 +665,7 @@ def orc_scales():
     """The same values spaced three ways; every one says its number when it
     is pointed at."""
     out = []
-    rows = [("LOGARITHMIC REPRESENTATION", "log"), ("LINEAR: TRUE DISTANCES", "lin"),
+    rows = [("LOGARITHMIC REPRESENTATION", "log"), ("LINEAR: TRUE DISTANCES*", "lin"),
             ("A VISUALLY APPEALING INTERMEDIATE", "mine")]
     vals = [2 ** k for k in range(0, 14)]
     gap = 130
@@ -700,7 +702,7 @@ def orc_scales():
             out.append(text(at(-v), y + 28, "−%d" % v, "o-num"))
         out.append(text(OC, y + 28, "0", "o-num"))
         if how == "lin":
-            out.append(text(OC, y + 54, "here, ±1 to ±512 all stand within a few pixels of 0", "o-word"))
+            out.append(text(OC, y + 54, "* here, ±1 to ±512 all stand within a few pixels of 0", "o-word"))
     return svg(74 + 2 * gap + 60, "".join(out),
                label="The same values, plus and minus 1 to 8192, on three rulers: logarithmic, where they stand evenly; linear, where they crowd at 0; and a visually appealing intermediate, the cube root")
 
@@ -720,13 +722,38 @@ def orc_axes():
     out.append(text(OX0 + 32, (ya + yb) / 2 + 5, "10% up: ten times the intensity", "o-call", "start"))
     out.append(text(OX1, 22, "BRIGHT DARK UNITS ALONG · ARBITRARY INTENSITY UP", "o-title", "end"))
     return svg(y + 24, "".join(out), defs=hatches(key),
-               label="The new axes. Along the bottom, Bright Dark units from minus 8192 to 8192, every tick double the one before. Going up, Arbitrary Intensity from 0 to 100 percent in steps of 10, each ten times the one under it")
+               label="The new axes. Along the bottom, Bright Dark units from minus 8192 to 8192, every tick double the one before. Going up, Intensity from 0 to 100 percent in steps of 10, each ten times the one under it")
 
 
 def orc_thresholds():
+    """The thresholds as three bars, the overlaps hatched behind — and since
+    2026-12-14 (the owner: "make diagram 12 show all of these areas ... above
+    the graph, put there labels (kind of like brackets that looks like
+    /------------\\ above each of the increments)") the five parts they make
+    bracketed above them, dark to bright, each named: the absolute three on
+    the first row, the two overlaps a row higher, on leaders that pass
+    between the names under them."""
     key = "th"
-    top, base = 40, 250
+    yb = 150                       # the brackets' line
+    top, base = 180, 390
     out = [overlap_zones(key, top, base)]
+    out.append(text(OX0, 24, "THE FIVE PARTS, FROM DARK TO BRIGHT", "o-title", "start"))
+    parts = [(-8192, -256, "dark", ["absolute", "dark"], 1), (-256, -32, "dm", ["dark–intermediate", "overlap"], 2),
+             (-32, 32, "mid", ["absolute", "intermediate"], 1), (32, 256, "bm", ["bright–intermediate", "overlap"], 2),
+             (256, 8192, "bright", ["absolute", "bright"], 1)]
+    for a0, b0, kind, words, row in parts:
+        x0, x1 = ox(a0) + 3, ox(b0) - 3
+        cx = (x0 + x1) / 2
+        out.append('<path class="o-bracket o-br-%s" d="M%s %s L%s %s H%s L%s %s"/>' % (
+            kind, n(x0), yb + 8, n(x0 + 5), yb, n(x1 - 5), n(x1), yb + 8))
+        ink = {"dark": "o-dark-ink", "mid": "o-mid-ink", "bright": "o-bright-ink"}.get(kind, "")
+        if row == 1:
+            out.append(text(cx, yb - 32, words[0], "o-word " + ink))
+            out.append(text(cx, yb - 12, words[1], "o-word " + ink))
+        else:
+            out.append('<path class="o-lead" d="M%s %s V%s"/>' % (n(cx), yb - 2, yb - 50))
+            out.append(text(cx, yb - 78, words[0], "o-word"))
+            out.append(text(cx, yb - 58, words[1], "o-word"))
     rows = [("dark", -8192, -32, "dark", "dark: −8192 to −32 · 8 steps", "right"),
             ("intermediate", -256, 256, "mid", "intermediate: −256 to 256 · 18 steps", "right"),
             ("bright", 32, 8192, "bright", "bright: 32 to 8192 · 8 steps", "left")]
@@ -750,7 +777,7 @@ def orc_thresholds():
         out.append('<path class="o-lead" d="M%s %s V%s"/>' % (n(cx), base + 32, base + 48))
         out.append(text(cx + (8 if anchor == "start" else -8), base + 62, say, "o-word", anchor))
     return svg(base + 80, "".join(out), defs=hatches(key),
-               label="The thresholds. Dark from minus 8192 to minus 32, eight steps; bright from 32 to 8192, eight steps; intermediate from minus 256 to 256, eighteen steps. Between minus 256 and minus 32, and between 32 and 256, intermediate overlaps the dark and the bright")
+               label="The thresholds. Dark from minus 8192 to minus 32, eight steps; bright from 32 to 8192, eight steps; intermediate from minus 256 to 256, eighteen steps. Between minus 256 and minus 32, and between 32 and 256, intermediate overlaps the dark and the bright. Above, the five parts they make, bracketed from dark to bright: absolute dark, the dark-intermediate overlap, absolute intermediate, the bright-intermediate overlap and absolute bright")
 
 
 def hot(say, body, cls=""):
@@ -765,14 +792,19 @@ def orc_final():
     base = top + h
     body, y, _ = orc_graph(key, top=top, h=h, behind=overlap_zones(key, top, base))
     out = [body]
+    # the hint, right over the graph (2026-12-14 — "move Point at anything on
+    # the graph to have it explained. exactly above the graph please and
+    # remove that logo thing that comes before it"); orc.js words it for a
+    # finger on a touch screen
+    out.append(text(OX0, top - 40, "Point at anything on the graph to have it explained.", "o-hint orc-hint", "start", ' aria-hidden="true"'))
     out.append(hot("The X axis: Bright Dark units (BD). Negative is dark, positive is bright, 0 is intermediate. "
                    "Every step along doubles the BD: one step darker or brighter.",
                    '<path class="orc-hot-line" d="M%s %s H%s"/><rect class="orc-hot-pad" x="%s" y="%s" width="%s" height="44"/>'
                    % (OX0, base, OX1, OX0, base - 4, OX1 - OX0)))
-    out.append(hot("The Y axis: Arbitrary Intensity (AI), as a percentage. Like the decibel, each 10% up is ten "
+    out.append(hot("The Y axis: Arbitrary Intensity, or simply Intensity (I), as a percentage. Like the decibel, each 10% up is ten "
                    "times the intensity, so 40% to 60% is ten times harder than 40% to 50%.",
-                   '<path class="orc-hot-line" d="M%s %s V%s"/><rect class="orc-hot-pad" x="%s" y="%s" width="56" height="%s"/>'
-                   % (OX0, base, top - 6, OX0 - 50, top - 30, h + 30)))
+                   '<path class="orc-hot-line" d="M%s %s V%s"/><rect class="orc-hot-pad" x="%s" y="%s" width="76" height="%s"/>'
+                   % (OX0, base, top - 6, OX0 - 70, top - 10, h + 10)))
     for (a, b, kind, say) in [(-8192, -256, "dark", "Absolutely dark: from −8192 to −256 BD, where only the dark region reaches."),
                               (-256, -32, "dm", "The dark-intermediate overlap: from −256 to −32 BD, where the dark and the intermediate bleed into one another."),
                               (-32, 32, "mid", "Absolutely intermediate: from −32 to 32 BD."),
@@ -780,22 +812,94 @@ def orc_final():
                               (256, 8192, "bright", "Absolutely bright: from 256 to 8192 BD, where only the bright region reaches.")]:
         out.append(hot(say, '<rect class="orc-hot-pad" x="%s" y="%s" width="%s" height="%s"/>' % (n(ox(a)), top, n(ox(b) - ox(a)), h)))
     return svg(y + 24, "".join(out), cls="orc-explained", defs=hatches(key),
-               label="The Olfactory Response Curve: Bright Dark units from minus 8192 to 8192 along the bottom, Arbitrary Intensity from 0 to 100 percent going up, the dark, intermediate and bright regions in their colours and their overlaps hatched")
+               label="The Olfactory Response Curve: Bright Dark units from minus 8192 to 8192 along the bottom, Intensity from 0 to 100 percent going up, the dark, intermediate and bright regions in their colours and their overlaps hatched")
 
 
 # ------------------------------------------------------------- application
 def dior(which):
+    """Since 2026-12-14 (the owner: "shift the curves a little more medially?
+    so they will have a little overlap with the center ... i want the
+    cologne to reach more into the higher parts of the ORC compared to the
+    parfum to the low parts"): each band runs a little past 0, the
+    Cologne's out to the very bright end, the Parfum's not so far into the
+    dark."""
     key = "d" + which[0]
     if which == "cologne":
-        ys, say, at = band_bd(256, 7000, 78), "Dior Homme Cologne", 1500
+        ys, say, at, span = band_bd(-3, 6000, 78, 0.045), "Dior Homme Cologne", 1500, "a little under 0 to 6000 BD, bright, and nothing dark"
     else:
-        ys, say, at = band_bd(-7000, -256, 70), "Dior Homme Parfum", -1500
+        ys, say, at, span = band_bd(-2600, 3, 70, 0.045), "Dior Homme Parfum", -900, "minus 2600 to a little over 0 BD, dark, and nothing bright"
     top, h = 70, 240
     body, y, base = orc_graph(key, ys, top=top, h=h)
     yv = base - float(np.interp(u_of(at), US, ys)) / 100 * h
     body += text(ox(at), yv - 18, say, "o-call")
-    return svg(y + 24, body, defs=hatches(key), label="The Olfactory Response Curve of %s: a band from %s" % (
-        say, "256 to 7000 BD, bright, and nothing dark" if which == "cologne" else "minus 7000 to minus 256 BD, dark, and nothing bright"))
+    return svg(y + 24, body, defs=hatches(key), label="The Olfactory Response Curve of %s: a band from %s" % (say, span))
+
+
+# ----------------------------------------------------- what is in an ORC
+# 2026-12-14 (the owner's "Content of an ORC"): a note, three, many — and the
+# perfume with a gap, under "For gaps".
+LEMON = (u_of(2600), 70, 0.035)
+
+
+def labelled(key, ys, names, title=None, behind="", faint=()):
+    """One curve on the template, each name over its own hill."""
+    top, h = 70, 240
+    base = top + h
+    frame, y = orc_frame(top, base, key)
+    out = [behind, frame]
+    for f in faint:
+        out.append(orc_curve(f, top, base, "o-faint", fill=False))
+    out.append(orc_curve(ys, top, base, whole=True))
+    for name, u, anchor, dy in names:
+        yv = base - float(np.interp(u, US, ys)) / 100 * h
+        out.append(text(oxu(u) + (8 if anchor == "start" else -8 if anchor == "end" else 0), yv - 16 + dy, name, "o-call", anchor))
+    if title:
+        out.append(text(OX1, 22, title, "o-title", "end"))
+    return svg(y + 24, "".join(out), defs=hatches(key), label=title or "")
+
+
+def orc_lemon():
+    u, hgt, w = LEMON
+    ys = bump(u, hgt, w)
+    return labelled("lm", ys, [("Amalfi lemon", u, "middle", 0)],
+                    "AN AMALFI LEMON NOTE, ON ITS OWN").replace('aria-label=""', 'aria-label="An Amalfi lemon note on its own: a narrow peak in the bright, near 2600 BD"')
+
+
+def orc_three():
+    u, hgt, w = LEMON
+    oud = bump(u_of(-1500), 52, 0.09)
+    van = bump(u_of(-8), 60, 0.18, 4)
+    ys = np.clip(oud + van + bump(u, hgt, w), 0, 100)
+    return labelled("th3", ys, [("oud", u_of(-1500), "middle", 0), ("vanilla, a band", u_of(-8), "middle", 0),
+                                ("Amalfi lemon", u, "middle", 0)],
+                    "OUD, VANILLA AND AMALFI LEMON").replace('aria-label=""', 'aria-label="Oud as a hill in the dark near minus 1500 BD, vanilla as a wide band in the intermediate, and the Amalfi lemon as a narrow peak in the bright"')
+
+
+FULLER = [(-5200, 26, 0.06), (-1500, 40, 0.09), (-600, 34, 0.07), (-250, 30, 0.08), (-40, 34, 0.15),
+          (12, 24, 0.07), (90, 22, 0.08), (700, 30, 0.07), (2600, 36, 0.04), (5600, 20, 0.05)]
+
+
+def orc_fuller():
+    comps = [bump(u_of(bd), hgt, w) for bd, hgt, w in FULLER]
+    ys = np.clip(sum(comps), 0, 100)
+    return labelled("fu", ys, [], "MANY NOTES AND ACCORDS, ADDED UP", faint=comps).replace(
+        'aria-label=""', 'aria-label="Ten notes and accords, each a faint hill across the axis, and the fuller curve they add up to, drawn bold, from the dark end to the bright"')
+
+
+def gap_dark():
+    """The oud-centred perfume of the rant's Diagram 9, as an ORC (the owner:
+    "adjust everything to the templates in theory 4 ... it should show an ORC
+    not an FRC. also switch the spices and myrrh, labdanum ... remove the
+    text 'a gap: nothing bright'"): the oud far in the dark, a gap, the
+    myrrh and labdanum, the spices going off into the intermediate, and
+    nothing bright."""
+    oud = bump(u_of(-3500), 50, 0.07)
+    myrrh = bump(u_of(-350), 66, 0.1)
+    spice = bump(u_of(-40), 32, 0.07)
+    ys = np.clip(oud + myrrh + spice, 0, 100)
+    return labelled("gd", ys, [("oud", u_of(-3500), "middle", 0), ("myrrh, labdanum", u_of(-350), "middle", 0),
+                               ("spices", u_of(-30), "start", 4)],
+                    "AN OUD-CENTRED PERFUME").replace('aria-label=""', 'aria-label="An oud-centred perfume: oud far in the dark, a gap, myrrh and labdanum, the spices going off towards the intermediate, and nothing in the bright"')
 
 
 def pinned(key, ys, notes):
@@ -1072,6 +1176,7 @@ def build():
         "frc-600-6000": frc_600_6000, "frc-band": frc_band, "frc-band-vary": frc_band_vary, "frc-sum": frc_sum,
         "orc-reflect": orc_reflect, "orc-scales": orc_scales, "orc-axes": orc_axes,
         "orc-thresholds": orc_thresholds, "orc-final": orc_final,
+        "orc-lemon": orc_lemon, "orc-three": orc_three, "orc-fuller": orc_fuller, "gap-dark": gap_dark,
         "dior-cologne": lambda: dior("cologne"), "dior-parfum": lambda: dior("parfum"),
         "naxos": naxos, "black-sea": black_sea,
         "auc-dark": lambda: auc_graph("a1", ys, [(-8192, -32, 'class="o-fill-dark o-shade"')], [(-32, "−32 BD")],

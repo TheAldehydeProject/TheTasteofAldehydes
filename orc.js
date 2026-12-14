@@ -157,12 +157,30 @@
     if (!hots.length || !say) return;
     const hint = fig.querySelector(".orc-hint");
     if (hint && TOUCH) hint.textContent = "Tap anything on the graph to have it explained.";
+    // THE LINE KEEPS THE HEIGHT OF ITS LONGEST EXPLANATION (2026-12-14 — the
+    // owner: "make sure that the page doesnt jump when highlighting different
+    // things on diagram 13: if you hover the Y or X axis, the text is two
+    // lines and the page jumps"): its room is there from the start, unseen
+    // until something is pointed at, and as tall as the tallest it will hold.
+    say.hidden = false;
+    say.classList.add("is-empty");
+    const reserve = () => {
+      const was = say.textContent;
+      say.style.minHeight = "";
+      let most = 0;
+      hots.forEach((g) => { say.textContent = g.getAttribute("data-explain"); most = Math.max(most, say.offsetHeight); });
+      say.textContent = was;
+      say.style.minHeight = most + "px";
+    };
+    reserve();
+    window.addEventListener("resize", reserve);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserve).catch(() => {});
     let on = null;
     const light = (g) => {
       if (on && on !== g) on.classList.remove("is-on");
       on = g;
       g.classList.add("is-on");
-      say.hidden = false;
+      say.classList.remove("is-empty");
       say.textContent = g.getAttribute("data-explain");
     };
     const dark = (g) => {

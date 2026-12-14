@@ -16223,3 +16223,76 @@ body.calc-on .orc-palette { top: 18px; }
 }
 /* The reading rule in the colour template's accent. */
 body.orc-page .essay-rule-run { background: var(--orc-accent); }
+
+/* THEORY 4, 2026-12-14: the hint written over Diagram 13's graph itself,
+   with nothing before it (the owner: "move Point at anything on the graph to
+   have it explained. exactly above the graph please and remove that logo
+   thing that comes before it"); Diagram 12's five parts bracketed above its
+   bars, each bracket in its part's colour, an overlap's dashed; and the
+   owner's two lists of the parts. */
+.essay-figure .o-hint { fill: var(--orc-ink-2); font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; }
+.essay-figure .o-bracket { fill: none; stroke-width: 1.6; stroke-linejoin: round; }
+.essay-figure .o-br-dark { stroke: var(--orc-dark); filter: brightness(1.35); }
+.essay-figure .o-br-mid { stroke: var(--orc-mid); }
+.essay-figure .o-br-bright { stroke: var(--orc-bright); }
+.essay-figure .o-br-dm, .essay-figure .o-br-bm { stroke: var(--orc-accent); stroke-dasharray: 3 2; }
+.essay-section ul.orc-parts-list { margin: 0 0 22px; padding-left: 22px; }
+.essay-section ul.orc-parts-list li { margin-bottom: 6px; }
+/* Diagram 13's explanation keeps its room, unseen until something is
+   pointed at (orc.js reserves the tallest it will hold). */
+.essay-section p.orc-explain { box-sizing: border-box; }
+.essay-section p.orc-explain.is-empty { visibility: hidden; }
+
+/* THE CALCULATOR, 2026-12-14. The files under every graph, at its right (the
+   owner: "import and export should be below the graph, not above it"); and
+   the Mean-Curve page laid out in order ("a little more organized"), its two
+   things to do side by side and the same size ("generate new layer and
+   generate mean curve are both equally important"), the area under the mean
+   opened and closed with a movement ("add an animation to when you click
+   Reveal area under the curve math and its opposite"). */
+.orc-tools.orc-files { justify-content: flex-end; margin: 10px 0 4px; }
+.orc-mean-how { margin: 6px 0 18px; color: var(--orc-ink-2, #aab2c1); font-size: 15px; max-width: 62ch; }
+.orc-mean-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 6px; }
+.orc-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 14px 20px;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e8ecf3;
+  background: rgba(var(--orc-accent-rgb, 142, 180, 226), 0.1);
+  border: 1px solid var(--orc-accent, #8eb4e2);
+  cursor: pointer;
+  margin: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.orc-primary:hover, .orc-primary:focus-visible { background: rgba(var(--orc-accent-rgb, 142, 180, 226), 0.22); }
+.orc-primary:disabled { opacity: 0.4; cursor: default; }
+.orc-primary-mark { font-size: 1.25em; line-height: 1; color: var(--orc-accent, #8eb4e2); }
+.orc-mean .orc-layers-said { margin: 8px 0 22px; }
+.orc-step-name { margin-top: 30px; }
+.orc-mean-head .orc-step-name { margin-top: 0; }
+.orc-mean-out { margin-top: 28px; }
+.orc-mean-more[hidden] { display: none; }
+.orc-mean-more { margin-top: 8px; }
+.orc-reveal-box {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.5s cubic-bezier(0.22, 0.7, 0.2, 1), opacity 0.35s ease;
+}
+.orc-reveal-box.is-open { grid-template-rows: 1fr; opacity: 1; }
+.orc-reveal-inner { overflow: hidden; min-height: 0; }
+.orc-reveal-box:not(.is-open) .orc-reveal-inner { visibility: hidden; transition: visibility 0s 0.5s; }
+@media (prefers-reduced-motion: reduce) {
+  .orc-reveal-box, .orc-reveal-box:not(.is-open) .orc-reveal-inner { transition: none; }
+}
+@media (max-width: 700px) {
+  .orc-mean-actions { grid-template-columns: 1fr; }
+}

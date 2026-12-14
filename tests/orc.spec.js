@@ -40,11 +40,11 @@ async function drawHill(page, canvas, from = 0.08, to = 0.92, height = 0.55) {
   await page.mouse.up();
 }
 
-test("the theory: its 29 diagrams in order, every number worked out, and none of the owner's notes to me left in", async ({ page }) => {
+test("the theory: its 33 diagrams in order, every number worked out, and none of the owner's notes to me left in", async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.goto(PAGE);
   const nos = await page.$$eval(".orc-figure .essay-figure-no", (all) => all.map((n) => n.textContent.trim()));
-  expect(nos).toEqual(Array.from({ length: 29 }, (_, i) => "Diagram " + (i + 1)));
+  expect(nos).toEqual(Array.from({ length: 33 }, (_, i) => "Diagram " + (i + 1)));
   // every figure has its drawing
   const empty = await page.$$eval(".orc-figure", (all) => all.filter((f) => !f.querySelector("svg.orc-svg")).length);
   expect(empty).toBe(0);
@@ -58,17 +58,45 @@ test("the theory: its 29 diagrams in order, every number worked out, and none of
   // the spelling otherwise")
   expect(text).toContain("So everything above was the base part of the theory.");
   expect(text).toContain("Frequency Response Curves");
-  expect(text).not.toMatch(/\bat 80\s?Hz|\b80\s?Hz, one|\b60 Hz and 600 Hz|My version|log-spaced|through zero|15 steps/i);
+  expect(text).not.toMatch(/\bat 80\s?Hz|\b80\s?Hz, one|\b60 Hz and 600 Hz|My version|log-spaced|through zero|15 steps|13 steps|\bAI\b|–ve|\+ve|against their pitch|whereas the homme/i);
   expect(text).toContain("Generally, the Frequency Response Curves for sound signatures are represented in a visually acceptable manner");
   expect(text).toContain("To do this, you would create another ORC");
   expect(text).toContain("the −8000 to −7000 region");
-  expect(text).toContain("I know that words suffice in this case");
+  // 2026-12-14: the owner's third round on the page
+  expect(text).not.toContain("I know that words suffice in this case");
+  expect(text).toContain("the left by a lot; meaning they start feeling darker.");
+  expect(text).toContain("it would now be −18000");
+  expect(text).toContain("14 steps");
+  expect(text).toContain("The unit will be Arbitrary Intensity, or just simply Intensity (I).");
+  expect(text).toContain("Notedly, some of the areas will overlap.");
+  expect(text).toContain("whereas the Parfum");
+  expect(text).toContain("and is quite close to how I would draw it");
+  expect(text).toContain("As you can see, there are gaps in the upper ends");
+  expect(text).toContain("The aforementioned Dior Homme Cologne and Parfum could also act as a good example.");
   // and the paragraph they asked to have polished
   expect(text).toContain("every 10\u202fdB up means ten times the intensity");
   expect(text).toContain("Fourier transformation");
-  expect(await page.locator(".essay-footnotes li").count()).toBe(7);
-  // the mean's maths, footnote 6, and the limitation it brings
-  await expect(page.locator("#footnote-6")).toContainText("16,385");
+  expect(await page.locator(".essay-footnotes li").count()).toBe(9);
+  // the mean's maths, footnote 8 (it was 6), said across the whole axis and
+  // not in pixels; footnote 6 at the very title of Limitations; 7 the
+  // owner's own, at the end of its first paragraph; 9 the lemon's
+  await expect(page.locator("#footnote-8")).toContainText("16,385");
+  await expect(page.locator("#footnote-8")).not.toContainText(/pixel/i);
+  await expect(page.locator("#footnote-7")).toContainText("This isn\u2019t exactly a limitation");
+  await expect(page.locator("#footnote-9")).toContainText("pure tone");
+  const limits = page.locator('.essay-section:has(h2:has-text("Limitations"))');
+  await expect(limits.locator("h2 a.essay-fn")).toHaveText("6");
+  await expect(limits.locator("p").first().locator("a.essay-fn").last()).toHaveText("7");
+  // Limitations before the Conclusion; Content of an ORC before Application
+  const heads = await page.$$eval(".essay-section h2", (all) => all.map((h) => h.textContent.replace(/\s+/g, " ").trim()));
+  const at = (w) => heads.findIndex((h) => h.includes(w));
+  expect(at("Limitations")).toBeLessThan(at("Conclusion"));
+  expect(at("Content of an ORC")).toBeGreaterThan(-1);
+  expect(at("Content of an ORC")).toBeLessThan(at("Application"));
+  // Diagram 12 brackets its five parts above the graph
+  expect(await page.locator(".orc-figure").nth(11).locator(".o-bracket").count()).toBe(5);
+  // the appendix opens with the way back to exploration 008
+  await expect(page.locator('.essay-section:has(h2:has-text("Appendix")) p').first().locator("a")).toHaveAttribute("href", /a-rant-about-frequency-response-curves-and-perfumes\.html/);
   // the example of one point is set apart as an example
   await expect(page.locator(".orc-example-box .orc-example-kicker")).toContainText("for illustration only");
   await expect(page.locator(".orc-example-box")).toContainText("this calculation is done at all BD values");
@@ -347,7 +375,10 @@ test("going to another section and back loses nothing", async ({ page }) => {
   await page.locator('.orc-mode-tab[data-mode="area"]').click();
   await drawHill(page, page.locator('.orc-section[data-mode="area"] canvas.orc-canvas'), 0.1, 0.5);
   await page.locator('.orc-mode-tab[data-mode="mean"]').click();
-  await page.locator(".orc-example").click();
+  // the six layers of De Profundis are no button any more (2026-12-14);
+  // the hook stays for the tests
+  expect(await page.locator(".orc-example").count()).toBe(0);
+  await page.evaluate(() => OrcCalc.loadExample());
   await page.locator('.orc-mode-tab[data-mode="draw"]').click();
   expect(await page.evaluate(() => Array.from(OrcCalc.section("draw").g.ys).join(","))).toBe(before);
   await page.locator('.orc-mode-tab[data-mode="area"]').click();
@@ -375,9 +406,9 @@ test("a curve saved and opened again is the same curve, and a table opens too", 
   expect(same).toBe(true);
   const [csv] = await Promise.all([page.waitForEvent("download"), sec.locator('.orc-tool:has-text(".csv")').click()]);
   const rows = fs.readFileSync(await csv.path(), "utf8").trim().split("\n");
-  expect(rows[0]).toBe("BD,AI %");
+  expect(rows[0]).toBe("BD,Intensity %");
   expect(rows.length).toBe(562);
-  const table = await page.evaluate(() => OrcCalc.read("BD,AI %\n-8192,0\n0,50\n8192,0\n", "t.csv"));
+  const table = await page.evaluate(() => OrcCalc.read("BD,Intensity %\n-8192,0\n0,50\n8192,0\n", "t.csv"));
   expect(table.curves[0].ys[280]).toBeCloseTo(50, 1);
   const bad = await page.evaluate(() => OrcCalc.read("{nonsense", "x.json"));
   expect(bad.error).toBeTruthy();
@@ -405,7 +436,7 @@ test("2 · Area under the Curve: the eight areas add up, each shades itself, and
   await expect(sec.locator(".orc-ratio-out")).toContainText("Of absolute bright");
 });
 
-test("no scientific calculator; the maths is a dropdown; the tools at the left end and the files at the right", async ({ page }) => {
+test("no scientific calculator; the maths is a dropdown; the tools above the graph at the left, the files below it at the right", async ({ page }) => {
   await openCalc(page);
   await page.locator('.orc-mode-tab[data-mode="area"]').click();
   expect(await page.locator(".orc-sci-key, .orc-sci-in").count()).toBe(0);
@@ -416,14 +447,24 @@ test("no scientific calculator; the maths is a dropdown; the tools at the left e
   await maths.locator("summary").click();
   expect(await maths.evaluate((d) => d.open)).toBe(true);
   await expect(maths).toContainText("16,385");
-  // the toolbar: Draw at the left end, .png at the right end
+  // the drawing tools above the graph, Draw at the left end; import and
+  // export below it (2026-12-14), .png at the right end
   await page.locator('.orc-mode-tab[data-mode="draw"]').click();
-  const bar = page.locator('.orc-section[data-mode="draw"] .orc-tools');
+  const sec = page.locator('.orc-section[data-mode="draw"]');
+  const bar = sec.locator(".orc-tools:not(.orc-files)");
+  const files = sec.locator(".orc-tools.orc-files");
+  const graph = await sec.locator("canvas.orc-canvas").boundingBox();
   const bb = await bar.boundingBox();
   const first = await bar.locator(".orc-tool").first().boundingBox();
-  const last = await bar.locator(".orc-tool").last().boundingBox();
+  await expect(bar.locator(".orc-tool").first()).toHaveText(/draw/i);
   expect(first.x - bb.x).toBeLessThan(2);
-  expect(bb.x + bb.width - (last.x + last.width)).toBeLessThan(2);
+  expect(bb.y + bb.height).toBeLessThan(graph.y);
+  const fb = await files.boundingBox();
+  const last = await files.locator(".orc-tool").last().boundingBox();
+  await expect(files.locator(".orc-tool").last()).toHaveText(/png/i);
+  expect(fb.y).toBeGreaterThan(graph.y + graph.height);
+  expect(fb.x + fb.width - (last.x + last.width)).toBeLessThan(2);
+  await expect(files.locator(".orc-tool").first()).toHaveText(/import/i);
 });
 
 test("3 · Mean-Curve: layers drawn and labelled, kept in a stack, pulled out, averaged, taken apart in depth, and measured", async ({ page }) => {
@@ -522,6 +563,53 @@ test("3 · Mean-Curve: layers drawn and labelled, kept in a stack, pulled out, a
   expect(errors).toEqual([]);
 });
 
+test("many layers: their names in depth never touch, and the area maths opens and closes on a movement", async ({ page }) => {
+  // 2026-12-14 — "make sure the names of the notes dont blend together when
+  // there is many of them"; "add an animation to when you click 'Reveal area
+  // under the curve math' and its opposite"
+  const errors = collectPageErrors(page);
+  await openCalc(page);
+  await page.locator('.orc-mode-tab[data-mode="mean"]').click();
+  const sec = page.locator('.orc-section[data-mode="mean"]');
+  // the two ways on are equally weighted, side by side
+  const add = await sec.locator(".orc-add").boundingBox();
+  const gen = await sec.locator(".orc-generate").boundingBox();
+  expect(Math.abs(add.width - gen.width)).toBeLessThan(2);
+  expect(Math.abs(add.height - gen.height)).toBeLessThan(2);
+  await page.evaluate(() => {
+    OrcCalc.loadExample();
+    for (let k = 1; k <= 8; k++) {
+      const ys = new Float32Array(561);
+      for (let j = 0; j < 561; j++) ys[j] = 70 * Math.exp(-Math.pow((j - 40 - k * 55) / 30, 2));
+      OrcCalc.addLayer("Layer " + k, ys);
+    }
+  });
+  expect(await page.evaluate(() => OrcCalc.stack().length)).toBe(14);
+  await sec.locator(".orc-generate").click();
+  await sec.locator(".orc-explode").click();
+  await expect(sec.locator(".orc-depth-canvas")).toBeVisible();
+  await page.waitForTimeout(1600);
+  const boxes = await page.evaluate(() => OrcCalc.section("mean").depth.nameBoxes);
+  expect(boxes.length).toBeGreaterThan(2);
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], c = boxes[j];
+    expect(a.l < c.r && a.r > c.l && a.t < c.b && a.b > c.t, "two names in depth touch").toBe(false);
+  }
+  // the rail still names every one of them
+  await expect(sec.locator(".orc-depth-rail .orc-depth-mark")).toHaveCount(14);
+  await sec.locator(".orc-explode").click();
+  // the area maths: opened on a movement, and closed on one
+  const box = sec.locator(".orc-reveal-box");
+  await sec.locator(".orc-reveal").click();
+  await expect(box).toHaveClass(/is-open/);
+  expect(await box.evaluate((e) => getComputedStyle(e).transitionDuration)).not.toBe("0s");
+  await expect(sec.locator(".orc-mean-areas .orc-region-row")).toHaveCount(8);
+  await sec.locator(".orc-reveal").click();
+  await expect(box).not.toHaveClass(/is-open/);
+  await expect(sec.locator(".orc-reveal")).toHaveAttribute("aria-expanded", "false");
+  expect(errors).toEqual([]);
+});
+
 test("with motion turned off it all still works", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
@@ -529,7 +617,7 @@ test("with motion turned off it all still works", async ({ browser }) => {
   const errors = collectPageErrors(page);
   await openCalc(page);
   await page.locator('.orc-mode-tab[data-mode="mean"]').click();
-  await page.locator(".orc-example").click();
+  await page.evaluate(() => OrcCalc.loadExample());
   await page.locator(".orc-generate").click();
   await page.locator(".orc-explode").click();
   await expect(page.locator(".orc-depth-canvas")).toBeVisible();

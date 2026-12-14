@@ -145,3 +145,8 @@ slowly, louder in the middle; overlapping bands share notes, so together they ar
 **`soft:F,F`** (gentle sines, a high one let down). Both fade in and out slowly. A live line now reads its own scale
 off the page (`data-x0`, `data-x1`), so a diagram of another size draws what is heard in the right place; the rant's
 diagrams carry none and keep `X0`, `X1`. The rant's own sounds are unchanged.
+
+## 2026-12-14 — spices and the dark resins switched
+At the owner's word with Theory 4's gaps ("switch the spices and myrrh, labdanum. do the switch in 008 too please"):
+Diagram 9's hill at 250 Hz is *myrrh, labdanum* and its tail at 640 Hz *spices*
+(`tools/frequency-response/diagrams.py`); its *a gap: nothing bright* stays here — it went only from Theory 4's copy.

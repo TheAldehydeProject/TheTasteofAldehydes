@@ -84,7 +84,7 @@
   // bottom of the page").
   // ============================================================
   const MEAN_SAY = "The mean: at every whole BD from \u22128192 to 8192, the layers\u2019 heights are averaged, a layer that is 0 there left out; a layer just above 0 counts in proportion to its height (in full from 10%), and the result is smoothed over the places around it, so it has no jumps. The whole of it is written out under \u2018How the calculator works its numbers out\u2019 at the foot of the calculator.";
-  const AREA_SAY = "The area: the curve is read at 561 points from \u22128192 to 8192, and the area between two of them is the average of their heights times the distance between them, added up over the stretch (in square units: across in the steps of the axis, up in AI %). The whole of it is written out under \u2018How the calculator works its numbers out\u2019 at the foot of the calculator.";
+  const AREA_SAY = "The area: the curve is read at 561 points from \u22128192 to 8192, and the area between two of them is the average of their heights times the distance between them, added up over the stretch (in square units: across in the steps of the axis, up in Intensity %). The whole of it is written out under \u2018How the calculator works its numbers out\u2019 at the foot of the calculator.";
   // A dropdown since 2026-12-12 (the owner: "\u201cHow the calculator works its
   // numbers out\u201d should be a dropdown thing").
   const MATHS =
@@ -93,7 +93,7 @@
       "<h4>The points</h4>" +
       "<p>Every curve is read at 561 points, spread evenly along the axis as it is drawn, from \u22128192 to 8192 BD. The axis is drawn by the cube root of the BD (a visually appealing intermediate between the logarithm and a straight line), so a point is the cube root of its BD over the cube root of 8192, which is about 20.16: 0 BD is the middle, 1 BD is one step out from it, 8 BD two, 64 BD four, 512 BD eight and 8192 BD about twenty. Drawing writes one height for each point, so there is only ever one value of Y for every X.</p>" +
       "<h4>The areas</h4>" +
-      "<p>The area under a curve from one BD to another is measured on the graph as it is drawn: across in those steps (from 0 to 1 BD is one), and up in AI %. Between two neighbouring points the area is the average of their two heights times the distance between them (the trapezoid rule), and these are added up along the stretch; where the stretch begins or ends between two points, the height there is read off the straight line between them. A square unit is one step across by 1% up. Each of the eight regions is the area over its own stretch, and a share of the whole is that area over the area of the whole curve, from \u22128192 to 8192, times 100.</p>" +
+      "<p>The area under a curve from one BD to another is measured on the graph as it is drawn: across in those steps (from 0 to 1 BD is one), and up in Intensity %. Between two neighbouring points the area is the average of their two heights times the distance between them (the trapezoid rule), and these are added up along the stretch; where the stretch begins or ends between two points, the height there is read off the straight line between them. A square unit is one step across by 1% up. Each of the eight regions is the area over its own stretch, and a share of the whole is that area over the area of the whole curve, from \u22128192 to 8192, times 100.</p>" +
       "<h4>A ratio</h4>" +
       "<p>A custom area set against one of the eight regions is its area over that region\u2019s area, times 100 \u2014 but only if it lies inside the region\u2019s own limits: total bright 32 to 8192, total dark \u22128192 to \u221232, total intermediate \u2212256 to 256, absolute dark \u22128192 to \u2212256, absolute intermediate \u221232 to 32, absolute bright 256 to 8192, the dark-intermediate overlap \u2212256 to \u221232 and the bright-intermediate overlap 32 to 256. Outside them, it says it cannot be worked out.</p>" +
       "<h4>The mean curve</h4>" +
@@ -300,7 +300,7 @@
     const ctx = canvas.getContext("2d");
     GRAPHS.add(g);
     let dpr = 1;
-    const M = o.small ? { l: 14, r: 14, t: 14, b: 18 } : { l: 48, r: 44, t: 30, b: 60 };
+    const M = o.small ? { l: 14, r: 14, t: 14, b: 18 } : { l: 58, r: 44, t: 24, b: 42 };
     let cx = 0, hw = 0, top = 0, base = 0;
     const xOfU = (u) => cx + u * hw;
     const uOfX = (x) => (x - cx) / hw;
@@ -360,18 +360,20 @@
       c.textBaseline = "alphabetic";
       TICKS.forEach((v) => c.fillText(v < 0 ? "−" + -v : String(v), xOfU(uOf(v)), base + 26));
       c.textAlign = "left"; c.fillText("BD", xOfU(1) + 22, base + 26);
-      c.font = "12px 'IBM Plex Sans', sans-serif";
-      c.fillStyle = rgba("darkInk", 1);
-      c.fillText("← dark", xOfU(-1), base + 46);
-      c.fillStyle = rgba("mid", 1);
-      c.textAlign = "center"; c.fillText("intermediate", cx, base + 46);
-      c.fillStyle = rgba("bright", 1);
-      c.textAlign = "right"; c.fillText("bright →", xOfU(1), base + 46);
+      // (nothing written under the axis since 2026-12-14, as on the page's
+      // diagrams: the strip says which side is which)
       c.fillStyle = rgba("ink", 0.85);
       c.font = "11px 'IBM Plex Mono', monospace";
       c.textAlign = "right";
       for (let k = 0; k <= 100; k += 20) c.fillText(String(k), xOfU(-1) - 8, yOfV(k) + 4);
-      c.fillText("AI %", xOfU(-1) - 4, top - 12);
+      // its name turned up the side, as the page's diagrams have it
+      c.save();
+      c.translate(xOfU(-1) - 42, (top + base) / 2);
+      c.rotate(-Math.PI / 2);
+      c.textAlign = "center";
+      c.font = "12px 'IBM Plex Sans', sans-serif";
+      c.fillText("Intensity %", 0, 0);
+      c.restore();
       c.textAlign = "left";
     }
 
@@ -637,7 +639,7 @@
   // middle wherever it was steep there.
   const pointsOf = (ys) => Array.from(ys, (v, i) => [+bdOf(ORC.uAt(i)).toPrecision(6), Math.round(v * 100) / 100]);
 
-  /** A curve from points of [BD, AI%], put onto the samples. */
+  /** A curve from points of [BD, Intensity %], put onto the samples. */
   function samplesOf(points) {
     const pts = points
       .map((p) => [uOf(+p[0]), Math.max(0, Math.min(100, +p[1]))])
@@ -658,11 +660,11 @@
   }
 
   function oneFile(label, g) {
-    return { type: TYPE_ONE, version: 1, label: label || "", units: { x: "BD", y: "AI %" },
+    return { type: TYPE_ONE, version: 1, label: label || "", units: { x: "BD", y: "Intensity %" },
       points: pointsOf(g.ys), notes: g.pins.map((p) => ({ name: p.name, bd: Math.round(p.bd * 10) / 10, bleed: p.bleed })) };
   }
   function csvOf(ys) {
-    return "BD,AI %\n" + pointsOf(ys).map((p) => p[0] + "," + p[1]).join("\n") + "\n";
+    return "BD,Intensity %\n" + pointsOf(ys).map((p) => p[0] + "," + p[1]).join("\n") + "\n";
   }
   function save(name, text, type) {
     const blob = new Blob([text], { type: type });
@@ -698,10 +700,10 @@
       if (d && (d.type === TYPE_ONE || Array.isArray(d.points) || Array.isArray(d.y))) return { curves: [curve(d)] };
       return { error: "That file could not be read: it is not a curve saved from here." };
     }
-    // a table: two numbers to a line, BD and AI%
+    // a table: two numbers to a line, BD and Intensity %
     const rows = t.split(/\r?\n/).map((l) => l.split(/[,;\t]/).map((x) => parseFloat(x.replace(/−/g, "-"))))
       .filter((r) => r.length >= 2 && isFinite(r[0]) && isFinite(r[1]));
-    if (rows.length < 2) return { error: "That file could not be read: a table needs two columns, BD and AI %." };
+    if (rows.length < 2) return { error: "That file could not be read: a table needs two columns, BD and Intensity %." };
     return { curves: [{ label: (name || "").replace(/\.[^.]+$/, ""), ys: samplesOf(rows), pins: [] }] };
   }
   function pickFile(then) {
@@ -755,16 +757,23 @@
       say: "Add note: press on the graph to put a note there as a pin, then name it under the graph. Press a pin to move it. Each note's bleed widens it from a single line into a range." });
     items.push({ name: "clear", label: "Start over", act: () => { g.clear(); if (o.onClear) o.onClear(); },
       say: "Start over: clear the graph, curve and notes, and begin again." });
-    items.push("|");
-    items.push({ name: "import", label: "Import", act: () => pickFile((r) => o.onImport(r)),
-      say: "Import: open a curve saved from here (an .orc.json file), or a table of two columns, BD and AI % (a .csv file)." });
-    items.push({ name: "json", label: "Export .orc.json", act: () => o.onExport("json"),
-      say: "Export .orc.json: save the curve and its notes as a file that can be imported here again later." });
-    items.push({ name: "csv", label: ".csv", act: () => o.onExport("csv"),
-      say: "Export .csv: save the curve as a table, BD against AI %, for a spreadsheet." });
-    items.push({ name: "png", label: ".png", act: () => o.onExport("png"),
-      say: "Export .png: save a picture of the graph." });
+    // THE FILES UNDER THE GRAPH (2026-12-14 — the owner: "import and export
+    // should be below the graph, not above it"): their own bar, at its right.
+    const files = [
+      { name: "import", label: "Import", act: () => pickFile((r) => o.onImport(r)),
+        say: "Import: open a curve saved from here (an .orc.json file), or a table of two columns, BD and Intensity % (a .csv file)." },
+      { name: "json", label: "Export .orc.json", act: () => o.onExport("json"),
+        say: "Export .orc.json: save the curve and its notes as a file that can be imported here again later." },
+      { name: "csv", label: ".csv", act: () => o.onExport("csv"),
+        say: "Export .csv: save the curve as a table, BD against Intensity %, for a spreadsheet." },
+      { name: "png", label: ".png", act: () => o.onExport("png"),
+        say: "Export .png: save a picture of the graph." },
+    ];
     const made = toolbar(host, items, line);
+    const fileBar = toolbar(o.filesHost || host, files, line);
+    Object.assign(made, fileBar);
+    const bars = (o.filesHost || host).querySelectorAll(".orc-tools");
+    bars[bars.length - 1].classList.add("orc-files");
     pick("draw");
     return { pick, made };
   }
@@ -785,7 +794,7 @@
       '<p class="orc-areas-whole">Draw a curve to measure it.</p>' +
       '<div class="orc-table-wrap"><table class="orc-table"><thead><tr><th scope="col">Region</th><th scope="col">From · to (BD)</th>' +
       '<th scope="col" class="orc-num-col">Area</th><th scope="col" class="orc-num-col">Of the whole</th></tr></thead><tbody></tbody></table></div>' +
-      '<p class="orc-areas-tip">Press a region to shade it on the graph. Areas are measured on the graph as it is drawn: across in the steps of the axis (from 0 to 1 BD is one), up in AI %.</p>' +
+      '<p class="orc-areas-tip">Press a region to shade it on the graph. Areas are measured on the graph as it is drawn: across in the steps of the axis (from 0 to 1 BD is one), up in Intensity %.</p>' +
       '<h3 class="orc-part-name">A custom area</h3>' +
       '<div class="orc-custom">' +
         '<label class="calc-field"><span class="calc-field-name">From</span><input class="calc-input orc-from" type="text" inputmode="decimal" placeholder="−8192"><span class="calc-field-unit">BD</span></label>' +
@@ -927,9 +936,12 @@
       root.appendChild(tb);
       root.appendChild(line);
       const g = Graph(root, { pins: true, label: "Your Olfactory Response Curve" });
+      const filesHost = el("div");
+      root.appendChild(filesHost);
       const tell = note(root);
       drawingTools(tb, g, line, {
         pins: true,
+        filesHost,
         onImport: (r) => {
           if (r.error) { tell(r.error, true); return; }
           const c = r.curves.length > 1 ? { label: "the mean of " + r.curves.length + " curves", ys: meanOf(r.curves.map((x) => x.ys)), pins: [] } : r.curves[0];
@@ -958,10 +970,13 @@
       root.appendChild(tb);
       root.appendChild(line);
       const g = Graph(root, { label: "The curve to measure" });
+      const filesHost = el("div");
+      root.appendChild(filesHost);
       const tell = note(root);
       const areas = Areas(root, g, line);
       g.onChange = () => areas.update();
       drawingTools(tb, g, line, {
+        filesHost,
         onClear: () => areas.update(),
         onImport: (r) => {
           if (r.error) { tell(r.error, true); return; }
@@ -979,52 +994,69 @@
     },
 
     // ---- 3 · MEAN-CURVE ----
+    // Laid out in order since 2026-12-14 (the owner: "make the 3 - mean curve
+    // page a little more organized"; "make it so that generate new layer and
+    // generate mean curve are both equally important"; "import and export
+    // should be below the graph"; "remove the option of add 6 layers of de
+    // profundis"): the two things to do side by side, the same size — Add new
+    // layer, Generate Mean Curve — and how many layers are kept; the layer
+    // being drawn, its tools above it and its files under it; the mean curve
+    // and its layers in depth; the layers' files under it; and the area under
+    // it, opened and closed with a movement of its own.
     mean() {
       const root = el("div", "orc-section orc-mean");
       root.dataset.mode = "mean";
       panels.appendChild(root);
       root.innerHTML =
-        '<div class="orc-start"><button class="orc-add" type="button" data-say="Add new layer: start a new Olfactory Response Curve for one note or accord.">' +
-          '<span class="orc-add-plus" aria-hidden="true">+</span>Add new layer</button>' +
-          '<button class="orc-example" type="button" data-say="Load De Profundis: the six notes drawn for De Profundis in the theory, as layers to try this with.">or load the six notes of De Profundis</button></div>' +
+        '<p class="orc-mean-how">Draw a layer for each note or accord and label it; keep as many as you like, then generate their mean curve.</p>' +
+        '<div class="orc-mean-actions">' +
+          '<button class="orc-primary orc-add" type="button" data-say="Add new layer: start a new Olfactory Response Curve for one note or accord. A layer being drawn is kept first.">' +
+            '<span class="orc-primary-mark" aria-hidden="true">+</span>Add new layer</button>' +
+          '<button class="orc-primary orc-generate" type="button" data-say="' + MEAN_SAY + '">' +
+            '<span class="orc-primary-mark" aria-hidden="true">&#8721;</span>Generate Mean Curve</button>' +
+        '</div>' +
+        '<p class="orc-layers-said" aria-live="polite"></p>' +
         '<div class="orc-editor" hidden>' +
+          '<h3 class="orc-part-name orc-step-name">The layer being drawn</h3>' +
           '<div class="orc-editor-tools"></div><p class="calc-say orc-tool-say"></p>' +
           '<div class="orc-editor-graph"></div>' +
+          '<div class="orc-editor-files"></div>' +
           '<label class="orc-label orc-layer-label"><span>Label note or accord</span><input class="calc-input orc-layer-name" type="text" maxlength="40" placeholder="e.g. Violets"></label>' +
           '<div class="orc-editor-go">' +
             '<button class="orc-go orc-new" type="button" data-say="New note: keep this layer in the stack on the right and start an empty one for the next note.">New note</button>' +
             '<button class="orc-go orc-done" type="button" data-say="Done: keep this layer in the stack on the right and stop adding layers.">Done</button>' +
           "</div>" +
         "</div>" +
-        '<p class="orc-layers-said" aria-live="polite"></p>' +
-        '<div class="orc-generate-row">' +
-          '<button class="orc-generate" type="button" data-say="' + MEAN_SAY + '">Generate Mean Curve</button>' +
-          '<button class="orc-tool orc-io-in" type="button" data-say="Import: open layers saved from here (an .orc.json file); a single curve is added as one more layer.">Import</button>' +
-          '<button class="orc-tool orc-io-out" type="button" data-say="Export: save every layer, and the mean, as an .orc.json file that can be imported here again later.">Export .orc.json</button>' +
-        "</div>" +
         '<div class="orc-mean-out" hidden>' +
-          '<div class="orc-mean-head"><h3 class="orc-part-name">The mean curve</h3>' +
+          '<div class="orc-mean-head"><h3 class="orc-part-name orc-step-name">The mean curve</h3>' +
             '<button class="orc-tool orc-explode" type="button" aria-pressed="false" data-say="Show constituent ORCs: take the mean curve apart into the layers it was made from, one behind the other in three dimensions. Scroll on it to go through them.">Show constituent ORCs</button></div>' +
           '<div class="orc-mean-graph"></div>' +
           '<div class="orc-depth" hidden><canvas class="orc-depth-canvas" role="img" aria-label="The layers of the mean curve, one behind the other"></canvas>' +
             '<p class="orc-depth-tip">Scroll on it, or drag, to go through the layers one at a time (on a phone, swipe sideways); the rail on the right says which is in front, and goes to any you press.</p></div>' +
+        "</div>" +
+        '<div class="orc-tools orc-files orc-mean-files">' +
+          '<button class="orc-tool orc-io-in" type="button" data-say="Import: open layers saved from here (an .orc.json file); a single curve is added as one more layer.">Import layers</button>' +
+          '<button class="orc-tool orc-io-out" type="button" data-say="Export: save every layer, and the mean at every whole BD, as an .orc.json file that can be imported here again later.">Export .orc.json</button>' +
+        "</div>" +
+        '<div class="orc-mean-more" hidden>' +
           '<button class="orc-tool orc-reveal" type="button" aria-expanded="false" data-say="Reveal area under the curve math: measure the mean curve as in section 2.">Reveal area under the curve math</button>' +
-          '<div class="orc-mean-areas" hidden></div>' +
+          '<div class="orc-reveal-box"><div class="orc-reveal-inner"><div class="orc-mean-areas"></div></div></div>' +
         "</div>";
       const line = root.querySelector(".orc-tool-say");
       line.dataset.rest = "";
-      const start = root.querySelector(".orc-start");
       const editor = root.querySelector(".orc-editor");
       const nameIn = root.querySelector(".orc-layer-name");
       const said = root.querySelector(".orc-layers-said");
       const gen = root.querySelector(".orc-generate");
       const outBox = root.querySelector(".orc-mean-out");
+      const more = root.querySelector(".orc-mean-more");
       const g = Graph(root.querySelector(".orc-editor-graph"), { label: "The layer being drawn" });
       const tell = note(root.querySelector(".orc-editor"));
       let editing = -1;          // which layer is in the editor, or -1 for a new one
       root.querySelectorAll("[data-say]").forEach((b) => explains(b, b.closest(".orc-editor") ? line : say));
 
-      const tools = drawingTools(root.querySelector(".orc-editor-tools"), g, line, {
+      drawingTools(root.querySelector(".orc-editor-tools"), g, line, {
+        filesHost: root.querySelector(".orc-editor-files"),
         onImport: (r) => importLayers(r),
         onExport: (how) => {
           const name = slug(nameIn.value || "layer");
@@ -1033,7 +1065,6 @@
           else savePNG(name + ".png", g.png(nameIn.value || "Layer"));
         },
       });
-      void tools;
 
       function open(i) {
         editing = i;
@@ -1041,7 +1072,6 @@
         g.load(L ? L.ys : null, []);
         nameIn.value = L ? L.label : "";
         editor.hidden = false;
-        start.hidden = true;
         g.resize();
         nameIn.focus({ preventScroll: true });
         editor.scrollIntoView({ block: "nearest" });
@@ -1065,60 +1095,54 @@
       }
       function counted() {
         const n = stack.layers.length;
-        said.textContent = n ? n + (n === 1 ? " layer" : " layers") + " kept, in the stack on the right." : "";
+        said.textContent = n ? n + (n === 1 ? " layer" : " layers") + " kept, in the stack on the right." : "No layers yet.";
         gen.disabled = !n && empty(g.ys);
         root.querySelector(".orc-io-out").disabled = !n;
       }
-      root.querySelector(".orc-add").addEventListener("click", () => open(-1));
-      root.querySelector(".orc-example").addEventListener("click", () => {
-        const data = examples();
-        if (!data) return;
-        if (!keep()) return;
-        data.layers.forEach((l) => stack.layers.push({ label: l.label, ys: Float32Array.from(l.y) }));
-        stack.sync();
-        counted();
-        said.textContent += " De Profundis' six notes added.";
-      });
-      root.querySelector(".orc-new").addEventListener("click", () => { if (keep()) open(-1); });
-      root.querySelector(".orc-done").addEventListener("click", () => {
-        if (!keep()) return;
+      function closeEditor() {
         editor.hidden = true;
-        start.hidden = false;
+        editing = -1;
         g.clear();
-      });
+        nameIn.value = "";
+      }
+      root.querySelector(".orc-add").addEventListener("click", () => { if (keep()) open(-1); });
+      root.querySelector(".orc-new").addEventListener("click", () => { if (keep()) open(-1); });
+      root.querySelector(".orc-done").addEventListener("click", () => { if (keep()) closeEditor(); });
       g.onChange = () => counted();
 
       // ---- the mean ----
-      const meanG = Graph(root.querySelector(".orc-mean-graph"), { editable: false, whole: true, label: "The mean curve, worked out at every point from −8192 to 8192" });
+      const meanG = Graph(root.querySelector(".orc-mean-graph"), { editable: false, whole: true, label: "The mean curve, worked out at every whole BD from −8192 to 8192" });
       meanG.wrap.dataset.say = MEAN_SAY;
       explains(meanG.wrap, say);
       let mean = null;
       gen.addEventListener("click", () => {
         if (!editor.hidden && !empty(g.ys) && !keep()) return;
-        if (!editor.hidden) { editing = -1; g.clear(); nameIn.value = ""; }
+        if (!editor.hidden) closeEditor();
         const layers = stack.layers.map((l) => l.ys);
         if (!layers.length) { said.textContent = "Add a layer first."; return; }
         mean = meanOf(layers);
         meanG.ghosts = layers;
         meanG.load(mean, []);
         outBox.hidden = false;
+        more.hidden = false;
         meanG.resize();
         if (areasOpen) meanAreas.update();
         if (!depthBox.hidden) depth.build(stack.layers, mean);
         outBox.scrollIntoView({ block: "start", behavior: REDUCE ? "auto" : "smooth" });
       });
 
-      // ---- the area under the mean ----
+      // ---- the area under the mean, opened and shut with a movement ----
       const areaHost = root.querySelector(".orc-mean-areas");
+      const revealBox = root.querySelector(".orc-reveal-box");
       const meanAreas = Areas(areaHost, meanG, line);
       let areasOpen = false;
       const reveal = root.querySelector(".orc-reveal");
       reveal.addEventListener("click", () => {
         areasOpen = !areasOpen;
-        areaHost.hidden = !areasOpen;
         reveal.setAttribute("aria-expanded", String(areasOpen));
         reveal.textContent = areasOpen ? "Hide the area under the curve math" : "Reveal area under the curve math";
         if (areasOpen) meanAreas.update();
+        revealBox.classList.toggle("is-open", areasOpen);
       });
 
       // ---- the constituent ORCs, in depth ----
@@ -1138,7 +1162,7 @@
       function importLayers(r) {
         if (r.error) { said.textContent = r.error; return; }
         if (!keep()) return;
-        r.curves.forEach((c, i) => stack.layers.push({ label: c.label || "Layer " + (stack.layers.length + 1), ys: Float32Array.from(c.ys) }));
+        r.curves.forEach((c) => stack.layers.push({ label: c.label || "Layer " + (stack.layers.length + 1), ys: Float32Array.from(c.ys) }));
         stack.sync();
         counted();
         said.textContent = r.curves.length + (r.curves.length === 1 ? " layer" : " layers") + " opened, in the stack on the right.";
@@ -1147,7 +1171,7 @@
       root.querySelector(".orc-io-out").addEventListener("click", () => {
         const ls = stack.layers.map((l) => l.ys);
         const every = ls.length ? meanEvery(ls) : null;
-        const data = { type: TYPE_MANY, version: 1, units: { x: "BD", y: "AI %" },
+        const data = { type: TYPE_MANY, version: 1, units: { x: "BD", y: "Intensity %" },
           layers: stack.layers.map((l) => ({ label: l.label, points: pointsOf(l.ys) })),
           mean: ls.length ? pointsOf(meanOf(ls)) : [],
           // the mean at every whole BD, from −8192 to 8192: ai[0] is −8192
@@ -1161,6 +1185,15 @@
       return {
         root, g, meanG, depth, open, keep,
         get mean() { return mean; },
+        // for the tests: what the page's own example used to load
+        loadExample: () => {
+          const data = examples();
+          if (!data) return 0;
+          data.layers.forEach((l) => stack.layers.push({ label: l.label, ys: Float32Array.from(l.y) }));
+          stack.sync();
+          counted();
+          return data.layers.length;
+        },
         resize: () => { g.resize(); meanG.resize(); if (!depthBox.hidden) depth.size(); },
       };
     },
@@ -1305,8 +1338,8 @@
   // the increments (at least somewhat). also fix the scrolling mechanism,
   // and add a scrolling indicator on the right"):
   //   * EVERY LAYER ON ITS OWN AXIS: a tick at every doubling of the BD, the
-  //     strip of the three regions under it, the AI % going up its left
-  //     edge, and the one in front numbered (BD along, AI % up);
+  //     strip of the three regions under it, the Intensity % going up its left
+  //     edge, and the one in front numbered (BD along, Intensity % up);
   //   * IT GOES A LAYER AT A TIME: the wheel or a trackpad carries it
   //     smoothly and it settles on the nearest layer once let go (SNAP_MS);
   //     at the first or the last, the page scrolls on; a mouse drags it up
@@ -1319,7 +1352,7 @@
     const box = canvas.parentElement;
     const c = canvas.getContext("2d");
     let layers = [], mean = null, W = 0, H = 0, dpr = 1;
-    let at = 0, goal = 0, open = 0, t0 = 0, raf = 0, snapT = 0;
+    let at = 0, goal = 0, open = 0, t0 = 0, raf = 0, snapT = 0, lastNames = 0, lastBoxes = [];
     const GAP = 0.9;            // between two layers, in the width of half a curve
     const SNAP_MS = 170;        // after the wheel stops, it settles on a layer
     const WHEEL_PER = 140;      // px of wheel to go one layer
@@ -1374,6 +1407,7 @@
       c.textAlign = "left";
       c.fillText("Z", b[0] - 4, b[1] - 8);
       // back to front
+      const names = [];
       const order = layers.map((l, i) => i).sort((p, q) => q - p);
       order.forEach((i) => {
         const z = zOf(i);
@@ -1417,7 +1451,7 @@
           c.textAlign = "right";
           [0, 50, 100].forEach((v) => { const p = project(-1.06, v / 100, z); c.fillText(String(v), p[0], p[1] + 4); });
           const lab = project(-1.06, 1.12, z);
-          c.fillText("AI %", lab[0], lab[1]);
+          c.fillText("Intensity %", lab[0], lab[1]);
           c.globalAlpha = 1;
         }
         // the curve, filled
@@ -1439,12 +1473,28 @@
         c.strokeStyle = rgba("curve", (0.4 + 0.6 * near) * ink);
         c.lineWidth = 1 + 1.2 * near;
         c.stroke();
-        // its name, on the right of it
-        c.fillStyle = rgba(near > 0.5 ? "ink" : "ink2", (0.5 + 0.5 * near) * ink);
-        c.font = (near > 0.5 ? "600 " : "") + (12 + Math.round(near * 2)) + "px 'IBM Plex Sans', sans-serif";
-        c.textAlign = "left";
-        c.fillText(layers[i].label, f1[0] + 12, f1[1] + 4);
+        // its name, on the right of it — written once every layer is drawn
+        names.push({ i: i, z: z, x: f1[0] + 12, y: f1[1] + 4, near: near, ink: ink });
       });
+      // THE NAMES, NEVER ONE OVER ANOTHER (2026-12-14 — the owner: "make sure
+      // the names of the notes dont blend together when there is many of
+      // them"): placed from the front back, a name that would touch one
+      // already placed is left out — the rail on the right names them all.
+      const placed = [];
+      names.sort((p, q) => Math.abs(p.z) - Math.abs(q.z)).forEach((nm) => {
+        const font = (nm.near > 0.5 ? "600 " : "") + (12 + Math.round(nm.near * 2)) + "px 'IBM Plex Sans', sans-serif";
+        c.font = font;
+        const w = c.measureText(layers[nm.i].label).width, h = 14;
+        const box = { l: nm.x - 3, r: nm.x + w + 3, t: nm.y - h, b: nm.y + 4 };
+        if (box.r > W - 2) return;
+        if (placed.some((q) => box.l < q.r && box.r > q.l && box.t < q.b && box.b > q.t)) return;
+        placed.push(box);
+        c.fillStyle = rgba(nm.near > 0.5 ? "ink" : "ink2", (0.5 + 0.5 * nm.near) * nm.ink);
+        c.textAlign = "left";
+        c.fillText(layers[nm.i].label, nm.x, nm.y);
+      });
+      lastNames = placed.length;
+      lastBoxes = placed;
       // the mean, in front of them all, fading as they come apart
       if (mean && ease < 1) {
         c.beginPath();
@@ -1537,6 +1587,8 @@
       go: (i) => { goal = Math.max(0, Math.min(most(), i)); go(); },
       get at() { return at; },
       get count() { return layers.length; },
+      get named() { return lastNames; },
+      get nameBoxes() { return lastBoxes.map((b) => ({ l: b.l, r: b.r, t: b.t, b: b.b })); },
     };
     DEPTHS.add(d);
     return d;
@@ -1548,6 +1600,8 @@
     choose,
     section: (m) => sections[m],
     stack: () => stack.layers,
+    loadExample: () => { if (!sections.mean) choose("mean"); return sections.mean.loadExample(); },
+    addLayer: (label, ys) => { stack.layers.push({ label: label, ys: Float32Array.from(ys) }); stack.sync(); if (stack.onChange) stack.onChange(); return stack.layers.length; },
     windows: () => windows.length,
     read: readFile,
   };
