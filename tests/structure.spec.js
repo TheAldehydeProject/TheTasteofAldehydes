@@ -350,7 +350,12 @@ test("clicking a station lays it out and writes a card beside it", async ({ page
   const card = page.locator(".structure-stop.open .structure-card");
   await expect(card).toBeVisible();
   expect(await card.locator(".structure-card-name").textContent()).toBe(name);
-  expect(await card.locator(".structure-card-kicker").textContent()).toMatch(/STATION \d\d \/ \d\d/);
+  // no "STATION 01 / 04", no "DEPTH" and no "% ALONG" on any card
+  // (2026-12-15 — "please remove 'depth' 'n along' and 'station n/4'")
+  expect(await page.locator(".structure-card-kicker, .structure-card-spec").count()).toBe(0);
+  for (const said of await page.locator(".structure-card").allTextContents()) {
+    expect(said).not.toMatch(/STATION|DEPTH|ALONG/i);
+  }
 
   // One name, one place: the copy under the figure is gone while the
   // card is carrying it.

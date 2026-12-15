@@ -3425,14 +3425,8 @@ body.structured .page-where { color: rgba(226, 232, 242, 0.55); border-left-colo
               visibility 0s;
 }
 .structure-card > span { display: block; }
-.structure-card-kicker {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: rgba(142, 180, 226, 0.9);
-}
 .structure-card-name {
-  margin-top: 10px;
+  margin-top: 0;          /* it stood 10px under "STATION 01 / 04" until 2026-12-15 */
   font-family: var(--sans);
   font-weight: 500;
   font-size: clamp(21px, 2.1vw, 30px);
@@ -3456,15 +3450,6 @@ body.structured .page-where { color: rgba(226, 232, 242, 0.55); border-left-colo
   line-height: 1.6;
   color: rgba(226, 232, 242, 0.75);
   white-space: normal;
-}
-.structure-card-spec {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(226, 232, 242, 0.14);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: rgba(150, 160, 176, 0.8);
 }
 .structure-card-open {
   margin-top: 14px;

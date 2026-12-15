@@ -487,7 +487,6 @@
       '<span class="structure-say"><span class="structure-no"></span>' +
       '<span class="structure-name"></span><span class="structure-meta"></span></span>' +
       '<span class="structure-card">' +
-      '<span class="structure-card-kicker" aria-hidden="true"></span>' +
       '<span class="structure-card-plate"><img alt=""></span>' +
       // The name and the line under it are said once: they are already
       // in the mark's own lettering above, which stays in the page when
@@ -495,7 +494,6 @@
       '<span class="structure-card-name" aria-hidden="true"></span>' +
       '<span class="structure-card-meta" aria-hidden="true"></span>' +
       '<span class="structure-card-note"></span>' +
-      '<span class="structure-card-spec" aria-hidden="true"></span>' +
       '<span class="structure-card-open">Open<span aria-hidden="true"> \u2192</span></span>' +
       // NOT AN ANCHOR, because the whole card is already inside the
       // station's own one and an anchor cannot stand inside an anchor.
@@ -508,8 +506,10 @@
     mark.querySelector(".structure-no").textContent = stop.number;
     mark.querySelector(".structure-name").textContent = stop.name;
     mark.querySelector(".structure-meta").textContent = stop.meta;
-    mark.querySelector(".structure-card-kicker").textContent =
-      "STATION " + stop.number + " / " + String(stops.length).padStart(2, "0");
+    // (No "STATION 01 / 04" over the card's name, and no "DEPTH 012 ·
+    // 025% ALONG" under its writing, since 2026-12-15 — the owner: "in
+    // theories, please remove 'depth' 'n along' and 'station n/4'; with
+    // all of the theories")
     mark.querySelector(".structure-card-name").textContent = stop.name;
     mark.querySelector(".structure-card-meta").textContent = stop.meta;
     // An optional line of the owner's own on the row (data-note) is a
@@ -553,9 +553,6 @@
       calc.hidden = true;
       calc.removeAttribute("tabindex");
     }
-    mark.querySelector(".structure-card-spec").textContent =
-      "DEPTH " + String(Math.round(stop.at.z)).padStart(3, "0") + "   \u00b7   " +
-      String(Math.round((stop.at.z / ROAD) * 100)).padStart(3, "0") + "% ALONG";
     marks.appendChild(mark);
     stop.mark = mark;
     // The name alone, not the whole of the say: the line under it is

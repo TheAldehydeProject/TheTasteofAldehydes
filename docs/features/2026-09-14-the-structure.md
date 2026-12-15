@@ -132,7 +132,8 @@ plain list as the page rather than hiding it for good.
     open — one name, one place, the same rule [the node
     map](2026-09-11-the-node-map.md)'s preview follows. An optional `data-note` on the
     row is shown as a line of the owner's own; without one the card carries what the page
-    already says plus the readings the drawing has. (No row carries one at the time of
+    already says (it carried the readings the drawing has — *STATION 01 / 04* over the name and
+    *DEPTH 012 · 025% ALONG* under the writing — until 2026-12-15). (No row carries one at the time of
     writing.)
 
 ## Colour, and the cursor
@@ -447,3 +448,14 @@ report](2026-12-11-theory-4-the-olfactory-response-curve.md).
 specks nearest the eye (482 against a start of about 1300, where 100px before read 967; with three
 theories, places along the road read as low as 628), and one reading of it failed every time. The
 regression it guards — the air emptied on the way back — reads near nothing at all three.
+
+## 2026-12-15 — the card's readings taken off
+
+> in theories, please remove "depth" "n along" and "station n/4"; with all of the theories please
+
+Every theory's card said *STATION 01 / 04* over its name (`.structure-card-kicker`) and *DEPTH 012 · 025% ALONG*
+under its writing, over a hairline (`.structure-card-spec`). Both are out of `structure.js` and `style.css`, on all
+four cards: a card is the theory's name, its line, an optional note and *OPEN →* (and *OPEN CALCULATOR* on the Note
+Dissemination Framework's). The name stands at the card's top (`margin-top: 0`). The readout in the window's top
+right corner (*01 / 04 · 025%*), which says where you are on the road rather than what a theory is, is kept.
+`tests/structure.spec.js` checks no card says *STATION*, *DEPTH* or *ALONG*.
