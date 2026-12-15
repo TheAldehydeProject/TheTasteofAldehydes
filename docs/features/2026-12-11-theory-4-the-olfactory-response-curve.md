@@ -291,8 +291,41 @@ The owner's third round, taking some of the suggestions list (its numbers in bra
   (1.5 s each, as designed) — and were given time limits that fit their waits (`tests/contact-sheet.spec.js`,
   `tests/prin-lomros.spec.js`).
 
+## 2026-12-15 — titles off, Diagram 2 in two, the whole area's diagram gone, the example in the owner's words
+Files touched: `tools/orc/diagrams.py`, `works/theory-04.html`, `style.css` (the figures' margins, `o-halo`, `orc-pinned`,
+the example's list), `tests/orc.spec.js`.
+
+- **The example** is the owner's own text (*If we decide to calculate the average at BD −144, for example …*), its
+  spelling fixed, the three readings as a list and the mean as a sum; *Example · for illustration only* off. Its numbers
+  are still the tool's (`mean-u-bd`, `mean-vanilla`, `mean-vanilla-n` …), read off the mean diagram.
+- **The mean diagram (31)** names nothing and reads nothing beside its line ("remove everything in image 1 (and also
+  the iris and bergamot labels of the other peaks too)"): the three curves, the line at −144 and its dots.
+- **No title over a single graph** ("remove the titles of the graphs such as 'THE DARK–INTERMEDIATE OVERLAP' and
+  'BRIGHT DARK UNITS ALONG · ARBITRARY INTENSITY UP'"): the reflection, the axes, the five parts' heading, the lemon,
+  the three, the fuller curve, the oud-centred perfume, every area diagram, the mean and De Profundis' mean — what each
+  was is its `aria-label` now (`labelled` and `auc_graph` take a `label`, not a title; `labelled` had been passing its
+  title as the label, in capitals, until then). **Kept**: the names of the panels in a diagram of several (Diagram 8's
+  rows, Diagram 9's, the 5000 Hz pair, the three rulers, the layers' names), since they tell its parts apart.
+- **Diagram 2 is two diagrams** ("make image 4 two separate diagrams"): the pitch (`frc_pitch`, Diagram 2) after the
+  paragraph's first half and the intensity (`frc_intensity`, Diagram 3) after its second, the paragraph split between
+  them, its words unchanged.
+- **The whole area's diagram (23) is gone** ("remove diagram 23 whole"); the sentence before it stays.
+- **Diagram 8's rows** say *THE INTENSITY CHANGING* and *THE SHAPE OR WIDTH CHANGING*.
+- **Diagram 11 (the three rulers)** has room ("make diagram 10 more spacious"): 190 between the rulers (130), the dots
+  smaller, the numbers and the asterisk further off.
+- **Diagram 13 (the thresholds)**: *(Total) Dark*, *(Total) Intermediate*, *(Total) Bright*, no steps counted, no heading.
+- **Naxos and Black Sea (21, 22)**: every note's line unbroken from the curve to its name ("make sure that you can see
+  at least some part of the notes lines and make them somewhat continuous. if you can make the X axis semi-opaque"),
+  drawn over the strip — at half its strength in these two (`orc-pinned`) — and behind the axis's numbers, each on a
+  little of the page's own ground (`o-halo`, `bd_numbers`).
+- **More room round every diagram**: 76px above and 84 below on a computer (56 and 64), 56 and 64 on a phone, the example
+  box 64 and 76.
+- Diagrams are renumbered (2 → 2 and 3, the rest one on to 22, then as they were); 33 still.
+
 ## How to test it
-- `npm test -- tests/orc.spec.js`: the 33 diagrams in order, every blank filled, none of the owner's notes to
+- `npm test -- tests/orc.spec.js`: the 33 diagrams in order, no title over a single graph, Diagram 2 in two, the
+  thresholds' *(Total)* labels, Naxos' and Black Sea's lines unbroken, the mean diagram unlabelled, the example in the
+  owner's words, every blank filled, none of the owner's notes to
   me left, the third round's words (no *AI*, 14 steps, the five parts, Content of an ORC before Application,
   Limitations before the Conclusion), the nine footnotes in their places (8 the mean's, not in pixels; 6 at
   Limitations' title; 7 the owner's), Diagram 12's five brackets, the appendix's link to 008; the numbers in the writing equal to `ORC.area` on the example

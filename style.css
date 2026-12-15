@@ -15929,7 +15929,7 @@ html.viewer-open { overflow: hidden; }
    every graph stands well clear of the writing above and below it, a sum
    is set apart, and the headings breathe. */
 body.orc-page .essay-section p { margin-bottom: 30px; }
-body.orc-page .essay-figure.orc-figure { margin: 56px 0 64px; }
+body.orc-page .essay-figure.orc-figure { margin: 76px 0 84px; }   /* 56/64 until 2026-12-15 */
 body.orc-page .essay-figure.orc-figure figcaption { margin-top: 18px; }
 body.orc-page .essay-figure.orc-figure .spec-plays,
 body.orc-page .essay-section p.orc-drag-bar { margin-top: 20px; margin-bottom: 0; }
@@ -15942,7 +15942,7 @@ body.orc-page .essay-section ol.orc-sublist > li { margin-bottom: 26px; }
 body.orc-page .essay-section + .essay-section { margin-top: 40px; }
 body.orc-page .orc-appendix { margin-bottom: 40px; }
 @media (max-width: 700px) {
-  body.orc-page .essay-figure.orc-figure { margin: 44px 0 50px; }
+  body.orc-page .essay-figure.orc-figure { margin: 56px 0 64px; }
   body.orc-page .math-block { margin: 30px 0 40px; }
 }
 
@@ -16167,7 +16167,7 @@ body.orc-page .essay-figure .spec-live { fill: none; stroke: var(--orc-note); st
 /* The example, set apart as a side note (the owner: "make that clear that
    it is an example and is not super relevant for the entire explanation"). */
 .orc-example-box {
-  margin: 44px 0 56px;
+  margin: 64px 0 76px;
   padding: 18px 22px 8px;
   border: 1px dashed rgba(var(--orc-accent-rgb), 0.45);
   border-left-width: 3px;
@@ -16296,3 +16296,16 @@ body.orc-page .essay-rule-run { background: var(--orc-accent); }
 @media (max-width: 700px) {
   .orc-mean-actions { grid-template-columns: 1fr; }
 }
+
+/* 2026-12-15 — the owner's fourth round on Theory 4.
+   NAXOS AND BLACK SEA (`orc-pinned`): "make sure that you can see at least
+   some part of the notes lines and make them somewhat continuous. if you can
+   make the X axis semi-opaque": each note's line runs unbroken from the
+   curve to its name, over the strip, let down to half its strength here,
+   and behind the axis's numbers, which each stand on a little of the
+   page's own ground (`o-halo`). */
+.essay-figure .orc-pinned .o-strip { opacity: 0.5; }
+.essay-figure .orc-pinned .orc-pin { stroke-opacity: 0.75; }
+.essay-figure .o-halo { paint-order: stroke; stroke: var(--orc-ground, #0d0f13); stroke-width: 7px; stroke-linejoin: round; }
+/* The example's three readings (the owner's list). */
+.essay-section .orc-example-box ul.orc-example-list { margin: 0 0 6px; color: var(--orc-ink-2); font-size: 15.5px; }

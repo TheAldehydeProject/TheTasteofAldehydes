@@ -93,13 +93,48 @@ test("the theory: its 33 diagrams in order, every number worked out, and none of
   expect(at("Limitations")).toBeLessThan(at("Conclusion"));
   expect(at("Content of an ORC")).toBeGreaterThan(-1);
   expect(at("Content of an ORC")).toBeLessThan(at("Application"));
-  // Diagram 12 brackets its five parts above the graph
-  expect(await page.locator(".orc-figure").nth(11).locator(".o-bracket").count()).toBe(5);
+  // Diagram 13 (12 until 2026-12-15) brackets its five parts above the
+  // graph, its bars "(Total) Dark" and the rest, no steps counted
+  const five = page.locator(".orc-figure").nth(12);
+  expect(await five.locator(".o-bracket").count()).toBe(5);
+  await expect(five).toContainText("(Total) Dark");
+  await expect(five).toContainText("(Total) Intermediate");
+  await expect(five).toContainText("(Total) Bright");
+  await expect(five).not.toContainText("steps");
+  // 2026-12-15: no title over any single graph; Diagram 2 is two diagrams;
+  // the whole area's diagram (23) is gone; Diagram 7's rows say "changing";
+  // Diagram 31 names nothing and reads nothing beside its line
+  for (const gone of ["BRIGHT DARK UNITS ALONG", "THE DARK–INTERMEDIATE OVERLAP", "THE WHOLE AREA", "THE THREE NOTES, AND THEIR MEAN",
+                      "DE PROFUNDIS · THE MEAN CURVE", "PITCH · THE X AXIS", "INTENSITY · THE Y AXIS", "THE FIVE PARTS, FROM DARK TO BRIGHT",
+                      "AN AMALFI LEMON NOTE", "REFLECTED", "OF THE WHOLE"]) {
+    expect(await page.locator(".orc-figure svg text", { hasText: gone }).count(), gone).toBe(0);
+  }
+  await expect(page.locator(".orc-figure").nth(1)).toContainText("440 → 880");
+  await expect(page.locator(".orc-figure").nth(2)).toContainText("ten times the intensity");
+  await expect(page.locator(".orc-figure").nth(7)).toContainText("THE INTENSITY CHANGING");
+  await expect(page.locator(".orc-figure").nth(7)).toContainText("THE SHAPE OR WIDTH CHANGING");
+  expect(await page.locator(".orc-figure svg text", { hasText: "CHANGES" }).count()).toBe(0);
+  const mean = page.locator(".orc-figure").nth(30);
+  await expect(mean.locator(".essay-figure-no")).toHaveText("Diagram 31");
+  expect(await mean.locator("svg text").evaluateAll((all) => all.map((t) => t.textContent).filter((t) => /vanilla|iris|bergamot|mean/i.test(t)))).toEqual([]);
+  // Naxos and Black Sea: every note's line unbroken from the curve to its
+  // name, over a strip at half strength, behind the numbers
+  for (const k of [20, 21]) {
+    const fig = page.locator(".orc-figure").nth(k);
+    await expect(fig.locator("svg")).toHaveClass(/orc-pinned/);
+    const broken = await fig.locator("path.orc-pin").evaluateAll((all) => all.filter((p) => (p.getAttribute("d").match(/M/g) || []).length > 1).length);
+    expect(broken).toBe(0);
+    expect(await fig.locator(".o-strip").evaluate((g) => Number(getComputedStyle(g).opacity))).toBeLessThan(0.7);
+  }
   // the appendix opens with the way back to exploration 008
   await expect(page.locator('.essay-section:has(h2:has-text("Appendix")) p').first().locator("a")).toHaveAttribute("href", /a-rant-about-frequency-response-curves-and-perfumes\.html/);
   // the example of one point is set apart as an example
-  await expect(page.locator(".orc-example-box .orc-example-kicker")).toContainText("for illustration only");
-  await expect(page.locator(".orc-example-box")).toContainText("this calculation is done at all BD values");
+  // in the owner's words since 2026-12-15, its kicker taken off
+  expect(await page.locator(".orc-example-box .orc-example-kicker").count()).toBe(0);
+  await expect(page.locator(".orc-example-box")).not.toContainText("for illustration only");
+  await expect(page.locator(".orc-example-box")).toContainText("If we decide to calculate the average at BD −144, for example");
+  await expect(page.locator(".orc-example-box")).toContainText("Bergamot: 0% (omitted from calculation)");
+  await expect(page.locator(".orc-example-box")).toContainText("we would have to do this process at all BD values");
   // the premise is not set in bold, and there is no "80% along"
   expect(await page.locator("#section-01 p").first().evaluate((p) => p.classList.contains("essay-lead"))).toBe(false);
   await expect(page.locator(".essay-read")).toBeHidden();
@@ -171,8 +206,8 @@ test("the Olfactory Response Curve explains whatever is pointed at; the first gr
   // Diagram 1 has no hover any more (the owner, 2026-12-12)
   const first = page.locator(".orc-figure").first();
   expect(await first.locator(".orc-hot, .orc-hint, .orc-explain").count()).toBe(0);
-  // Diagram 13 does
-  const orc = page.locator(".orc-figure").nth(12);
+  // Diagram 14 (13 until 2026-12-15) does
+  const orc = page.locator(".orc-figure").nth(13);
   const say = orc.locator(".orc-explain");
   await expect(say).toBeHidden();
   const xAxis = orc.locator(".orc-hot").first();
@@ -185,8 +220,8 @@ test("the Olfactory Response Curve explains whatever is pointed at; the first gr
   await expect(say).toContainText("Arbitrary Intensity");
   const blank = await page.$$eval(".orc-hot", (all) => all.filter((g) => !g.getAttribute("data-explain")).length);
   expect(blank).toBe(0);
-  // Diagram 10: every point says its number
-  const rulers = page.locator(".orc-figure").nth(9);
+  // Diagram 11 (10 until 2026-12-15): every point says its number
+  const rulers = page.locator(".orc-figure").nth(10);
   const nodes = rulers.locator(".orc-node");
   expect(await nodes.count()).toBe(3 * 29);
   const node = nodes.nth(2);
