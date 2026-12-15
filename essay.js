@@ -86,9 +86,8 @@
 
   const WHITE = "238,241,246";
   const STEEL = "150,160,176";
-  // The sights' colour: the steel blue, or a page's own (Theory 4's colour
-  // templates set --orc-field-rgb and say so with an "orc:palette" event,
-  // 2026-12-12).
+  // The sights' colour: the steel blue, or a page's own (Theory 4 sets
+  // --orc-field-rgb).
   let ACCENT = "142,180,226";
   const readAccent = () => {
     const v = getComputedStyle(document.body).getPropertyValue("--orc-field-rgb").trim();
@@ -490,11 +489,6 @@
   buildRule();
   document.body.classList.add("essay-lit");
   requestAnimationFrame(frame);
-
-  window.addEventListener("orc:palette", () => {
-    readAccent();
-    drawField(window.scrollY, REDUCE_MOTION ? 0 : (performance.now() - began) / 1000);
-  });
 
   window.addEventListener("resize", () => {
     resize();

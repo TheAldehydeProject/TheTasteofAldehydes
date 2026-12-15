@@ -208,8 +208,7 @@ BLACK_SEA_NOTES = [("Salt", 259), ("Ambergris", 285), ("Ozonic notes", 351), ("W
 # you're thematically consistent; especially with the intermediate dark and
 # bright areas"): dark (o-dark), intermediate (o-mid) and bright (o-bright),
 # their overlaps hatched in the two colours they share — here, in the
-# calculator, and in every palette (the colours are the page's own CSS
-# variables, so the palette chooser at the top right changes them all).
+# calculator (the colours are the page's own CSS variables).
 W = 760
 OX0, OX1 = 92, 716
 OC = (OX0 + OX1) / 2

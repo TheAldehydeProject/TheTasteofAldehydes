@@ -210,7 +210,7 @@ The owner's list, one round, and what each became:
   `.orc-palette` at the top right — **Steel** (as it was), **Midnight**, **Slate**, **Frost**, **Dusk** — sets of the
   page's variables on `body[data-palette]`, remembered in the browser, `?palette=` on the address; the diagrams, the
   calculator (an `orc:palette` event draws it again), the field's sights and the reading rule follow. For the owner to
-  choose from; the rest come out once they have.
+  choose from; the rest come out once they have. **Taken out on 2026-12-15** — the owner chose Steel (see below).
 - **The particles behind the writing** ("move weirdly and choppily", `essay.js`): their lines joined fixed partners
   (`pairUp`, worked out at rest) rather than the nearest in every frame, which made lines blink on and off as specks
   passed; drawn at their true place rather than snapped to whole pixels; and faded at the window's edges
@@ -328,6 +328,15 @@ the example's list), `tests/orc.spec.js`.
   Diagram 29, and its `.orc-label-box` and `.orc-label-line` styles) is out of the tool and the page. **32 diagrams**;
   the mean diagram is Diagram 30.
 
+## 2026-12-15 — the colour templates taken out, the page Steel
+
+The owner: "Finally remove the colour thing from the top right. Keep it on steel." The chooser at the top right
+(`.orc-palette`, `window.OrcPalette`) is out of `orc.js`, and the other four sets of colours (Midnight, Slate, Frost,
+Dusk, `body.orc-page[data-palette=…]`) and the chooser's styles out of `style.css`; the `orc:palette` event and its
+two listeners (the field's sights in `essay.js`, the calculator's graphs in `orc-calculator.js`) went with them, the
+colours still read off the page's variables, which are Steel's. `?palette=` on the address and a choice the browser
+remembers from the trial (`orc-palette`) change nothing. A test says so (`tests/orc.spec.js`).
+
 ## How to test it
 - `npm test -- tests/orc.spec.js`: the 32 diagrams in order, no title over a single graph, Diagram 2 in two, the
   thresholds' *(Total)* labels, Naxos' and Black Sea's lines unbroken, the mean diagram unlabelled, the example in the
@@ -337,7 +346,7 @@ the example's list), `tests/orc.spec.js`.
   Limitations' title; 7 the owner's), Diagram 12's five brackets, the appendix's link to 008; the numbers in the writing equal to `ORC.area` on the example
   curve; the mean leaving 0 out (10, 20, 30, 40, 0 → 25), at every whole BD from −8192 to 8192 and agreeing with the tool's,
   and no jump left; Diagram 13 explaining what is pointed at, Diagram 1 not, Diagram 10's points saying their numbers;
-  no word in a diagram over another; the five colour templates, remembered; the tone dragged, moved by a semitone with a key, played and
+  no word in a diagram over another; no colour templates, the page Steel whatever the address or the browser remembers; the tone dragged, moved by a semitone with a key, played and
   stopped; the 5000, 600 and 6000 Hz sounds, no filtered noise, two pads played together; the appendix's files, alt and lazy loading, opened and stepped
   through; the overlays out of the Menu's dimming; the calculator in the same page and its three sections
   explained; drawing, drawing over, erasing, a pin and its bleed, starting over; nothing lost going between
@@ -354,7 +363,6 @@ the example's list), `tests/orc.spec.js`.
 - The owner's spelling is fixed at their word (2026-12-12); the −8000 to −7000 example is theirs now ("good catch").
 - The mean's softening (10 %) and smoothing (a bell four drawn points wide) are my choice of how to "smooth out any
   jumps"; footnote 6 says them, and they are numbers at the top of `orc.js` and the tool.
-- **The colour templates are a trial**: once the owner chooses one, it becomes the page's and the chooser comes out.
 - Two of the owner's lines this round stopped mid-sentence ("diagram 12 … also dont make them"; "in diagram 13 also
   represent the overlap with the"): read as *don't let them overlap* and *the overlaps hatched on it*, and put to them.
 - The station's line on the Theories page is mine.

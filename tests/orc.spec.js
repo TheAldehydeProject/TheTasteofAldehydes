@@ -259,22 +259,18 @@ test("no word in a diagram stands on another", async ({ page }) => {
   expect(over).toEqual([]);
 });
 
-test("the colour templates: five, chosen at the top right, remembered, and every diagram and graph follows", async ({ page }) => {
-  await page.goto(PAGE);
-  const chooser = page.locator(".orc-palette");
-  await expect(chooser).toBeVisible();
-  await expect(chooser.locator("button")).toHaveCount(5);
-  const dark = () => page.evaluate(() => getComputedStyle(document.querySelector(".o-fill-dark")).fill);
-  const before = await dark();
-  await chooser.locator('button[data-palette="dusk"]').click();
-  await expect(page.locator("body")).toHaveAttribute("data-palette", "dusk");
-  expect(await dark()).not.toBe(before);
-  await page.reload();
-  await expect(page.locator("body")).toHaveAttribute("data-palette", "dusk");
+/* THE COLOUR TEMPLATES ARE GONE (2026-12-15 — "remove the colour thing from
+   the top right. Keep it on steel"): no chooser, no other set of colours,
+   and an address or a choice remembered from the trial changes nothing. */
+test("no colour templates: the page is Steel, whatever the address or the browser remembers", async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem("orc-palette", "dusk"); } catch (e) { /* private */ } });
   await page.goto(PAGE + "?palette=slate");
-  await expect(page.locator("body")).toHaveAttribute("data-palette", "slate");
-  await chooser.locator('button[data-palette="steel"]').click();
+  await expect(page.locator(".orc-palette")).toHaveCount(0);
   expect(await page.evaluate(() => document.body.hasAttribute("data-palette"))).toBe(false);
+  expect(await page.evaluate(() => typeof window.OrcPalette)).toBe("undefined");
+  // Steel's dark, its deep indigo.
+  expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--orc-dark").trim())).toBe("#5b67b8");
+  expect(fs.readFileSync(path.join(ROOT, "style.css"), "utf8"), "no other set of colours").not.toMatch(/data-palette=/);
 });
 
 test("the pure tone: dragged along the pitch, moved by the keys, and played", async ({ page }) => {

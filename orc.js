@@ -244,53 +244,9 @@
     });
   });
 
-  // ----------------------------------------------------------------
-  // THE COLOUR TEMPLATES (2026-12-12 — the owner: "just for now, create a
-  // top right selector of colour templates. I want to view different
-  // templates. this one is fine, but slight variations of this please"):
-  // five sets of the page's colours (style.css, body[data-palette]), chosen
-  // at the top right, remembered in the browser; ?palette= on the address
-  // shows one without remembering it. The diagrams, the calculator and the
-  // field behind the writing all follow (an "orc:palette" event tells the
-  // canvases to draw again).
-  // ----------------------------------------------------------------
-  const PALETTES = [
-    { key: "steel", name: "Steel", sw: ["#5b67b8", "#8eb4e2", "#e6eefa"] },
-    { key: "midnight", name: "Midnight", sw: ["#4c56c4", "#7ea6ec", "#e0eaff"] },
-    { key: "slate", name: "Slate", sw: ["#66718c", "#a7b6c9", "#eef1f5"] },
-    { key: "frost", name: "Frost", sw: ["#49799a", "#86c4d2", "#e4f6f8"] },
-    { key: "dusk", name: "Dusk", sw: ["#6656ae", "#a99ddd", "#f0ebfb"] },
-  ];
-  const STORE = "orc-palette";
-  const asked = new URLSearchParams(location.search).get("palette");
-  let palette = "steel";
-  try { palette = localStorage.getItem(STORE) || "steel"; } catch (err) { /* private */ }
-  if (asked && PALETTES.some((p) => p.key === asked)) palette = asked;
-  if (!PALETTES.some((p) => p.key === palette)) palette = "steel";
-  const chooser = document.createElement("div");
-  chooser.className = "orc-palette";
-  chooser.setAttribute("role", "group");
-  chooser.setAttribute("aria-label", "Colour template");
-  chooser.innerHTML = '<span class="orc-palette-say">Colours</span>' +
-    PALETTES.map((p) => '<button type="button" data-palette="' + p.key + '" aria-label="' + p.name + '" title="' + p.name +
-      '" style="--sw-dark:' + p.sw[0] + ";--sw-mid:" + p.sw[1] + ";--sw-bright:" + p.sw[2] + '"></button>').join("") +
-    '<span class="orc-palette-name" aria-live="polite"></span>';
-  document.body.appendChild(chooser);
-  function setPalette(key, keep) {
-    palette = key;
-    if (key === "steel") page.removeAttribute("data-palette");
-    else page.setAttribute("data-palette", key);
-    chooser.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.palette === key)));
-    chooser.querySelector(".orc-palette-name").textContent = PALETTES.find((p) => p.key === key).name;
-    if (keep) { try { localStorage.setItem(STORE, key); } catch (err) { /* private */ } }
-    window.dispatchEvent(new CustomEvent("orc:palette", { detail: key }));
-  }
-  chooser.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-palette]");
-    if (b) setPalette(b.dataset.palette, true);
-  });
-  setPalette(palette, false);
-  window.OrcPalette = { get: () => palette, set: (k) => setPalette(k, false), all: PALETTES.map((p) => p.key) };
+  // (THE COLOUR TEMPLATES, a chooser of five sets of the page's colours at
+  // the top right, 2026-12-12, were taken out on 2026-12-15 — "remove the
+  // colour thing from the top right. Keep it on steel": the page is Steel.)
 
   // ----------------------------------------------------------------
   // THE PURE TONE

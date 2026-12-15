@@ -44,8 +44,7 @@
 //
 // ITS COLOURS ARE THE PAGE'S (2026-12-12): the curve, the notes and the three
 // regions — dark, intermediate, bright, the overlaps hatched in the two they
-// share — read off the page's CSS variables, so a colour template chosen at
-// the top right draws them again ("orc:palette").
+// share — read off the page's CSS variables (Steel's).
 //
 // Pointed at, every section and every control says what it does.
 //
@@ -264,14 +263,7 @@
   // The five stretches of the axis, each in its region's colour.
   const PARTS = [[-8192, -256, "dark"], [-256, -32, "dm"], [-32, 32, "mid"], [32, 256, "bm"], [256, 8192, "bright"]];
   const paintOf = (c, kind, a) => (kind === "dm" || kind === "bm" ? hatch(c, kind, a) : rgba(kind, a));
-  const GRAPHS = new Set(), DEPTHS = new Set();
   readColours();
-  window.addEventListener("orc:palette", () => {
-    readColours();
-    GRAPHS.forEach((g) => g.draw());
-    DEPTHS.forEach((d) => d.draw());
-    try { stack.sync(); } catch (e) { /* the stack is not made yet */ }
-  });
   const TICKS = [-8192, -2048, -256, -32, 0, 32, 256, 2048, 8192];
   const BLEED_MOST = 0.32;   // a bleed of 100 is this much of the half-width either side
 
@@ -298,7 +290,6 @@
       W: 0, H: 0,
     };
     const ctx = canvas.getContext("2d");
-    GRAPHS.add(g);
     let dpr = 1;
     const M = o.small ? { l: 14, r: 14, t: 14, b: 18 } : { l: 58, r: 44, t: 24, b: 42 };
     let cx = 0, hw = 0, top = 0, base = 0;
@@ -1590,7 +1581,6 @@
       get named() { return lastNames; },
       get nameBoxes() { return lastBoxes.map((b) => ({ l: b.l, r: b.r, t: b.t, b: b.b })); },
     };
-    DEPTHS.add(d);
     return d;
   }
 
