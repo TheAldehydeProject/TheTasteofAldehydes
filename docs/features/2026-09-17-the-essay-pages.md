@@ -520,3 +520,16 @@ by length in a few bands (`WEB_BANDS`); a speck was snapped to a whole pixel, so
 drawn where it is; and a speck leaving the window's edge came back at the other all at once — specks fade out and in
 over the last `EDGE_FADE` pixels. Its sights take a colour template's accent on Theory 4 (`--orc-field-rgb`, the
 `orc:palette` event).
+
+## 2026-12-15 — the sights square
+
+The owner: "fix the viewfinders. the left one is a little off. do this for all other theories too." The
+corner sights stood 34px in from three corners and 76px in from the top left, where the Menu is (its arms
+ran through the word at 34), so the top left one stood off the square the other three made. **All four now
+stand as far in** (`SIGHT_IN`, 60px; `SIGHT_IN_PHONE`, 72px below 700px wide, clear of the Menu's feathered
+ground), far enough that the top left one clears the Menu (its box ends 47px down). `SIGHT_IN_MENU` is out of
+`essay.js`. Every essay page shares it — the four theories, the researches and the explorations. The Theories
+page's own sights moved the same way (see [the structure](2026-09-14-the-structure.md#2026-12-15--the-sights-square-and-clear-of-the-menu)).
+How to test it: open any theory at 1440 × 900 and at 390 × 844 — four marks the same distance in from their
+corners, none touching the Menu.
+

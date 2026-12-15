@@ -77,12 +77,17 @@
   const EDGE_FADE = 56;
 
   const SIGHT = 26;            // how long a corner sight's arms are
-  const SIGHT_IN = 34;         // and how far in from the corner it stands
-  // EXCEPT THE TOP LEFT ONE, which stands further in because the Menu
-  // is there. At 34 its arms ran straight through the word — the owner
-  // asked for them not to — and the Menu is not something to move: it
-  // is in the same place on every page of the site.
-  const SIGHT_IN_MENU = 76;
+  // How far in from its corner each sight stands — ALL FOUR THE SAME
+  // (2026-12-15 — "fix the viewfinders. the left one is a little off"):
+  // the top left one stood 76px in, clear of the Menu, and the other three
+  // 34, so it stood off the square the others made. Now all four stand far
+  // enough in that the top left one clears the Menu (its box ends 47px
+  // down; on a phone its ground is feathered to about 67) — at 34 its arms
+  // ran straight through the word, which the owner asked for them not to,
+  // and the Menu is not something to move: it is in the same place on every
+  // page of the site.
+  const SIGHT_IN = 60;
+  const SIGHT_IN_PHONE = 72;
 
   const WHITE = "238,241,246";
   const STEEL = "150,160,176";
@@ -258,8 +263,9 @@
     paint.strokeStyle = "rgba(" + ACCENT + ",0.5)";
     paint.lineWidth = 1;
     paint.beginPath();
-    [[SIGHT_IN_MENU, SIGHT_IN_MENU, 1, 1], [width - SIGHT_IN, SIGHT_IN, -1, 1],
-     [SIGHT_IN, height - SIGHT_IN, 1, -1], [width - SIGHT_IN, height - SIGHT_IN, -1, -1]]
+    const s = width < 700 ? SIGHT_IN_PHONE : SIGHT_IN;
+    [[s, s, 1, 1], [width - s, s, -1, 1],
+     [s, height - s, 1, -1], [width - s, height - s, -1, -1]]
       .forEach(([x, y, ax, ay]) => {
         paint.moveTo(x + ax * SIGHT, y);
         paint.lineTo(x, y);

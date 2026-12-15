@@ -459,3 +459,11 @@ four cards: a card is the theory's name, its line, an optional note and *OPEN �
 Dissemination Framework's). The name stands at the card's top (`margin-top: 0`). The readout in the window's top
 right corner (*01 / 04 · 025%*), which says where you are on the road rather than what a theory is, is kept.
 `tests/structure.spec.js` checks no card says *STATION*, *DEPTH* or *ALONG*.
+
+## 2026-12-15 — the sights square and clear of the Menu
+
+With the essay pages' (the owner: "fix the viewfinders ... do this for all other theories too"): the four
+drafting marks in the corners of the Theories page stood 46px in, which put the top left one's arm under the
+word *Menu*, touching it. All four stand 60px in now (72 below 700px wide), as the essay pages' do
+(`drawSights` in `structure.js`).
+

@@ -1375,7 +1375,10 @@
     // Last of all: the instrument is ready, and then it is yours.
     const ready = Math.min(1, Math.max(0, (built - INTRO_SIGHTS) / (1 - INTRO_SIGHTS)));
     if (ready <= 0.01) return;
-    const arm = 18, gap = 46;
+    // All four as far in from their corners, and far enough that the top
+    // left one clears the Menu (2026-12-15 — "fix the viewfinders"): at 46
+    // its arm ran under the word, touching it. As the essay pages' sights.
+    const arm = 18, gap = width < 700 ? 72 : 60;
     paint.lineWidth = 1;
     paint.strokeStyle = rgba(STEEL, 0.28 * ready);
     paint.beginPath();
