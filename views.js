@@ -99,6 +99,40 @@
   // the one arriving comes out of the same softness to its own size, so the
   // one seems to turn into the other where it stands.
   const MORPH_IN = "scale(1.035)", MORPH_OUT = "scale(0.965)", MORPH_SOFT = "blur(5px)";
+  // LIGHTER ON A SLOW MACHINE (2026-12-15 — "make the fade lighter ... for
+  // slower devices"): what a slow machine cannot keep up with in the
+  // crossing is its softness — a blur over the whole of both views, worked
+  // by the graphics, not the page's script (measured: the script idle, and
+  // eight frames in the 380ms with the blur, a dozen without). A machine is
+  // judged slow by the frames it draws: a second of them once the page has
+  // arrived (their middle over SLOW_GAP apart), and each crossing's own
+  // (fewer than CROSS_LEAST). From then on every crossing is light — the
+  // same fade, the same drawing in and out to its size, without the blur.
+  // `data-light` on the views' box says so; `?light=on` asks for it.
+  const SLOW_GAP = 26;
+  const CROSS_LEAST = 10;
+  let light = /[?&]light=on\b/.test(location.search);
+  const goLight = () => { light = true; if (box) box.dataset.light = "yes"; };
+  if (light) goLight();
+  const counting = (ms, done) => {
+    let n = 0, from = 0, last = 0;
+    const gaps = [];
+    (function f(t) {
+      if (!from) from = t;
+      if (last) gaps.push(t - last);
+      last = t; n++;
+      if (t - from < ms) requestAnimationFrame(f); else done(n, gaps);
+    })(performance.now());
+  };
+  const standIn = () => document.hidden || !!(window.KeepTime && window.KeepTime.standIn);
+  if (!light && !REDUCE_MOTION) window.setTimeout(() => {
+    if (standIn()) return;
+    counting(1000, (n, gaps) => {
+      if (!gaps.length || standIn()) return;
+      const mid = gaps.slice().sort((a, b) => a - b)[gaps.length >> 1];
+      if (mid > SLOW_GAP) goLight();
+    });
+  }, 2500);
 
   // The order the views stand in, which is the order of the buttons: it
   // is what decides which way the page travels. Going to a view further
@@ -234,8 +268,9 @@
       pin(coming, boxTop);
       coming.style.opacity = "0";
       coming.style.transform = way > 0 ? MORPH_IN : MORPH_OUT;
-      coming.style.filter = MORPH_SOFT;
+      coming.style.filter = light ? "none" : MORPH_SOFT;
       crossing = { from: going };
+      if (!light && !REDUCE_MOTION && !standIn()) counting(CROSS_MS, (n) => { if (n < CROSS_LEAST && !standIn()) goLight(); });
     } else {
       window.clearTimeout(crossing.timer);
     }
@@ -247,10 +282,10 @@
     [going, coming].forEach((view) => view.classList.add("crossing"));
     coming.style.opacity = "1";
     coming.style.transform = "scale(1)";
-    coming.style.filter = "blur(0px)";
+    coming.style.filter = light ? "none" : "blur(0px)";
     going.style.opacity = "0";
     going.style.transform = way > 0 ? MORPH_OUT : MORPH_IN;
-    going.style.filter = MORPH_SOFT;
+    going.style.filter = light ? "none" : MORPH_SOFT;
     crossing.going = going;
     crossing.coming = coming;
     crossing.timer = window.setTimeout(() => {

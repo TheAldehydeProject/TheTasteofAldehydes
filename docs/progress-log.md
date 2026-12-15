@@ -11,6 +11,8 @@ was undone later by someone who didn't know why it was made.
 
 | date | entry | what it covers |
 |---|---|---|
+| 2026-12-15 | [Om lighter on a slow machine](features/2026-10-10-om-outsider-and-lost-tribe.md#2026-12-15--om-lighter-on-a-slow-machine) | its two drawings over the window drawn less sharp once its frames are found slow (`?light=on`, `?light=off`); OM coming up on the opening's own clock, never late |
+| 2026-12-15 | [The crossing lighter on a slow machine](features/2026-09-25-the-fragrance-line.md#2026-12-15--the-crossing-lighter-on-a-slow-machine) | the Houses↔Fragrances morph without its blur once the machine is found slow by its frames, or a crossing drew too few (`data-light`, `?light=on`) |
 | 2026-12-15 | [Theory 4: the colour templates taken out, the page Steel](features/2026-12-11-theory-4-the-olfactory-response-curve.md#2026-12-15--the-colour-templates-taken-out-the-page-steel) | the chooser at the top right and the other four sets of colours out of the code; `?palette=` and a remembered choice change nothing |
 | 2026-12-15 | [Theory 4: the example out of its box, the empty ORC (Diagram 29) gone](features/2026-12-11-theory-4-the-olfactory-response-curve.md#2026-12-15--titles-off-diagram-2-in-two-the-whole-areas-diagram-gone-the-example-in-the-owners-words) | the owner's example as the page's own writing, no box; the empty ORC with its label box taken out; 32 diagrams |
 | 2026-12-15 | [Theories: the card's readings taken off](features/2026-09-14-the-structure.md#2026-12-15--the-cards-readings-taken-off) | every theory's card without *STATION 01 / 04* and *DEPTH 012 · 025% ALONG*: its name, its line and *Open* |

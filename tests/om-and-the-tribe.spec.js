@@ -770,6 +770,57 @@ test("Om is quick to draw, cracked and whole", async ({ page }) => {
   expect(await fps(), "frames a second, whole").toBeGreaterThan(30);
 });
 
+/* LIGHTER ON A SLOW MACHINE (2026-12-15 — "make the fade lighter for om
+   parfum for slower devices"): what the fades cost is the two drawings over
+   the window drawn again under them every frame; on a machine whose frames
+   come slowly both are drawn less sharp from then on (never under three
+   quarters of a point), and OM comes up on the opening's own clock rather
+   than a timer's, which a slow machine lets come late. */
+test("Om on a slow machine: its two drawings less sharp, OM on the opening's own clock, and a quick one left as it is", async ({ browser }) => {
+  test.setTimeout(90000);
+  const open = async (q, slow) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await serveDependenciesLocally(page);
+    const errors = collectPageErrors(page);
+    if (slow) { const cdp = await context.newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 }); }
+    await page.goto(OM + q);
+    return { page, context, errors };
+  };
+  // Asked for: drawn at three quarters of a point on a plain screen, and the
+  // page opens split and comes together as ever.
+  {
+    const { page, context, errors } = await open("?light=on");
+    await expect.poll(async () => (await page.evaluate(() => window.OmGlass.split())).opened, { timeout: 12000 }).toBe(true);
+    const at = await page.evaluate(() => window.OmGlass.light());
+    expect(at.light).toBe(true);
+    expect(at.ratio).toBeCloseTo(Math.max(at.screen * 0.6, Math.min(at.screen, 0.75)), 5);
+    const canvas = await page.evaluate(() => { const c = document.querySelector(".human-field"); return [c.width, c.clientWidth]; });
+    expect(canvas[0], "the page's own drawing less sharp").toBeLessThan(canvas[1]);
+    await expect(page.locator(".om-join")).toHaveCSS("opacity", "1");
+    await page.locator(".om-join").click();
+    await expect(page.locator("html")).toHaveAttribute("data-om", "whole", { timeout: 8000 });
+    expect(errors).toEqual([]);
+    await context.close();
+  }
+  // Judged: a processor slowed six times is found slow by its frames.
+  {
+    const { page, context, errors } = await open("", true);
+    await expect.poll(async () => (await page.evaluate(() => window.OmGlass && window.OmGlass.light().light)), { timeout: 20000 }).toBe(true);
+    expect(errors).toEqual([]);
+    await context.close();
+  }
+  // And told never to: as sharp as the screen.
+  {
+    const { page, context } = await open("?light=off", true);
+    await page.waitForTimeout(4000);
+    expect((await page.evaluate(() => window.OmGlass.light())).light).toBe(false);
+    await context.close();
+  }
+  // OM's rise is the browser's own animation, set going with the opening's.
+  expect(read("om.js")).toMatch(/rise = button\.animate\(/);
+});
+
 /* ON A PHONE IT COMES TOGETHER BY ITSELF — "I dont want it to be on click
    fragmentation, but rather something that happens automatically given a
    slight delay on the page itself." */

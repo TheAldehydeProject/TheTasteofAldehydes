@@ -1348,6 +1348,39 @@ the shutters rising to rest, folded back, never past it; nothing darkened; the w
 right, clear of the way round; green in the shutters and the glass; the incense small at the bottom
 left, smoking); and house 11's motifs are `casement` and `incense`. Om's tests run as before.
 
+## 2026-12-15 — Om lighter on a slow machine
+
+The owner: "make the fade lighter for om parfum for slower devices".
+
+**Measured first** (the browser's own count of the main thread's work, a layer at a time hidden): the fades
+themselves — the gap, the grounds and the writing coming up as it opens, the writing going and coming back
+as it closes — are the browser's own animations and cost next to nothing; what costs is **the two drawings
+over the window drawn again under them every frame**, the page's own canvas (the calligraphy, and the
+drawing once whole) and the gap's, **each about half of the work while the page is split**.
+
+- **Lighter on a slow machine** (`om.js`, LIGHTER ON A SLOW MACHINE): the frames watched from `JUDGE_FROM`
+  (0.8s, before which the page's own setting up slows any machine — measured) — the middle of the last
+  `SPEED_FRAMES` (20) over `SLOW_GAP` (26ms, under about 38 a second) apart, the page in front and no
+  stand-in frames — and from then on, for the page's life, both drawings drawn at `LIGHT_SHARE` (0.6) of
+  their sharpness, never fewer than `LIGHT_LEAST` (0.75) device pixels a point (`slowLight`, in `size()`):
+  on a sharp screen a little over a third of the pixels, on a plain one a little over a half. Soft glows, a
+  faint brush and specks barely show it. Measured on the test machine with `?light=on`: about two fifths
+  less work while split and a quarter less while it closes; its frames there are held by its graphics,
+  done in software, so a slow device with real graphics gains more. `?light=on` draws it light,
+  `?light=off` never; `OmGlass.light()` says which, and how sharp.
+- **OM on the opening's own clock**: OM came up on a timer (`INTRO_OM`) and the stylesheet's fade from
+  whenever it came — and a slow machine lets a timer come late, so OM was still coming up after its second
+  and a half (the full runs' failure, 0.886 at 1.5s). Its rise is now the browser's own animation, set going
+  with the opening's others (`rise`, `INTRO_OM_MS`); the class, and with it a press, still comes when it is
+  up, and pressed as it ends, the rise is put away with it (`retireButton`).
+
+### How to test it
+
+`npm test -- tests/om-and-the-tribe.spec.js` — "Om on a slow machine: its two drawings less sharp, OM on the
+opening's own clock, and a quick one left as it is": with `?light=on`, drawn at three quarters of a point and
+the page opening and closing as ever; a processor slowed six times found slow by its frames; `?light=off`
+never light. The opening's two beats, its speed and everything else run as before.
+
 ## Same round, other reports
 
 - [The newer houses — Qimu's Bassist and Drummer written](2026-09-21-the-newer-houses.md#2026-10-10--bassist-and-drummer-written-and-a-fold-in-housejs)

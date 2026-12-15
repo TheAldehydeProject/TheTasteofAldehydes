@@ -713,3 +713,26 @@ with no line travelling between them" — both ways: no `.views-thread`, the two
 other, soft and scaled while they do, over in under 700ms, and nothing left blurred after. It replaced
 the two tests that kept the thread leaving from the axis, landing on the divider and coming back to the
 middle of the page — regressions for a behaviour the owner has now asked to have taken out.
+
+## 2026-12-15 — the crossing lighter on a slow machine
+
+The owner, of the fade between the Houses and the Fragrances, which I had offered to make lighter for slow
+devices: "yes make the fade lighter ... for slower devices".
+
+**Measured first**: the page's own script is next to idle through the crossing (a twentieth of a second of
+work in its 380ms); what a slow machine cannot keep up with is **the blur** over the whole of both views,
+worked by the graphics — on the test machine, whose graphics are done in software, eight to eleven frames
+in the 380ms with the blur and fourteen without.
+
+**A slow machine's crossing is light** (`views.js`, LIGHTER ON A SLOW MACHINE): the same fade and the same
+drawing in and out to its size (`MORPH_IN`, `MORPH_OUT`), **without the blur** (`filter: none`). A machine is
+judged slow by the frames it draws: a second of them 2.5 seconds after the page arrives (their middle over
+`SLOW_GAP`, 26ms, apart — under about 38 a second), and every crossing's own (fewer than `CROSS_LEAST`, 10, in
+its 380ms — under about 26 a second); from then on every crossing is light. Frames drawn by stand-in timers
+(a window in the background, `KeepTime.standIn`) are never judged. `data-light="yes"` on `.views` says so;
+`?light=on` on the address asks for it. On a quick machine nothing has changed.
+
+**How to test it**: `tests/fragrance-line.spec.js` — "on a slow machine the crossing is light: the same
+morph without the blur" (with `?light=on`: no blur, still drawing in and out and fading); and "going to the
+Fragrances and back is a quick morph" now asks for the softness only of a crossing that was not light.
+

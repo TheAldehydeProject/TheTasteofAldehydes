@@ -481,6 +481,7 @@
   const INTRO_TEXT_FROM = 420;     // ms in, the writing and the calligraphy starting
   const INTRO_TEXT_MS = 1080;      // and fading in over this, in by 1.5 seconds
   const INTRO_OM = 900;            // ms in, OM coming up (its own half second: in by 1.5 seconds)
+  const INTRO_OM_MS = 500;
   // REVERT PAGE (2026-10-15 — "on the top right, add a button to say
   // "revert page" which will do exactly that; revert it to the split part.
   // Here, i want you to animate it the same way it is animated right now
@@ -735,10 +736,45 @@
   }
   let W = 0, H = 0, R = 0, ratio = 1;
   let gapCanvas = null, gapInk = null;     // the split's gap, under the halves' ground
+
+  // ============================================================
+  // LIGHTER ON A SLOW MACHINE (2026-12-15 — "make the fade lighter for om
+  // parfum for slower devices"): what the fades cost here is not the fades
+  // (the browser's own, next to nothing) but the two drawings over the
+  // window drawn again under them every frame — the page's own canvas and
+  // the gap's, each about half the work while the page is split (measured).
+  // On a machine whose frames come slowly — the middle of the last
+  // SPEED_FRAMES over SLOW_GAP apart, the page in front, from JUDGE_FROM in
+  // (before it, the page's own setting up slows any machine) — both are drawn
+  // from then on at LIGHT_SHARE of their sharpness, never fewer than LIGHT_LEAST
+  // device pixels a point: a drawing of soft glows, a faint brush and
+  // specks, which barely shows it, for a little over a third of the work
+  // on a sharp screen. Once light, light for the page's life. `?light=on`
+  // on the address draws it light, `?light=off` never, for the tests.
+  // ============================================================
+  const SPEED_FRAMES = 20;
+  const JUDGE_FROM = 800;          // ms after the drawing's first frame
+  const SLOW_GAP = 26;             // ms: the middle frame slower than this (under ~38 a second)
+  const LIGHT_SHARE = 0.6;
+  const LIGHT_LEAST = 0.75;
+  let slowLight = /[?&]light=on\b/.test(location.search);
+  const neverLight = /[?&]light=off\b/.test(location.search);
+  const speed = [];
+  let judgeAt = 0;
+  function judgeSpeed(now, gap) {
+    if (!judgeAt) judgeAt = now + JUDGE_FROM;
+    if (now < judgeAt || slowLight || neverLight || document.hidden || (window.KeepTime && window.KeepTime.standIn) || gap <= 0 || gap > 200) return;
+    speed.push(gap);
+    if (speed.length > SPEED_FRAMES) speed.shift();
+    if (speed.length < SPEED_FRAMES || speed.length % 5) return;
+    const mid = speed.slice().sort((a, b) => a - b)[SPEED_FRAMES >> 1];
+    if (mid > SLOW_GAP) { slowLight = true; size(); }
+  }
   function size() {
     W = window.innerWidth; H = tallest();
     R = Math.min(W, H) * 0.5;
     ratio = Math.min(W < 700 ? 1.5 : 2, window.devicePixelRatio || 1);
+    if (slowLight) ratio = Math.max(ratio * LIGHT_SHARE, Math.min(ratio, LIGHT_LEAST));
     const pw = Math.round(W * ratio), ph = Math.round(H * ratio);
     [canvas, gapCanvas].forEach((c) => {
       if (!c) return;
@@ -2177,8 +2213,30 @@
       };
       halves.intro = [fade(gapCanvas, 0, INTRO_GAP_MS), fade(halves.groundHost, 0, INTRO_GAP_MS), fade(halves.host, INTRO_TEXT_FROM, INTRO_TEXT_MS)];
     }
+    // OM coming up ON THE SAME CLOCK as the rest of the opening (2026-12-15):
+    // it was a class put on by a timer, its fade the stylesheet's from
+    // whenever that came — and on a slow machine a timer comes late, and OM
+    // with it. Its fade is the browser's own animation, set going with the
+    // others; the class (and with it a press) still comes when it is up.
     const button = mendButton;
-    window.setTimeout(() => { if (button && button === mendButton) button.classList.add("shown"); }, INTRO_OM);
+    let rise = null;
+    if (button && button.animate && !REDUCE) {
+      button.style.transitionDuration = "0s";
+      rise = button.animate([
+        { opacity: 0, transform: "translate(-50%, -50%) scale(0.92)" },
+        { opacity: 1, transform: "translate(-50%, -50%)" },
+      ], { duration: INTRO_OM_MS, delay: INTRO_OM, easing: "cubic-bezier(0.33, 0, 0.2, 1)", fill: "both" });
+      rise.startTime = now;
+    }
+    window.setTimeout(() => {
+      if (!button || button !== mendButton) return;
+      button.classList.add("shown");
+      if (!rise) return;
+      void getComputedStyle(button).opacity;          // (the class in, with no transition of its own)
+      button.style.transitionDuration = "";
+      const off = () => rise.cancel();
+      if (rise.playState === "finished") off(); else rise.finished.then(off, () => {});
+    }, INTRO_OM);
   }
   /** THE OPENING, set going once the copies are in: whole for a moment,
       and then the crack — and the drawing behind going, and the word
@@ -2318,6 +2376,7 @@
     const button = mendButton;
     mendButton = null;
     if (document.activeElement === button) { const h1 = document.querySelector("h1"); if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); } }
+    if (button.getAnimations) button.getAnimations().forEach((a) => a.cancel());   // (OM's rise, pressed as it ends)
     button.classList.remove("shown");
     button.disabled = true;
     window.setTimeout(() => button.remove(), 600);
@@ -2787,6 +2846,9 @@
     // pieces about a point are (0 cracked, 1 home), and how much the lens
     // is shown.
     window.OmGlass = {
+      // How sharp its two drawings are, and whether the machine was judged
+      // slow (LIGHTER ON A SLOW MACHINE).
+      light: () => ({ light: slowLight, ratio, screen: window.devicePixelRatio || 1 }),
       pieces: () => (halves ? 2 : shards.length),
       width: () => copyWidth,
       homeAt: (x, y) => {
@@ -2933,6 +2995,7 @@
   function frame(now) {
     const t = REDUCE ? 0 : (now - began) / 1000;
     const dt = Math.min(0.05, (now - last) / 1000);
+    judgeSpeed(now, now - last);
     last = now;
     if (!W) size();
 

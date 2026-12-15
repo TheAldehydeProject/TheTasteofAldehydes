@@ -529,7 +529,7 @@ test("going to the Fragrances and back is a quick morph, with no line travelling
   const watch = (to) => page.evaluate((to) => new Promise((done) => {
     const houses = document.querySelector('.view[data-view="houses"]');
     const frags = document.querySelector('.view[data-view="fragrances"]');
-    const out = { both: 0, soft: 0, scaled: 0, thread: 0, overAt: null };
+    const out = { both: 0, soft: 0, scaled: 0, thread: 0, overAt: null, light: document.querySelector(".views").dataset.light === "yes" };
     const t0 = performance.now();
     const look = () => {
       const t = performance.now() - t0;
@@ -554,7 +554,10 @@ test("going to the Fragrances and back is a quick morph, with no line travelling
     const seen = await watch(to);
     expect(seen.thread, "no line travelling between the views").toBe(0);
     expect(seen.both, "the two fade through each other").toBeGreaterThan(2);
-    expect(seen.soft, "going soft as they do").toBeGreaterThan(2);
+    // Going soft as they do — but not on a machine judged slow, where the
+    // crossing is light: the same fade and drawing in, without the blur.
+    if (seen.light) expect(seen.soft, "a light crossing has no blur").toBe(0);
+    else expect(seen.soft, "going soft as they do").toBeGreaterThan(2);
     expect(seen.scaled, "and drawing in, or out to their size").toBeGreaterThan(2);
     expect(seen.overAt, "and it is over quickly").not.toBeNull();
     expect(seen.overAt).toBeLessThan(700);
@@ -563,6 +566,44 @@ test("going to the Fragrances and back is a quick morph, with no line travelling
   await expect(page.locator(".views")).not.toHaveClass(/swiping/);
   // and nothing is left blurred or scaled once it is over
   expect(await page.locator('.view[data-view="houses"]').evaluate((v) => [getComputedStyle(v).filter, getComputedStyle(v).transform])).toEqual(["none", "none"]);
+});
+
+/* LIGHTER ON A SLOW MACHINE (2026-12-15 — "make the fade lighter ... for
+   slower devices"): on a machine judged slow by its frames — or with
+   ?light=on — the crossing is the same fade and the same drawing in and out
+   to its size, without the blur over the whole of both views, which is what
+   the graphics of a slow machine cannot keep up with. And a crossing that
+   drew too few frames makes every one after it light. */
+test("on a slow machine the crossing is light: the same morph without the blur", async ({ page }) => {
+  test.setTimeout(60000);
+  await serveDependenciesLocally(page);
+  await page.goto(SHEET + "?light=on");
+  await page.waitForFunction(() => document.getElementById("sheet").classList.contains("drawn"), null, { timeout: 20000 });
+  await expect(page.locator(".views")).toHaveAttribute("data-light", "yes");
+  await page.waitForTimeout(800);
+  const seen = await page.evaluate(() => new Promise((done) => {
+    const views = [...document.querySelectorAll(".view")];
+    const out = { soft: 0, scaled: 0, faded: 0 };
+    const t0 = performance.now();
+    document.querySelector('.sheet-filter[data-view="fragrances"]').click();
+    (function look() {
+      views.forEach((v) => {
+        if (v.hidden) return;
+        const cs = getComputedStyle(v);
+        if (/blur\((?!0px)/.test(cs.filter)) out.soft++;
+        if (cs.transform !== "none" && Math.abs(new DOMMatrix(cs.transform).a - 1) > 0.004) out.scaled++;
+        const o = parseFloat(cs.opacity);
+        if (o > 0.05 && o < 0.95) out.faded++;
+      });
+      if (performance.now() - t0 < 700) requestAnimationFrame(look); else done(out);
+    })();
+  }));
+  expect(seen.soft, "no blur").toBe(0);
+  expect(seen.scaled, "drawing in and out to its size").toBeGreaterThan(1);
+  expect(seen.faded, "and fading").toBeGreaterThan(1);
+  await expect(page.locator('.view[data-view="fragrances"]')).toBeVisible();
+  // A crossing that drew too few frames makes the next light: the script says so.
+  expect(fs.readFileSync(path.join(__dirname, "..", "views.js"), "utf8")).toMatch(/n < CROSS_LEAST/);
 });
 
 /* FREE: a press while the crossing is running is taken AT ONCE — it
