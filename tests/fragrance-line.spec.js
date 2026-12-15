@@ -601,7 +601,8 @@ test("on a slow machine the crossing is light: the same morph without the blur",
   expect(seen.soft, "no blur").toBe(0);
   expect(seen.scaled, "drawing in and out to its size").toBeGreaterThan(1);
   expect(seen.faded, "and fading").toBeGreaterThan(1);
-  await expect(page.locator('.view[data-view="fragrances"]')).toBeVisible();
+  // and it lands: the Fragrances shown, the Houses put away
+  await expect.poll(() => page.evaluate(() => [document.querySelector('.view[data-view="fragrances"]').hidden, document.querySelector('.view[data-view="houses"]').hidden]), { timeout: 4000 }).toEqual([false, true]);
   // A crossing that drew too few frames makes the next light: the script says so.
   expect(fs.readFileSync(path.join(__dirname, "..", "views.js"), "utf8")).toMatch(/n < CROSS_LEAST/);
 });

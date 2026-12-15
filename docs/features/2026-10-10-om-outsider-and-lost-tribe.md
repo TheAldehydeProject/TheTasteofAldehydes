@@ -1372,7 +1372,11 @@ drawing once whole) and the gap's, **each about half of the work while the page 
   whenever it came — and a slow machine lets a timer come late, so OM was still coming up after its second
   and a half (the full runs' failure, 0.886 at 1.5s). Its rise is now the browser's own animation, set going
   with the opening's others (`rise`, `INTRO_OM_MS`); the class, and with it a press, still comes when it is
-  up, and pressed as it ends, the rise is put away with it (`retireButton`).
+  up, and pressed as it ends, the rise is put away with it (`retireButton`). And **the opening's clock starts at
+  its first frame shown**: its animations, made in one moment, start together on the frame that first draws
+  them (no `startTime` set by hand), and the calligraphy (`bornAt`) and OM's class are set from that — set
+  from the moment it was called, a slow machine's setting up came off the front of the opening, and OM rose
+  early in it.
 
 ### How to test it
 

@@ -730,7 +730,10 @@ judged slow by the frames it draws: a second of them 2.5 seconds after the page 
 `SLOW_GAP`, 26ms, apart — under about 38 a second), and every crossing's own (fewer than `CROSS_LEAST`, 10, in
 its 380ms — under about 26 a second); from then on every crossing is light. Frames drawn by stand-in timers
 (a window in the background, `KeepTime.standIn`) are never judged. `data-light="yes"` on `.views` says so;
-`?light=on` on the address asks for it. On a quick machine nothing has changed.
+`?light=on` on the address asks for it. On a quick machine nothing has changed. **Still open**: a machine
+quick at rest and slow only in a crossing (the test machine) has its first crossing with the blur — only
+that crossing shows it slow — and "the two fade through each other" can still count too few frames there,
+as it did before this round; every crossing after it is light.
 
 **How to test it**: `tests/fragrance-line.spec.js` — "on a slow machine the crossing is light: the same
 morph without the blur" (with `?light=on`: no blur, still drawing in and out and fading); and "going to the

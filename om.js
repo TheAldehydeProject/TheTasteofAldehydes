@@ -2189,7 +2189,11 @@
       and the calligraphy either side of it, each on the browser's own
       clock, and OM last. */
   function introSplit() {
-    const now = (document.timeline && document.timeline.currentTime) || performance.now();
+    // THE OPENING'S CLOCK starts at its first frame shown (2026-12-15): the
+    // browser's own animations below, made in this one moment, start
+    // together on the frame that first draws them, and the calligraphy and
+    // OM's class are set by that — set by the moment this was called, the
+    // setting up of a slow machine came off the front of the opening.
     halves.bornAt = performance.now() + INTRO_TEXT_FROM;
     halves.calliMs = INTRO_TEXT_MS;
     halves.opened = true;
@@ -2207,11 +2211,10 @@
     }
     if (halves.host.animate) {
       const fade = (el, delay, duration) => {
-        const a = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration, delay, easing: "cubic-bezier(0.33, 0, 0.2, 1)", fill: "backwards" });
-        a.startTime = now;
-        return a;
+        return el.animate([{ opacity: 0 }, { opacity: 1 }], { duration, delay, easing: "cubic-bezier(0.33, 0, 0.2, 1)", fill: "backwards" });
       };
       halves.intro = [fade(gapCanvas, 0, INTRO_GAP_MS), fade(halves.groundHost, 0, INTRO_GAP_MS), fade(halves.host, INTRO_TEXT_FROM, INTRO_TEXT_MS)];
+      halves.bornAt = Infinity;                     // (until the opening's clock has started)
     }
     // OM coming up ON THE SAME CLOCK as the rest of the opening (2026-12-15):
     // it was a class put on by a timer, its fade the stylesheet's from
@@ -2226,9 +2229,8 @@
         { opacity: 0, transform: "translate(-50%, -50%) scale(0.92)" },
         { opacity: 1, transform: "translate(-50%, -50%)" },
       ], { duration: INTRO_OM_MS, delay: INTRO_OM, easing: "cubic-bezier(0.33, 0, 0.2, 1)", fill: "both" });
-      rise.startTime = now;
     }
-    window.setTimeout(() => {
+    const shown = () => {
       if (!button || button !== mendButton) return;
       button.classList.add("shown");
       if (!rise) return;
@@ -2236,7 +2238,15 @@
       button.style.transitionDuration = "";
       const off = () => rise.cancel();
       if (rise.playState === "finished") off(); else rise.finished.then(off, () => {});
-    }, INTRO_OM);
+    };
+    const clock = halves.intro.length ? halves.intro[0] : null;
+    if (!clock) { window.setTimeout(shown, INTRO_OM); return; }
+    const at = halves;
+    clock.ready.then((a) => {
+      const t0 = a.startTime != null ? a.startTime : performance.now();
+      if (at === halves && at.bornAt === Infinity) at.bornAt = t0 + INTRO_TEXT_FROM;
+      window.setTimeout(shown, Math.max(0, t0 + INTRO_OM - performance.now()));
+    }, () => { if (at.bornAt === Infinity) at.bornAt = performance.now(); shown(); });
   }
   /** THE OPENING, set going once the copies are in: whole for a moment,
       and then the crack — and the drawing behind going, and the word
