@@ -40,11 +40,11 @@ async function drawHill(page, canvas, from = 0.08, to = 0.92, height = 0.55) {
   await page.mouse.up();
 }
 
-test("the theory: its 33 diagrams in order, every number worked out, and none of the owner's notes to me left in", async ({ page }) => {
+test("the theory: its 32 diagrams in order, every number worked out, and none of the owner's notes to me left in", async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.goto(PAGE);
   const nos = await page.$$eval(".orc-figure .essay-figure-no", (all) => all.map((n) => n.textContent.trim()));
-  expect(nos).toEqual(Array.from({ length: 33 }, (_, i) => "Diagram " + (i + 1)));
+  expect(nos).toEqual(Array.from({ length: 32 }, (_, i) => "Diagram " + (i + 1)));
   // every figure has its drawing
   const empty = await page.$$eval(".orc-figure", (all) => all.filter((f) => !f.querySelector("svg.orc-svg")).length);
   expect(empty).toBe(0);
@@ -114,8 +114,11 @@ test("the theory: its 33 diagrams in order, every number worked out, and none of
   await expect(page.locator(".orc-figure").nth(7)).toContainText("THE INTENSITY CHANGING");
   await expect(page.locator(".orc-figure").nth(7)).toContainText("THE SHAPE OR WIDTH CHANGING");
   expect(await page.locator(".orc-figure svg text", { hasText: "CHANGES" }).count()).toBe(0);
-  const mean = page.locator(".orc-figure").nth(30);
-  await expect(mean.locator(".essay-figure-no")).toHaveText("Diagram 31");
+  // (Diagram 30 since the empty ORC, Diagram 29, was taken out later on
+  // 2026-12-15 — "remove diagram 29. I want it gone.")
+  const mean = page.locator(".orc-figure").nth(29);
+  await expect(mean.locator(".essay-figure-no")).toHaveText("Diagram 30");
+  expect(await page.locator(".orc-figure .orc-label-box").count(), "no empty ORC with its label box").toBe(0);
   expect(await mean.locator("svg text").evaluateAll((all) => all.map((t) => t.textContent).filter((t) => /vanilla|iris|bergamot|mean/i.test(t)))).toEqual([]);
   // and no yellow dots on the curves at its line (2026-12-15), only the mean's own
   expect(await mean.locator(".orc-pin-head").count()).toBe(0);
@@ -133,11 +136,13 @@ test("the theory: its 33 diagrams in order, every number worked out, and none of
   await expect(page.locator('.essay-section:has(h2:has-text("Appendix")) p').first().locator("a")).toHaveAttribute("href", /a-rant-about-frequency-response-curves-and-perfumes\.html/);
   // the example of one point is set apart as an example
   // in the owner's words since 2026-12-15, its kicker taken off
-  expect(await page.locator(".orc-example-box .orc-example-kicker").count()).toBe(0);
-  await expect(page.locator(".orc-example-box")).not.toContainText("for illustration only");
-  await expect(page.locator(".orc-example-box")).toContainText("If we decide to calculate the average at BD −144, for example");
-  await expect(page.locator(".orc-example-box")).toContainText("Bergamot: 0% (omitted from calculation)");
-  await expect(page.locator(".orc-example-box")).toContainText("we would have to do this process at all BD values");
+  // and out of its box the same day ("Put the part above outside of a box")
+  expect(await page.locator(".orc-example-box, .orc-example-kicker").count()).toBe(0);
+  expect(text).not.toContain("for illustration only");
+  const flat = text.replace(/\u00a0/g, " ");
+  expect(flat).toContain("If we decide to calculate the average at BD −144, for example");
+  expect(flat).toContain("Bergamot: 0% (omitted from calculation)");
+  expect(flat).toContain("we would have to do this process at all BD values");
   // the premise is not set in bold, and there is no "80% along"
   expect(await page.locator("#section-01 p").first().evaluate((p) => p.classList.contains("essay-lead"))).toBe(false);
   await expect(page.locator(".essay-read")).toBeHidden();

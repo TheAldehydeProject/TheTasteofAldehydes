@@ -15464,8 +15464,6 @@ html.viewer-open { overflow: hidden; }
 .essay-figure .orc-shade-2 { fill: rgba(142, 180, 226, 0.2); }
 .essay-figure .orc-shade-3 { fill: rgba(222, 230, 242, 0.28); }
 .essay-figure .orc-part-say { fill: #dbe1ea; }
-.essay-figure .orc-label-box { fill: rgba(150, 160, 176, 0.06); stroke: rgba(150, 160, 176, 0.5); stroke-width: 1; }
-.essay-figure .orc-label-line { fill: none; stroke: rgba(150, 160, 176, 0.5); stroke-width: 1; stroke-dasharray: 2 3; }
 .essay-figure .orc-paper-sheet { fill: rgba(16, 19, 26, 0.92); stroke: rgba(150, 160, 176, 0.35); stroke-width: 1; }
 .essay-figure .orc-mean-dot { fill: #f1f5fb; stroke: #8eb4e2; stroke-width: 1.5; }
 .orc-figure-wide { max-width: 660px; }
@@ -16142,34 +16140,11 @@ body.orc-page .essay-figure.orc-figure { max-width: none; }
 .essay-figure .orc-pin-name { fill: var(--orc-ink); font-size: 14px; }
 .essay-figure .orc-pin-say { fill: var(--orc-accent); font-style: italic; }
 .essay-figure .orc-mean-dot { fill: var(--orc-ink); stroke: var(--orc-accent); stroke-width: 2; }
-.essay-figure .orc-label-box { fill: rgba(var(--orc-accent-rgb), 0.05); stroke: var(--orc-axis); stroke-width: 1; }
-.essay-figure .orc-label-line { fill: none; stroke: var(--orc-axis); stroke-width: 1; stroke-dasharray: 2 3; }
 .essay-figure .orc-drag-say { fill: var(--orc-curve); }
 
 /* The live line, what is heard, over a frequency curve. */
 body.orc-page .essay-figure .spec-live { fill: none; stroke: var(--orc-note); stroke-width: 1.6; stroke-opacity: 0.9; }
 
-/* The example, set apart as a side note (the owner: "make that clear that
-   it is an example and is not super relevant for the entire explanation"). */
-.orc-example-box {
-  margin: 64px 0 76px;
-  padding: 18px 22px 8px;
-  border: 1px dashed rgba(var(--orc-accent-rgb), 0.45);
-  border-left-width: 3px;
-  border-left-style: solid;
-  background: rgba(var(--orc-accent-rgb), 0.04);
-  max-width: 640px;
-}
-.essay-section .orc-example-box p.orc-example-kicker {
-  margin: 0 0 12px;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--orc-accent);
-}
-.essay-section .orc-example-box p.orc-example-say { margin: 0 0 14px; color: var(--orc-ink-2); font-size: 15.5px; }
-body.orc-page .orc-example-box .math-block { margin: 18px 0 20px; }
 
 /* No "80% along" on Theory 4 (the owner: "remove the 80% along"). */
 body.orc-page .essay-read { display: none; }
@@ -16292,5 +16267,3 @@ body.orc-page .essay-rule-run { background: var(--orc-accent); }
 .essay-figure .orc-pinned .o-strip { opacity: 0.5; }
 .essay-figure .orc-pinned .orc-pin { stroke-opacity: 0.75; }
 .essay-figure .o-halo { paint-order: stroke; stroke: var(--orc-ground, #0d0f13); stroke-width: 7px; stroke-linejoin: round; }
-/* The example's three readings (the owner's list). */
-.essay-section .orc-example-box ul.orc-example-list { margin: 0 0 6px; color: var(--orc-ink-2); font-size: 15.5px; }

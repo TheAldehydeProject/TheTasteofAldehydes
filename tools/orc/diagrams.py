@@ -1045,15 +1045,9 @@ def mean_every(layers):
     return mean_at(layers, u)
 
 
-def mean_blank():
-    key = "mb"
-    top, h = 56, 220
-    body, y, base = orc_graph(key, top=top, h=h)
-    yy = y + 30
-    body += '<rect class="orc-label-box" x="%s" y="%s" width="360" height="38" rx="3"/>' % (n(OC - 180), yy)
-    body += text(OC - 164, yy + 24, "note or accord:", "o-word", "start")
-    body += '<path class="orc-label-line" d="M%s %s H%s"/>' % (n(OC - 30), yy + 27, n(OC + 164))
-    return svg(yy + 62, body, defs=hatches(key), label="An empty Olfactory Response Curve, with a box under it to name the note or accord it is for")
+# (The empty ORC with a box under it for its note or accord — Diagram 29 —
+# was taken out on 2026-12-15 at the owner's word: "remove diagram 29. I
+# want it gone.")
 
 
 def kbump(uc, h, w):
@@ -1206,7 +1200,7 @@ def build():
         "auc-note-dark": lambda: auc_graph("a7", ys, [(-8192, -32, 'class="o-fill-dark o-shade-soft"'), (-8000, -7000, 'class="o-fill-note o-shade"')],
                                            [(-8000, "−8000"), (-7000, ""), (-32, "−32")],
                                            "A note between −8000 and −7000 BD, shaded, within the whole dark area"),
-        "mean-blank": mean_blank, "mean-layers": mean_layers3, "mean-average": mean_average,
+        "mean-layers": mean_layers3, "mean-average": mean_average,
         "dp-notes": dp_notes, "dp-mean": dp_mean,
     }
     out = {k: f() for k, f in D.items()}

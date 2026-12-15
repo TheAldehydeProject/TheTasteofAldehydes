@@ -322,9 +322,14 @@ the example's list), `tests/orc.spec.js`.
 - **More room round every diagram**: 76px above and 84 below on a computer (56 and 64), 56 and 64 on a phone, the example
   box 64 and 76.
 - Diagrams are renumbered (2 → 2 and 3, the rest one on to 22, then as they were); 33 still.
+- **Later the same day** ("Put the part above outside of a box"; "remove diagram 29. I want it gone"): **the example
+  is the page's own writing**, out of its box (`.orc-example-box` and its kicker's, list's and writing's styles out of
+  the stylesheet), its list and sum as the page's others are; and **the empty ORC with its label box** (`mean_blank`,
+  Diagram 29, and its `.orc-label-box` and `.orc-label-line` styles) is out of the tool and the page. **32 diagrams**;
+  the mean diagram is Diagram 30.
 
 ## How to test it
-- `npm test -- tests/orc.spec.js`: the 33 diagrams in order, no title over a single graph, Diagram 2 in two, the
+- `npm test -- tests/orc.spec.js`: the 32 diagrams in order, no title over a single graph, Diagram 2 in two, the
   thresholds' *(Total)* labels, Naxos' and Black Sea's lines unbroken, the mean diagram unlabelled, the example in the
   owner's words, every blank filled, none of the owner's notes to
   me left, the third round's words (no *AI*, 14 steps, the five parts, Content of an ORC before Application,
