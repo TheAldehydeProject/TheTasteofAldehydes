@@ -286,6 +286,10 @@ The owner's third round, taking some of the suggestions list (its numbers in bra
   the curve math** opens on a movement and closes on one (`.orc-reveal-box`, its height and opacity, off with motion
   turned off); **the names in depth never touch**: placed from the front back, a name that would touch one placed is
   left out — the rail on the right names every one (`depth.nameBoxes` for the tests).
+- **The full run** (697): two tests of other pages ran out of time, every check in them holding — the Houses view's
+  motifs for each of fourteen houses (about 4.5 s of waiting each) and Prin Lomros' title through six house changes
+  (1.5 s each, as designed) — and were given time limits that fit their waits (`tests/contact-sheet.spec.js`,
+  `tests/prin-lomros.spec.js`).
 
 ## How to test it
 - `npm test -- tests/orc.spec.js`: the 33 diagrams in order, every blank filled, none of the owner's notes to

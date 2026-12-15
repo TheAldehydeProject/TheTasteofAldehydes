@@ -517,6 +517,10 @@ test("going from house to house is a morph under water, not a slide", async ({ p
    nothing of them moves or fades after — on a laptop and on a phone, at
    the top of the page and scrolled. */
 test("the title and the description stand still through a house change", async ({ page }) => {
+  // Two window sizes, six house changes of 1.5s each, and a second and a
+  // half of watching after each: about thirty seconds of waiting on its
+  // own (2026-12-15), so its time is that and room besides.
+  test.setTimeout(75000);
   for (const [w, h] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto(LOM + "#strangers");

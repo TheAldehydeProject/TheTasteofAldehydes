@@ -1638,7 +1638,9 @@ test("leaving a house lets its motifs fade rather than vanish", async ({ page })
    on 2026-10-22 ("remove the mountain"), are its hill's since 2026-10-28. */
 const NO_MOTIF_YET = [];
 test("every house on the wall has motifs of its own, and they draw", async ({ page }) => {
-  test.setTimeout(90000);
+  // About four and a half seconds of waiting for every house — fourteen
+  // since 2026-12-08, which fills ninety seconds on a slow machine.
+  test.setTimeout(180000);
   const errors = collectPageErrors(page);
   await page.goto(SHEET);
   await waitForSheet(page);
