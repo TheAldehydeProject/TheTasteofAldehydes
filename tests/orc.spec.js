@@ -117,6 +117,9 @@ test("the theory: its 33 diagrams in order, every number worked out, and none of
   const mean = page.locator(".orc-figure").nth(30);
   await expect(mean.locator(".essay-figure-no")).toHaveText("Diagram 31");
   expect(await mean.locator("svg text").evaluateAll((all) => all.map((t) => t.textContent).filter((t) => /vanilla|iris|bergamot|mean/i.test(t)))).toEqual([]);
+  // and no yellow dots on the curves at its line (2026-12-15), only the mean's own
+  expect(await mean.locator(".orc-pin-head").count()).toBe(0);
+  expect(await mean.locator(".orc-mean-dot").count()).toBe(1);
   // Naxos and Black Sea: every note's line unbroken from the curve to its
   // name, over a strip at half strength, behind the numbers
   for (const k of [20, 21]) {

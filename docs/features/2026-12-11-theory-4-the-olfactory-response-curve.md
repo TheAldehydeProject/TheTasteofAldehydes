@@ -299,7 +299,8 @@ the example's list), `tests/orc.spec.js`.
   spelling fixed, the three readings as a list and the mean as a sum; *Example · for illustration only* off. Its numbers
   are still the tool's (`mean-u-bd`, `mean-vanilla`, `mean-vanilla-n` …), read off the mean diagram.
 - **The mean diagram (31)** names nothing and reads nothing beside its line ("remove everything in image 1 (and also
-  the iris and bergamot labels of the other peaks too)"): the three curves, the line at −144 and its dots.
+  the iris and bergamot labels of the other peaks too)"), and its yellow dots taken off too ("please remove the yellow
+  dots in diagram 31"): the three curves, the line at −144 and the mean's one dot on it.
 - **No title over a single graph** ("remove the titles of the graphs such as 'THE DARK–INTERMEDIATE OVERLAP' and
   'BRIGHT DARK UNITS ALONG · ARBITRARY INTENSITY UP'"): the reflection, the axes, the five parts' heading, the lemon,
   the three, the fuller curve, the oud-centred perfume, every area diagram, the mean and De Profundis' mean — what each

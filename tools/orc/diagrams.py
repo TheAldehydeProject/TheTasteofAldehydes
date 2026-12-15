@@ -1111,9 +1111,8 @@ def mean_average():
     # 2026-12-15 — "remove everything in image 1 (and also the iris and
     # bergamot labels of the other peaks too)": the writing under it says
     # them)
-    for (name, _), v in zip(SAMPLE_LAYERS, vals):
-        yv = base - v / 100 * h
-        out.append('<circle class="orc-pin-head" cx="%s" cy="%s" r="3.6"/>' % (n(x), n(yv)))
+    # (its yellow dots, one on each curve at the line, taken off on
+    # 2026-12-15 — "please remove the yellow dots in diagram 31")
     nz = [v for v in vals if v > 0.5]
     mv = sum(nz) / len(nz)
     yv = base - mv / 100 * h
